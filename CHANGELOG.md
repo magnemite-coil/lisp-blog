@@ -8,10 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Updated authentication UI design with modern Tumblr-inspired styling
-  - Login and registration pages now feature a navy blue gradient background
-  - Semi-transparent card design with improved visual hierarchy
-  - Bright blue accent color for interactive elements
+- Enhanced authentication UI with Tumblr-inspired frosted glass design
+  - Random background images that change on each page reload (5 curated nature photos)
+  - Dark semi-transparent frosted glass card design (backdrop-blur-xl)
+  - White text on dark background for improved contrast and readability
+  - Smooth 1-second fade-in animation for background images
+  - Image preloading to prevent visual flickering
+  - Automatic fallback to gradient background if images fail to load
+  - Enhanced input fields with semi-transparent glass effect
+  - Refined color scheme: navy gradient overlay with bright blue accents
   - Preparation for future OAuth integration (Google sign-in)
 
 ### Added

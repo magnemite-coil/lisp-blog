@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../hooks/useAuth';
+import { BackgroundImage } from '../components/BackgroundImage';
 import type { RegisterRequest } from '../types/User';
 
 /**
@@ -74,15 +75,17 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-tumblr-navy to-tumblr-navy-light flex items-center justify-center p-4">
+    <>
+      <BackgroundImage />
+      <div className="min-h-screen flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         {/* カード */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 sm:p-10">
+        <div className="bg-gray-900/40 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 p-8 sm:p-10">
           {/* ブランド名 */}
-          <h1 className="text-5xl font-bold text-center mb-2 text-gray-900 tracking-tight">
+          <h1 className="text-5xl font-bold text-center mb-2 text-white tracking-tight">
             MyBlog
           </h1>
-          <p className="text-center text-gray-600 mb-8">
+          <p className="text-center text-gray-300 mb-8">
             新しいアカウントを作成
           </p>
 
@@ -90,8 +93,8 @@ export function RegisterPage() {
           <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
             {/* エラーメッセージ */}
             {error && (
-              <div className="rounded-lg bg-red-50 p-4 border border-red-200">
-                <p className="text-sm text-red-800">{error}</p>
+              <div className="rounded-lg bg-red-900/30 p-4 border border-red-500/50 backdrop-blur-sm">
+                <p className="text-sm text-red-200">{error}</p>
               </div>
             )}
 
@@ -103,10 +106,10 @@ export function RegisterPage() {
               <input
                 id="username"
                 type="text"
-                autoComplete="username"
+                autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
-                  errors.username ? 'border-red-300' : 'border-gray-300'
-                } placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
+                  errors.username ? 'border-red-500/50' : 'border-white/10'
+                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
                 placeholder="ユーザー名（3-50文字）"
                 {...register('username', {
                   required: 'ユーザー名を入力してください',
@@ -125,7 +128,7 @@ export function RegisterPage() {
                 })}
               />
               {errors.username && (
-                <p className="mt-2 text-sm text-red-600">
+                <p className="mt-2 text-sm text-red-300">
                   {errors.username.message}
                 </p>
               )}
@@ -139,10 +142,10 @@ export function RegisterPage() {
               <input
                 id="password"
                 type="password"
-                autoComplete="new-password"
+                autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
-                  errors.password ? 'border-red-300' : 'border-gray-300'
-                } placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
+                  errors.password ? 'border-red-500/50' : 'border-white/10'
+                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
                 placeholder="パスワード（8-100文字）"
                 {...register('password', {
                   required: 'パスワードを入力してください',
@@ -157,7 +160,7 @@ export function RegisterPage() {
                 })}
               />
               {errors.password && (
-                <p className="mt-2 text-sm text-red-600">
+                <p className="mt-2 text-sm text-red-300">
                   {errors.password.message}
                 </p>
               )}
@@ -171,10 +174,10 @@ export function RegisterPage() {
               <input
                 id="passwordConfirm"
                 type="password"
-                autoComplete="new-password"
+                autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
-                  errors.passwordConfirm ? 'border-red-300' : 'border-gray-300'
-                } placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
+                  errors.passwordConfirm ? 'border-red-500/50' : 'border-white/10'
+                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
                 placeholder="パスワード（確認）"
                 {...register('passwordConfirm', {
                   required: 'パスワード（確認）を入力してください',
@@ -183,7 +186,7 @@ export function RegisterPage() {
                 })}
               />
               {errors.passwordConfirm && (
-                <p className="mt-2 text-sm text-red-600">
+                <p className="mt-2 text-sm text-red-300">
                   {errors.passwordConfirm.message}
                 </p>
               )}
@@ -208,27 +211,27 @@ export function RegisterPage() {
           {/* 区切り線 */}
           <div className="relative my-8">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-300"></div>
+              <div className="w-full border-t border-white/10"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-3 bg-white text-gray-500">または</span>
+              <span className="px-3 bg-gray-900/40 text-gray-400">または</span>
             </div>
           </div>
 
           {/* OAuth用プレースホルダー（Phase 3で実装） */}
           <div className="text-center">
-            <p className="text-sm text-gray-500 mb-4">
+            <p className="text-sm text-gray-400 mb-4">
               Google認証は Phase 3 で実装予定
             </p>
           </div>
 
           {/* リンク */}
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-300">
               すでにアカウントをお持ちの方は{' '}
               <Link
                 to="/login"
-                className="font-semibold text-tumblr-blue hover:text-tumblr-blue-dark transition-colors"
+                className="font-semibold text-tumblr-blue hover:text-white transition-colors"
               >
                 ログイン
               </Link>
@@ -237,5 +240,6 @@ export function RegisterPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
