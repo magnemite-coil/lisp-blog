@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Google OAuth 2.0 authentication backend (Phase 3)
+  - OAuth 2.0 authentication flow with Google
+  - Environment variable management for OAuth credentials
+  - CSRF protection with state parameter validation
+  - Automatic user creation from Google account
+  - Email and Google ID fields in user model
+  - Database migration for OAuth support
+  - API endpoints: /api/auth/google and /api/auth/google/callback
+
 ### Changed
 - Enhanced authentication UI with Tumblr-inspired frosted glass design
   - Random background images that change on each page reload (5 curated nature photos)
@@ -17,7 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Automatic fallback to gradient background if images fail to load
   - Enhanced input fields with semi-transparent glass effect
   - Refined color scheme: navy gradient overlay with bright blue accents
-  - Preparation for future OAuth integration (Google sign-in)
+  - Preparation for OAuth integration completed (backend ready)
+- User model extended to support OAuth authentication
+  - Password field now nullable for OAuth-only users
+  - Email field added for user identification
+  - Google ID field added for account linking
 
 ### Added
 - Test coverage reporting for backend and frontend
