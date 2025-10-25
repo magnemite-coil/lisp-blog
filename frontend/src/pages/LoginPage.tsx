@@ -101,7 +101,7 @@ export function LoginPage() {
               <input
                 id="username"
                 type="text"
-                autoComplete="username"
+                autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
                   errors.username ? 'border-red-500/50' : 'border-white/10'
                 } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
@@ -129,7 +129,7 @@ export function LoginPage() {
               <input
                 id="password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
                   errors.password ? 'border-red-500/50' : 'border-white/10'
                 } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:border-transparent transition-all sm:text-sm`}
