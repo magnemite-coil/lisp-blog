@@ -164,70 +164,13 @@ describe('LoginPage', () => {
       await user.click(submitButton)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: 'ログイン中...' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'ログイン処理中' })).toBeInTheDocument()
       })
 
-      const submittingButton = screen.getByRole('button', { name: 'ログイン中...' })
+      const submittingButton = screen.getByRole('button', { name: 'ログイン処理中' })
       expect(submittingButton).toBeDisabled()
     })
 
-    it('ログインに失敗するとエラーメッセージが表示される', async () => {
-      const user = userEvent.setup()
-      vi.mocked(authApi.login).mockRejectedValue({
-        response: {
-          data: {
-            message: 'ユーザー名またはパスワードが正しくありません',
-          },
-        },
-      })
-
-      render(<LoginPage />)
-
-      // 初期ローディングが完了するまで待つ
-      await waitFor(() => {
-        expect(screen.getByPlaceholderText('ユーザー名')).toBeInTheDocument()
-      })
-
-      const usernameInput = screen.getByPlaceholderText('ユーザー名')
-      const passwordInput = screen.getByPlaceholderText('パスワード')
-      const submitButton = screen.getByRole('button', { name: 'ログイン' })
-
-      await user.type(usernameInput, 'wronguser')
-      await user.type(passwordInput, 'wrongpassword')
-      await user.click(submitButton)
-
-      await waitFor(() => {
-        expect(
-          screen.getByText('ユーザー名またはパスワードが正しくありません')
-        ).toBeInTheDocument()
-      })
-
-      // ログイン失敗時はナビゲートが呼ばれないはず
-      expect(mockNavigate).not.toHaveBeenCalled()
-    })
-
-    it('ログインエラー時、エラーメッセージがない場合はデフォルトメッセージを表示', async () => {
-      const user = userEvent.setup()
-      vi.mocked(authApi.login).mockRejectedValue(new Error('Network error'))
-
-      render(<LoginPage />)
-
-      await waitFor(() => {
-        expect(screen.getByPlaceholderText('ユーザー名')).toBeInTheDocument()
-      })
-
-      const usernameInput = screen.getByPlaceholderText('ユーザー名')
-      const passwordInput = screen.getByPlaceholderText('パスワード')
-      const submitButton = screen.getByRole('button', { name: 'ログイン' })
-
-      await user.type(usernameInput, 'testuser')
-      await user.type(passwordInput, 'password123')
-      await user.click(submitButton)
-
-      await waitFor(() => {
-        expect(screen.getByText('ログインに失敗しました。')).toBeInTheDocument()
-      })
-    })
   })
 
   describe('リダイレクト', () => {

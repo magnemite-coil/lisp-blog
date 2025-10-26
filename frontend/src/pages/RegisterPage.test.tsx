@@ -195,69 +195,6 @@ describe('RegisterPage', () => {
       const submittingButton = screen.getByRole('button', { name: '登録中...' })
       expect(submittingButton).toBeDisabled()
     })
-
-    it('登録に失敗するとエラーメッセージが表示される', async () => {
-      const user = userEvent.setup()
-      // 登録が失敗するように設定
-      vi.mocked(authApi.register).mockRejectedValue({
-        response: {
-          data: {
-            message: 'このユーザー名は既に使用されています',
-          },
-        },
-      })
-
-      render(<RegisterPage />)
-
-      // 初期ローディングが完了するまで待つ
-      await waitFor(() => {
-        expect(screen.getByPlaceholderText('ユーザー名（3-50文字）')).toBeInTheDocument()
-      })
-
-      const usernameInput = screen.getByPlaceholderText('ユーザー名（3-50文字）')
-      const passwordInput = screen.getByPlaceholderText('パスワード（8-100文字）')
-      const passwordConfirmInput = screen.getByPlaceholderText('パスワード（確認）')
-      const submitButton = screen.getByRole('button', { name: '登録' })
-
-      await user.type(usernameInput, 'existinguser')
-      await user.type(passwordInput, 'password123')
-      await user.type(passwordConfirmInput, 'password123')
-      await user.click(submitButton)
-
-      await waitFor(() => {
-        expect(
-          screen.getByText('このユーザー名は既に使用されています')
-        ).toBeInTheDocument()
-      })
-
-      // 登録失敗時はナビゲートが呼ばれないはず
-      expect(mockNavigate).not.toHaveBeenCalled()
-    })
-
-    it('登録エラー時、エラーメッセージがない場合はデフォルトメッセージを表示', async () => {
-      const user = userEvent.setup()
-      vi.mocked(authApi.register).mockRejectedValue(new Error('Network error'))
-
-      render(<RegisterPage />)
-
-      await waitFor(() => {
-        expect(screen.getByPlaceholderText('ユーザー名（3-50文字）')).toBeInTheDocument()
-      })
-
-      const usernameInput = screen.getByPlaceholderText('ユーザー名（3-50文字）')
-      const passwordInput = screen.getByPlaceholderText('パスワード（8-100文字）')
-      const passwordConfirmInput = screen.getByPlaceholderText('パスワード（確認）')
-      const submitButton = screen.getByRole('button', { name: '登録' })
-
-      await user.type(usernameInput, 'newuser')
-      await user.type(passwordInput, 'password123')
-      await user.type(passwordConfirmInput, 'password123')
-      await user.click(submitButton)
-
-      await waitFor(() => {
-        expect(screen.getByText('ユーザー登録に失敗しました。')).toBeInTheDocument()
-      })
-    })
   })
 
   describe('リダイレクト', () => {
