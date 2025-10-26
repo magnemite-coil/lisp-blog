@@ -109,28 +109,26 @@ export function RegisterPage() {
           <h1 className="text-5xl font-bold text-center mb-2 text-white tracking-tight">
             MyBlog
           </h1>
-          <p className="text-center text-gray-300 mb-8">
+          <p className="text-center text-gray-300 mb-6">
             新しいアカウントを作成
           </p>
 
           {/* 登録フォーム */}
           <form
-            className="space-y-5"
+            className="space-y-4"
             onSubmit={handleSubmit(onSubmit)}
             aria-label="ユーザー登録フォーム"
           >
-            {/* エラーメッセージ（固定高さ） */}
-            <div className="min-h-[4.5rem]">
-              {error && (
-                <div
-                  className="rounded-lg bg-red-900/30 p-4 border border-red-500/50 backdrop-blur-sm"
-                  role="alert"
-                  aria-live="polite"
-                >
-                  <p className="text-sm text-red-200">{error}</p>
-                </div>
-              )}
-            </div>
+            {/* エラーメッセージ */}
+            {error && (
+              <div
+                className="rounded-lg bg-red-900/30 p-3 border border-red-500/50 backdrop-blur-sm"
+                role="alert"
+                aria-live="polite"
+              >
+                <p className="text-sm text-red-200">{error}</p>
+              </div>
+            )}
 
             {/* ユーザー名入力 */}
             <div>
@@ -161,11 +159,13 @@ export function RegisterPage() {
                   },
                 })}
               />
-              {errors.username && (
-                <p className="mt-2 text-sm text-red-300">
-                  {errors.username.message}
-                </p>
-              )}
+              <div className="h-[2.75rem]">
+                {errors.username && (
+                  <p className="mt-2 text-sm text-red-300">
+                    {errors.username.message}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* パスワード入力 */}
@@ -193,11 +193,13 @@ export function RegisterPage() {
                   },
                 })}
               />
-              {errors.password && (
-                <p className="mt-2 text-sm text-red-300">
-                  {errors.password.message}
-                </p>
-              )}
+              <div className="h-[2.75rem]">
+                {errors.password && (
+                  <p className="mt-2 text-sm text-red-300">
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* パスワード確認入力 */}
@@ -219,15 +221,17 @@ export function RegisterPage() {
                     value === password || 'パスワードが一致しません',
                 })}
               />
-              {errors.passwordConfirm && (
-                <p className="mt-2 text-sm text-red-300">
-                  {errors.passwordConfirm.message}
-                </p>
-              )}
+              <div className="h-[2.75rem]">
+                {errors.passwordConfirm && (
+                  <p className="mt-2 text-sm text-red-300">
+                    {errors.passwordConfirm.message}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* 登録ボタン */}
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="submit"
                 disabled={isSubmitting}
