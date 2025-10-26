@@ -13,9 +13,6 @@
                 :url-encode
                 :make-uri
                 :render-uri)
-  (:import-from :dexador
-                :post
-                :get)
   (:import-from :jonathan
                 :parse)
   (:export :generate-oauth-state

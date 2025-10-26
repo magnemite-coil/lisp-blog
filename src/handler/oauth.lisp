@@ -9,6 +9,8 @@
   (:import-from :lisp-blog.model.user
                 :user-id
                 :user-username)
+  (:import-from :lisp-blog.middleware.session
+                :*redis-connection*)
   (:import-from :lack.response
                 :response-headers
                 :response-status
@@ -25,23 +27,26 @@
 ;;; - GET /api/auth/google: Google認証開始
 ;;; - GET /api/auth/google/callback: Google認証コールバック
 
-(defun start-session-if-needed ()
-  "セッションが開始されていない場合は開始する"
-  (unless (lack.session:session-id)
-    (lack.session:start-session)))
+(defparameter *oauth-state-ttl* 600
+  "OAuth stateパラメータの有効期限（秒）: 10分")
 
-(defun set-session-value (key value)
-  "セッションに値を設定する"
-  (start-session-if-needed)
-  (setf (lack.session:session-value key) value))
+(defun oauth-state-key (state)
+  "OAuth state用のRedisキーを生成"
+  (format nil "oauth:state:~A" state))
 
-(defun get-session-value (key)
-  "セッションから値を取得する"
-  (lack.session:session-value key))
+(defun set-oauth-state (state)
+  "OAuth stateをRedisに保存（10分間有効）"
+  (redis:red-setex (oauth-state-key state) *oauth-state-ttl* "1"))
 
-(defun delete-session-value (key)
-  "セッションから値を削除する"
-  (setf (lack.session:session-value key) nil))
+(defun verify-oauth-state (state)
+  "OAuth stateが有効かRedisでチェック"
+  (when state
+    (let ((exists (redis:red-get (oauth-state-key state))))
+      (not (null exists)))))
+
+(defun delete-oauth-state (state)
+  "OAuth stateをRedisから削除"
+  (redis:red-del (oauth-state-key state)))
 
 (defun set-session-cookie (session-id)
   "セッションクッキーを設定する"
@@ -55,7 +60,7 @@
 
    処理フロー:
    1. CSRF対策用のstateパラメータを生成
-   2. stateをセッションに保存
+   2. stateをRedisに保存（10分間有効）
    3. Google認証URLを生成
    4. Google認証ページにリダイレクト
 
@@ -65,8 +70,8 @@
   ;; 1. CSRF対策用のstateパラメータを生成
   (let ((state (generate-oauth-state)))
 
-    ;; 2. stateをセッションに保存
-    (set-session-value :oauth-state state)
+    ;; 2. stateをRedisに保存
+    (set-oauth-state state)
 
     ;; 3. Google認証URLを生成
     (let ((auth-url (make-google-auth-url state)))
@@ -76,17 +81,6 @@
       (setf (getf (response-headers *response*) :location) auth-url)
       nil)))
 
-(defun verify-oauth-state (received-state)
-  "stateパラメータを検証する（CSRF対策）
-
-   引数:
-     received-state - Googleから返されたstateパラメータ
-
-   戻り値:
-     検証成功時はt、失敗時はnil"
-  (let ((stored-state (get-session-value :oauth-state)))
-    (and stored-state
-         (string= stored-state received-state))))
 
 (defun google-auth-callback (&key code state error)
   "Google OAuth認証のコールバックを処理する
@@ -135,7 +129,7 @@
           (return-from google-auth-callback nil))
 
         ;; stateは使い終わったので削除
-        (delete-session-value :oauth-state)
+        (delete-oauth-state state)
 
         ;; 3. 認証コードの処理（サービス層に委譲）
         (let* ((result (process-google-callback code))
