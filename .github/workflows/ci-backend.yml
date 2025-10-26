@@ -112,17 +112,17 @@ jobs:
             ${{ runner.os }}-quicklisp-
 
       - name: Install Quicklisp
-        if: steps.cache-quicklisp.outputs.cache-hit != 'true'
         run: |
-          curl -O https://beta.quicklisp.org/quicklisp.lisp
-          sbcl --non-interactive \
-               --load quicklisp.lisp \
-               --eval "(quicklisp-quickstart:install :path \"$QUICKLISP_HOME\")"
-          echo "(load \"$QUICKLISP_HOME/setup.lisp\")" > ~/.sbclrc
-          rm quicklisp.lisp
-
-      - name: Setup Quicklisp
-        run: |
+          if [ ! -d "$QUICKLISP_HOME" ]; then
+            echo "Quicklisp not found, installing..."
+            curl -O https://beta.quicklisp.org/quicklisp.lisp
+            sbcl --non-interactive \
+                 --load quicklisp.lisp \
+                 --eval "(quicklisp-quickstart:install :path \"$QUICKLISP_HOME\")"
+            rm quicklisp.lisp
+          else
+            echo "Quicklisp already installed at $QUICKLISP_HOME, skipping installation"
+          fi
           echo "(load \"$QUICKLISP_HOME/setup.lisp\")" > ~/.sbclrc
           cat ~/.sbclrc
 
