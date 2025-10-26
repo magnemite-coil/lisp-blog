@@ -85,13 +85,13 @@
   "Googleのユーザー情報から新規ユーザーを作成する
 
    引数:
-     google-user-info - Googleから取得したユーザー情報（ハッシュテーブル）
+     google-user-info - Googleから取得したユーザー情報（plist）
 
    戻り値:
      作成されたuserオブジェクト"
-  (let* ((google-id (gethash "id" google-user-info))
-         (email (gethash "email" google-user-info))
-         (name (gethash "name" google-user-info))
+  (let* ((google-id (getf google-user-info :|id|))
+         (email (getf google-user-info :|email|))
+         (name (getf google-user-info :|name|))
          (base-username (or name (generate-username-from-email email)))
          (username (ensure-unique-username base-username)))
     (mito:create-dao 'user
@@ -122,12 +122,12 @@
      HTTP通信エラー、データベースエラー、またはJSON解析エラーが発生する可能性があります"
   ;; 1. 認証コードをアクセストークンに交換
   (let* ((token-response (exchange-code-for-token code))
-         (access-token (gethash "access_token" token-response)))
+         (access-token (getf token-response :|access_token|)))
 
     ;; 2. アクセストークンでGoogleからユーザー情報を取得
     (let* ((user-info (get-google-user-info access-token))
-           (google-id (gethash "id" user-info))
-           (email (gethash "email" user-info)))
+           (google-id (getf user-info :|id|))
+           (email (getf user-info :|email|)))
 
       ;; 3. GoogleユーザーIDで既存ユーザーを検索
       (let ((user (or (find-user-by-google-id google-id)
