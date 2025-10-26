@@ -114,16 +114,18 @@ export function LoginPage() {
             onSubmit={handleSubmit(onSubmit)}
             aria-label="ログインフォーム"
           >
-            {/* エラーメッセージ */}
-            {error && (
-              <div
-                className="rounded-lg bg-red-900/30 p-4 border border-red-500/50 backdrop-blur-sm"
-                role="alert"
-                aria-live="polite"
-              >
-                <p className="text-sm text-red-200">{error}</p>
-              </div>
-            )}
+            {/* エラーメッセージ（固定高さ） */}
+            <div className="min-h-[4.5rem]">
+              {error && (
+                <div
+                  className="rounded-lg bg-red-900/30 p-4 border border-red-500/50 backdrop-blur-sm"
+                  role="alert"
+                  aria-live="polite"
+                >
+                  <p className="text-sm text-red-200">{error}</p>
+                </div>
+              )}
+            </div>
 
             {/* ユーザー名入力 */}
             <div>
