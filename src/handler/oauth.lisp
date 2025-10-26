@@ -11,6 +11,8 @@
                 :user-username)
   (:import-from :lisp-blog.middleware.session
                 :*redis-connection*)
+  (:import-from :lack.request
+                :request-parameters)
   (:import-from :lack.response
                 :response-headers
                 :response-status
@@ -30,18 +32,32 @@
 (defparameter *oauth-state-ttl* 600
   "OAuth stateパラメータの有効期限（秒）: 10分")
 
+;;; ヘルパー関数
+
+(defun get-query-param (params key)
+  "クエリパラメータから値を取得
+   params: クエリパラメータ（alist）
+   key: キー（文字列）
+   戻り値: 値または NIL"
+  (cdr (assoc key params :test #'string=)))
+
 (defun oauth-state-key (state)
   "OAuth state用のRedisキーを生成"
   (format nil "oauth:state:~A" state))
 
 (defun set-oauth-state (state)
   "OAuth stateをRedisに保存（10分間有効）"
-  (redis:red-setex (oauth-state-key state) *oauth-state-ttl* "1"))
+  (let ((key (oauth-state-key state)))
+    (format t "~&[OAuth] Redisに保存: ~A~%" key)
+    (redis:red-setex key *oauth-state-ttl* "1")
+    (format t "~&[OAuth] 保存完了~%")))
 
 (defun verify-oauth-state (state)
   "OAuth stateが有効かRedisでチェック"
   (when state
-    (let ((exists (redis:red-get (oauth-state-key state))))
+    (let* ((key (oauth-state-key state))
+           (exists (redis:red-get key)))
+      (format t "~&[OAuth] state検証: ~A -> ~A~%" key exists)
       (not (null exists)))))
 
 (defun delete-oauth-state (state)
@@ -82,7 +98,7 @@
       nil)))
 
 
-(defun google-auth-callback (&key code state error)
+(defun google-auth-callback (params)
   "Google OAuth認証のコールバックを処理する
 
    クエリパラメータ:
@@ -109,48 +125,63 @@
    エラーコード:
      - access_denied: ユーザーが認証を拒否
      - csrf_error: CSRF攻撃の可能性
-     - auth_error: 認証処理エラー"
-  (handler-case
-      (progn
-        ;; 1. エラーチェック
-        (when error
-          (format t "~&[OAuth] エラー: ~A~%" error)
-          (setf (response-status *response*) 302)
-          (setf (getf (response-headers *response*) :location)
-                (format nil "/login?error=~A" error))
-          (return-from google-auth-callback nil))
+     - auth_error: 認証処理エラー
 
-        ;; 2. stateパラメータの検証（CSRF対策）
-        (unless (verify-oauth-state state)
-          (format t "~&[OAuth] CSRF検証失敗~%")
-          (setf (response-status *response*) 302)
-          (setf (getf (response-headers *response*) :location)
-                "/login?error=csrf_error")
-          (return-from google-auth-callback nil))
+   params: リクエストパラメータ（無視される）"
+  (declare (ignore params))
 
-        ;; stateは使い終わったので削除
-        (delete-oauth-state state)
+  ;; クエリパラメータを取得
+  (let* ((query-params (lack.request:request-parameters *request*))
+         (code (get-query-param query-params "code"))
+         (state (get-query-param query-params "state"))
+         (error (get-query-param query-params "error")))
 
-        ;; 3. 認証コードの処理（サービス層に委譲）
-        (let* ((result (process-google-callback code))
-               (user (car result))
-               (session-id (cdr result)))
+    (format t "~&[OAuth] コールバック受信: code=~A state=~A error=~A~%"
+            (if code "***" "nil")
+            state
+            error)
 
-          (format t "~&[OAuth] 認証成功: ユーザー=~A, セッションID=~A~%"
-                  (user-username user) session-id)
+    (handler-case
+        (progn
+          ;; 1. エラーチェック
+          (when error
+            (format t "~&[OAuth] エラー: ~A~%" error)
+            (setf (response-status *response*) 302)
+            (setf (getf (response-headers *response*) :location)
+                  (format nil "/login?error=~A" error))
+            (return-from google-auth-callback nil))
 
-          ;; 4. セッションクッキーを設定
-          (set-session-cookie session-id)
+          ;; 2. stateパラメータの検証（CSRF対策）
+          (unless (verify-oauth-state state)
+            (format t "~&[OAuth] CSRF検証失敗~%")
+            (setf (response-status *response*) 302)
+            (setf (getf (response-headers *response*) :location)
+                  "/login?error=csrf_error")
+            (return-from google-auth-callback nil))
 
-          ;; 5. フロントエンドにリダイレクト
-          (setf (response-status *response*) 302)
-          (setf (getf (response-headers *response*) :location) "/dashboard")
-          nil))
+          ;; stateは使い終わったので削除
+          (delete-oauth-state state)
 
-    ;; エラーハンドリング
-    (error (e)
-      (format t "~&[OAuth] 認証処理エラー: ~A~%" e)
-      (setf (response-status *response*) 302)
-      (setf (getf (response-headers *response*) :location)
-            "/login?error=auth_error")
-      nil)))
+          ;; 3. 認証コードの処理（サービス層に委譲）
+          (let* ((result (process-google-callback code))
+                 (user (car result))
+                 (session-id (cdr result)))
+
+            (format t "~&[OAuth] 認証成功: ユーザー=~A, セッションID=~A~%"
+                    (user-username user) session-id)
+
+            ;; 4. セッションクッキーを設定
+            (set-session-cookie session-id)
+
+            ;; 5. フロントエンドにリダイレクト
+            (setf (response-status *response*) 302)
+            (setf (getf (response-headers *response*) :location) "/dashboard")
+            nil))
+
+      ;; エラーハンドリング
+      (error (e)
+        (format t "~&[OAuth] 認証処理エラー: ~A~%" e)
+        (setf (response-status *response*) 302)
+        (setf (getf (response-headers *response*) :location)
+              "/login?error=auth_error")
+        nil))))

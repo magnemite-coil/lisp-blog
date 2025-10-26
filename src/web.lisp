@@ -59,9 +59,9 @@
   "GET /api/auth/google - Google OAuth認証開始"
   (google-auth-start))
 
-(defroute ("/api/auth/google/callback" :method :GET) (&key code state error)
+(defroute ("/api/auth/google/callback" :method :GET) (&rest params)
   "GET /api/auth/google/callback - Google OAuth認証コールバック"
-  (google-auth-callback :code code :state state :error error))
+  (google-auth-callback params))
 
 ;; 投稿API
 
