@@ -7,8 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+### Added
+- Google OAuth 2.0 authentication (Phase 3 - Complete)
+  - **Backend**: OAuth 2.0 authentication flow with Google
+  - **Backend**: Environment variable management for OAuth credentials
+  - **Backend**: CSRF protection with state parameter validation
+  - **Backend**: Automatic user creation from Google account
+  - **Backend**: Email and Google ID fields in user model
+  - **Backend**: Database migration for OAuth support
+  - **Backend**: API endpoints: /api/auth/google and /api/auth/google/callback
+  - **Frontend**: Google login button on Login and Register pages
+  - **Frontend**: OAuth authentication flow with proper redirection
 - Enhanced authentication UI with Tumblr-inspired frosted glass design
+- UX improvements for authentication pages (Phase 4 - Complete)
+  - Page fade-in animations for smooth transitions
+  - Loading spinner component for better visual feedback
+  - Loading states for Google OAuth login button
+  - Comprehensive ARIA attributes for accessibility
+  - Keyboard navigation support (Escape key clears errors)
+  - Mobile touch optimizations (active states, proper tap targets)
+  - Performance optimizations with useCallback hooks
   - Random background images that change on each page reload (5 curated nature photos)
   - Dark semi-transparent frosted glass card design (backdrop-blur-xl)
   - White text on dark background for improved contrast and readability
@@ -17,7 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Automatic fallback to gradient background if images fail to load
   - Enhanced input fields with semi-transparent glass effect
   - Refined color scheme: navy gradient overlay with bright blue accents
-  - Preparation for future OAuth integration (Google sign-in)
+  - Preparation for OAuth integration completed (backend ready)
+- User model extended to support OAuth authentication
+  - Password field now nullable for OAuth-only users
+  - Email field added for user identification
+  - Google ID field added for account linking
 
 ### Added
 - Test coverage reporting for backend and frontend
@@ -158,6 +180,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Production deployment guide with systemd, Nginx, and SSL configuration
 
 ### Changed
+- **Enhanced error UX in authentication forms:**
+  - Removed redundant red background error messages (toast notifications are sufficient)
+  - Enhanced Esc key handler to clear both server and validation errors
+  - Improved visual clarity by reducing error message duplication
 - **Improved test reliability and component cleanup:**
   - Added useRef and useEffect cleanup for setTimeout in LoginPage and RegisterPage
   - Proper timer cleanup on component unmount prevents test interference

@@ -5,6 +5,8 @@
            :user-id
            :user-username
            :user-password
+           :user-email
+           :user-google-id
            :user-created-at
            :user-updated-at))
 (in-package :lisp-blog.model.user)
@@ -16,8 +18,19 @@
              :documentation "ログインに使用するユーザー名（一意）")
    (password :col-type (:varchar 255)
              :initarg :password
+             :initform nil
              :accessor user-password
-             :documentation "PBKDF2でハッシュ化されたパスワード"))
+             :documentation "PBKDF2でハッシュ化されたパスワード（OAuth認証の場合はnil）")
+   (email :col-type (or (:varchar 255) :null)
+          :initarg :email
+          :initform nil
+          :accessor user-email
+          :documentation "メールアドレス（OAuth認証用）")
+   (google-id :col-type (or (:varchar 255) :null)
+              :initarg :google-id
+              :initform nil
+              :accessor user-google-id
+              :documentation "GoogleユーザーID（OAuth認証用）"))
   (:unique-keys username)
   (:documentation "システムユーザーモデル"))
 

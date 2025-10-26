@@ -15,7 +15,9 @@
                :local-time             ; タイムスタンプ
                :cl-ppcre               ; 正規表現
                :babel                  ; 文字列エンコーディング
-               :cl-redis)              ; Redis クライアント
+               :cl-redis               ; Redis クライアント
+               :dexador                ; HTTPクライアント（OAuth用）
+               :quri)                  ; URL処理（OAuth用）
   :components ((:module "src"
                 :components
                 ((:file "config")
@@ -25,7 +27,9 @@
                   ((:file "conditions")
                    (:file "error" :depends-on ("conditions"))
                    (:file "crypto")
-                   (:file "json")))
+                   (:file "json")
+                   (:file "env")
+                   (:file "oauth" :depends-on ("env"))))
                  (:module "model"
                   :depends-on ("db")
                   :components
@@ -39,12 +43,14 @@
                   :depends-on ("model" "util" "middleware")
                   :components
                   ((:file "auth")
-                   (:file "post")))
+                   (:file "post")
+                   (:file "oauth")))
                  (:module "handler"
                   :depends-on ("service" "util" "model" "middleware")
                   :components
                   ((:file "auth")
-                   (:file "post")))
+                   (:file "post")
+                   (:file "oauth")))
                  (:file "web" :depends-on ("db" "model" "middleware" "service" "handler"))
                  (:file "main" :depends-on ("config" "db" "web")))))
   :description "A blog system with Caveman2 + Mito"

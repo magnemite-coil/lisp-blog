@@ -11,6 +11,8 @@
                 :disconnect-redis)
   (:import-from :lisp-blog.middleware.cors
                 :cors-middleware)
+  (:import-from :lisp-blog.util.env
+                :load-env)
   (:import-from :lisp-blog.web
                 :*app*)
   (:export :start
@@ -23,6 +25,10 @@
 (defun start (&key (port 8080))
   "サーバーを起動"
   (format t "~%Starting lisp-blog server on port ~A...~%" port)
+
+  ;; 環境変数を読み込み
+  (format t "Loading environment variables...~%")
+  (load-env)
 
   ;; データベース接続
   (format t "Connecting to PostgreSQL...~%")

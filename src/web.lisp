@@ -14,6 +14,9 @@
                 :delete-post-handler
                 :publish-post-handler
                 :unpublish-post-handler)
+  (:import-from :lisp-blog.handler.oauth
+                :google-auth-start
+                :google-auth-callback)
   (:export :*app*))
 (in-package :lisp-blog.web)
 
@@ -49,6 +52,16 @@
 (defroute ("/api/auth/me" :method :GET) (&rest params)
   "GET /api/auth/me - 現在のユーザー情報"
   (me-handler params))
+
+;; OAuth認証API
+
+(defroute ("/api/auth/google" :method :GET) ()
+  "GET /api/auth/google - Google OAuth認証開始"
+  (google-auth-start))
+
+(defroute ("/api/auth/google/callback" :method :GET) (&rest params)
+  "GET /api/auth/google/callback - Google OAuth認証コールバック"
+  (google-auth-callback params))
 
 ;; 投稿API
 
