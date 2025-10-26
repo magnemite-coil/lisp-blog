@@ -180,6 +180,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Production deployment guide with systemd, Nginx, and SSL configuration
 
 ### Changed
+- **Enhanced error UX in authentication forms:**
+  - Removed redundant red background error messages (toast notifications are sufficient)
+  - Enhanced Esc key handler to clear both server and validation errors
+  - Improved visual clarity by reducing error message duplication
 - **Improved test reliability and component cleanup:**
   - Added useRef and useEffect cleanup for setTimeout in LoginPage and RegisterPage
   - Proper timer cleanup on component unmount prevents test interference
