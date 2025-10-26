@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
-import { Header } from '../components/Header';
+import { EditorLayout, EditorTopNav, EditorSidebar } from '../components/Editor';
 import * as postsApi from '../api/posts';
 import type { CreatePostRequest } from '../types/Post';
 
 /**
- * 投稿作成ページ
+ * 投稿作成ページ（Phase 1: 3カラムレイアウト + ダークモード）
  */
 export function CreatePostPage() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -30,12 +30,11 @@ export function CreatePostPage() {
 
   /**
    * 未ログインの場合はログインページへリダイレクト
-   * 認証確認中は待機
    */
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-500">読み込み中...</p>
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <p className="text-gray-400">読み込み中...</p>
       </div>
     );
   }
@@ -83,197 +82,158 @@ export function CreatePostPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
+    <EditorLayout>
+      {/* トップナビゲーション */}
+      <EditorTopNav
+        breadcrumb="Editor / New Article"
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setShowPreview(!showPreview)}
+              className="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 rounded-md hover:bg-gray-600 transition-colors"
+            >
+              {showPreview ? '編集' : 'プレビュー'}
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 rounded-md hover:bg-gray-600 transition-colors disabled:opacity-50"
+            >
+              下書き保存
+            </button>
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
+            >
+              {isSubmitting ? '投稿中...' : '公開する'}
+            </button>
+          </>
+        }
+      />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* ページヘッダー */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">新規投稿</h1>
-        </div>
+      {/* 3カラムグリッド */}
+      <EditorLayout.Content>
+        {/* 左サイドバー */}
+        <EditorLayout.Sidebar>
+          <EditorSidebar />
+        </EditorLayout.Sidebar>
 
-        {/* エラーメッセージ */}
-        {error && (
-          <div className="mb-4 rounded-md bg-red-50 p-4">
-            <p className="text-sm text-red-800">{error}</p>
-          </div>
-        )}
-
-        {/* フォーム */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <form onSubmit={(e) => e.preventDefault()}>
-            {/* タイトル入力 */}
-            <div className="mb-6">
-              <label
-                htmlFor="title"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                タイトル
-              </label>
-              <input
-                id="title"
-                type="text"
-                className={`w-full px-3 py-2 border ${
-                  errors.title ? 'border-red-300' : 'border-gray-300'
-                } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-                placeholder="投稿のタイトルを入力"
-                {...register('title', {
-                  required: 'タイトルを入力してください',
-                  maxLength: {
-                    value: 255,
-                    message: 'タイトルは255文字以内で入力してください',
-                  },
-                })}
-              />
-              {errors.title && (
-                <p className="mt-1 text-sm text-red-600">
-                  {errors.title.message}
-                </p>
-              )}
+        {/* 中央エディタ */}
+        <EditorLayout.Main>
+          {/* エラーメッセージ */}
+          {error && (
+            <div className="mx-8 mt-4 rounded-md bg-red-900/50 border border-red-700 p-4">
+              <p className="text-sm text-red-200">{error}</p>
             </div>
+          )}
 
-            {/* プレビュー切り替えボタン */}
-            <div className="mb-2 flex space-x-2">
-              <button
-                type="button"
-                onClick={() => setShowPreview(false)}
-                className={`px-4 py-2 text-sm font-medium rounded-md ${
-                  !showPreview
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
-              >
-                編集
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowPreview(true)}
-                className={`px-4 py-2 text-sm font-medium rounded-md ${
-                  showPreview
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
-              >
-                プレビュー
-              </button>
-            </div>
+          {/* エディタエリア */}
+          <div className="flex-1 px-8 py-6 overflow-y-auto">
+            <form onSubmit={(e) => e.preventDefault()}>
+              {/* タイトル入力 */}
+              <div className="mb-6">
+                <input
+                  type="text"
+                  className={`w-full bg-transparent border-none text-4xl text-gray-100 font-bold outline-none placeholder-gray-500 ${
+                    errors.title ? 'text-red-400' : ''
+                  }`}
+                  placeholder="Article Title"
+                  {...register('title', {
+                    required: 'タイトルを入力してください',
+                    maxLength: {
+                      value: 255,
+                      message: 'タイトルは255文字以内で入力してください',
+                    },
+                  })}
+                />
+                {errors.title && (
+                  <p className="mt-2 text-sm text-red-400">
+                    {errors.title.message}
+                  </p>
+                )}
+              </div>
 
-            {/* 本文入力 / プレビュー */}
-            <div className="mb-6">
-              <label
-                htmlFor="content"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                本文（Markdown形式）
-              </label>
-
-              {!showPreview ? (
-                // 編集モード
-                <>
-                  <textarea
-                    id="content"
-                    rows={20}
-                    className={`w-full px-3 py-2 border ${
-                      errors.content ? 'border-red-300' : 'border-gray-300'
-                    } rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm`}
-                    placeholder="Markdown形式で本文を入力&#10;&#10;例:&#10;# 見出し1&#10;## 見出し2&#10;**太字** *斜体*&#10;- リスト1&#10;- リスト2"
-                    {...register('content', {
-                      required: '本文を入力してください',
-                      maxLength: {
-                        value: 100000,
-                        message: '本文は100,000文字以内で入力してください',
-                      },
-                    })}
-                  />
-                  {errors.content && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.content.message}
-                    </p>
-                  )}
-                </>
-              ) : (
-                // プレビューモード
-                <div className="w-full min-h-[500px] px-3 py-2 border border-gray-300 rounded-md bg-white">
-                  <div className="prose max-w-none">
-                    <ReactMarkdown>{content || '*プレビューがありません*'}</ReactMarkdown>
+              {/* 本文入力 / プレビュー */}
+              <div className="mb-6">
+                {!showPreview ? (
+                  // 編集モード
+                  <>
+                    <textarea
+                      rows={20}
+                      className={`w-full bg-transparent border-none text-gray-100 outline-none resize-none font-mono text-base leading-relaxed placeholder-gray-500 ${
+                        errors.content ? 'text-red-400' : ''
+                      }`}
+                      placeholder="Start writing..."
+                      {...register('content', {
+                        required: '本文を入力してください',
+                        maxLength: {
+                          value: 100000,
+                          message: '本文は100,000文字以内で入力してください',
+                        },
+                      })}
+                    />
+                    {errors.content && (
+                      <p className="mt-2 text-sm text-red-400">
+                        {errors.content.message}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  // プレビューモード
+                  <div className="w-full min-h-[500px] px-4 py-3 bg-gray-800 border border-gray-700 rounded-md">
+                    <div className="prose prose-invert max-w-none">
+                      <ReactMarkdown>{content || '*プレビューがありません*'}</ReactMarkdown>
+                    </div>
                   </div>
+                )}
+              </div>
+            </form>
+          </div>
+        </EditorLayout.Main>
+
+        {/* 右プロパティパネル（Phase 3で実装予定） */}
+        <EditorLayout.Properties>
+          <div className="p-6">
+            <div className="mb-6 pb-6 border-b border-gray-700">
+              <h3 className="text-sm font-semibold text-gray-300 mb-3">
+                Status
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-3 bg-blue-500/10 border-2 border-blue-500 rounded-lg text-center cursor-pointer">
+                  <div className="text-xl mb-1">📝</div>
+                  <div className="text-xs text-gray-400">Draft</div>
                 </div>
-              )}
+                <div className="p-3 bg-gray-700 border-2 border-gray-700 rounded-lg text-center opacity-50">
+                  <div className="text-xl mb-1">✅</div>
+                  <div className="text-xs text-gray-400">Publish</div>
+                </div>
+              </div>
             </div>
 
-            {/* 送信ボタン */}
-            <div className="flex justify-end space-x-4">
-              <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                キャンセル
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                disabled={isSubmitting}
-                className={`px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 ${
-                  isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-              >
-                下書き保存
-              </button>
-              <button
-                type="button"
-                onClick={handlePublish}
-                disabled={isSubmitting}
-                className={`px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                  isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-              >
-                {isSubmitting ? '投稿中...' : '公開する'}
-              </button>
+            <div className="mb-6 pb-6 border-b border-gray-700">
+              <h3 className="text-sm font-semibold text-gray-300 mb-3">
+                Organization
+              </h3>
+              <p className="text-xs text-gray-400">
+                カテゴリ・タグ機能は Phase 4 で実装予定です
+              </p>
             </div>
-          </form>
-        </div>
 
-        {/* Markdownヘルプ */}
-        <div className="mt-8 bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Markdown記法ガイド
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div>
-              <h3 className="font-medium text-gray-900 mb-2">見出し</h3>
-              <pre className="bg-gray-100 p-2 rounded">
-{`# 見出し1
-## 見出し2
-### 見出し3`}
-              </pre>
-            </div>
-            <div>
-              <h3 className="font-medium text-gray-900 mb-2">強調</h3>
-              <pre className="bg-gray-100 p-2 rounded">
-{`**太字**
-*斜体*
-~~取り消し線~~`}
-              </pre>
-            </div>
-            <div>
-              <h3 className="font-medium text-gray-900 mb-2">リスト</h3>
-              <pre className="bg-gray-100 p-2 rounded">
-{`- 項目1
-- 項目2
-  - サブ項目`}
-              </pre>
-            </div>
-            <div>
-              <h3 className="font-medium text-gray-900 mb-2">リンク</h3>
-              <pre className="bg-gray-100 p-2 rounded">
-{`[リンクテキスト](URL)
-![画像](画像URL)`}
-              </pre>
+              <h3 className="text-sm font-semibold text-gray-300 mb-3">
+                SEO
+              </h3>
+              <p className="text-xs text-gray-400">
+                SEO設定は Phase 4 で実装予定です
+              </p>
             </div>
           </div>
-        </div>
-      </main>
-    </div>
+        </EditorLayout.Properties>
+      </EditorLayout.Content>
+    </EditorLayout>
   );
 }

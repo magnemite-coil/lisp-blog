@@ -1,5 +1,5 @@
 (load "~/quicklisp/setup.lisp")
-(load "setup-cache.lisp")
+(load "scripts/setup-cache.lisp")
 (ql:quickload :lisp-blog)
 
 (in-package :lisp-blog)
