@@ -43,6 +43,7 @@ export function RegisterPage() {
     handleSubmit,
     formState: { errors },
     watch,
+    clearErrors,
   } = useForm<RegisterRequest & { passwordConfirm: string }>({
     mode: 'onBlur', // バリデーションをblurイベントで実行
   });
@@ -63,14 +64,19 @@ export function RegisterPage() {
    */
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && error) {
-        setError('');
+      if (e.key === 'Escape') {
+        // サーバーエラーをクリア
+        if (error) {
+          setError('');
+        }
+        // バリデーションエラーをクリア
+        clearErrors();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [error]);
+  }, [error, clearErrors]);
 
   /**
    * 登録フォーム送信処理
@@ -119,17 +125,6 @@ export function RegisterPage() {
             onSubmit={handleSubmit(onSubmit)}
             aria-label="ユーザー登録フォーム"
           >
-            {/* エラーメッセージ */}
-            {error && (
-              <div
-                className="rounded-lg bg-red-900/30 p-3 border border-red-500/50 backdrop-blur-sm"
-                role="alert"
-                aria-live="polite"
-              >
-                <p className="text-sm text-red-200">{error}</p>
-              </div>
-            )}
-
             {/* ユーザー名入力 */}
             <div>
               <label htmlFor="username" className="sr-only">

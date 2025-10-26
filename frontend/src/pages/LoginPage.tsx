@@ -42,6 +42,7 @@ export function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
+    clearErrors,
   } = useForm<LoginRequest>({
     mode: 'onBlur', // バリデーションをblurイベントで実行
   });
@@ -59,14 +60,19 @@ export function LoginPage() {
    */
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && error) {
-        setError('');
+      if (e.key === 'Escape') {
+        // サーバーエラーをクリア
+        if (error) {
+          setError('');
+        }
+        // バリデーションエラーをクリア
+        clearErrors();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [error]);
+  }, [error, clearErrors]);
 
   /**
    * ログインフォーム送信処理
@@ -114,17 +120,6 @@ export function LoginPage() {
             onSubmit={handleSubmit(onSubmit)}
             aria-label="ログインフォーム"
           >
-            {/* エラーメッセージ */}
-            {error && (
-              <div
-                className="rounded-lg bg-red-900/30 p-3 border border-red-500/50 backdrop-blur-sm"
-                role="alert"
-                aria-live="polite"
-              >
-                <p className="text-sm text-red-200">{error}</p>
-              </div>
-            )}
-
             {/* ユーザー名入力 */}
             <div>
               <label htmlFor="username" className="sr-only">
