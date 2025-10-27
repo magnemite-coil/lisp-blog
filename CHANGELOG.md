@@ -8,10 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Server-side pagination for dashboard post list
+  - Backend API support for page and per_page query parameters
+  - Pagination metadata in API responses (page, per_page, total, total_pages)
+  - Improved performance for users with many posts (fetches only 6 posts per page)
+  - Reduces data transfer by up to 99% for large datasets
 - Synthwave '84 themed dashboard page with statistics and post management
   - Statistics grid displaying total posts, published posts, drafts, and monthly posts
   - Post list table with status badges and action buttons (edit/delete)
-  - Client-side pagination with custom usePagination hook (6 posts per page)
   - Updated header navigation with search, notifications, and settings tabs
   - Neon glow effects consistent with Synthwave '84 theme
   - Responsive grid layout for statistics cards
@@ -203,6 +207,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Production deployment guide with systemd, Nginx, and SSL configuration
 
 ### Changed
+- **Dashboard post list now uses server-side pagination:**
+  - Removed client-side pagination (usePagination hook)
+  - Fetches only 6 posts per page from backend API
+  - Total post count retrieved from pagination metadata
+  - Maintains backward compatibility with non-paginated API responses
 - **Enhanced error UX in authentication forms:**
   - Removed redundant red background error messages (toast notifications are sufficient)
   - Enhanced Esc key handler to clear both server and validation errors
