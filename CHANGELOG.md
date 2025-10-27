@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Synthwave '84 themed post editor with neon visual effects
+  - Retro 1980s-inspired color palette with cyan, pink, yellow, and green neon colors
+  - 2-column responsive layout (center editor + right sidebar)
+  - New EditorHeader component with logo and navigation tabs
+  - TagManager component for adding and removing post tags (local state)
+  - FeaturedImage component with upload placeholder (local state)
+  - Neon glow effects on interactive elements (borders, shadows, text)
+  - Simplified properties panel focused on tags and featured images
+  - Note: Tag and image data stored in local state only; backend persistence planned for Phase 4
 - Modern 3-column editor layout for post creation and editing
   - Dark mode design with Tailwind gray scale color scheme
   - Responsive grid layout (3-column on desktop, 2-column on tablet, 1-column on mobile)
