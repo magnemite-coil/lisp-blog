@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
-import { EditorLayout, EditorTopNav, EditorSidebar } from '../components/Editor';
+import { useWordCount } from '../hooks/useWordCount';
+import { EditorLayout, EditorTopNav, EditorSidebar, FormattingBar } from '../components/Editor';
+import type { FormatType } from '../components/Editor';
 import * as postsApi from '../api/posts';
 import type { CreatePostRequest } from '../types/Post';
 
 /**
- * 投稿作成ページ（Phase 1: 3カラムレイアウト + ダークモード）
+ * 投稿作成ページ（Phase 2: エディタ強化）
  */
 export function CreatePostPage() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -16,6 +18,7 @@ export function CreatePostPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>('');
   const [showPreview, setShowPreview] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // React Hook Formのセットアップ
   const {
@@ -23,10 +26,14 @@ export function CreatePostPage() {
     handleSubmit,
     formState: { errors },
     watch,
+    setValue,
   } = useForm<CreatePostRequest>();
 
   // リアルタイムプレビュー用に本文を監視
   const content = watch('content', '');
+
+  // 文字数カウント
+  const wordCount = useWordCount(content);
 
   /**
    * 未ログインの場合はログインページへリダイレクト
@@ -79,6 +86,75 @@ export function CreatePostPage() {
    */
   const handlePublish = () => {
     handleSubmit((data) => onSubmit({ ...data, status: 'published' }))();
+  };
+
+  /**
+   * Markdownフォーマット処理
+   */
+  const handleFormat = (type: FormatType) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = content.substring(start, end);
+    const beforeText = content.substring(0, start);
+    const afterText = content.substring(end);
+
+    let newText = '';
+    let cursorOffset = 0;
+
+    switch (type) {
+      case 'bold':
+        newText = `**${selectedText || 'bold text'}**`;
+        cursorOffset = selectedText ? 2 : 2;
+        break;
+      case 'italic':
+        newText = `*${selectedText || 'italic text'}*`;
+        cursorOffset = selectedText ? 1 : 1;
+        break;
+      case 'h1':
+        newText = `# ${selectedText || 'Heading 1'}`;
+        cursorOffset = 2;
+        break;
+      case 'h2':
+        newText = `## ${selectedText || 'Heading 2'}`;
+        cursorOffset = 3;
+        break;
+      case 'h3':
+        newText = `### ${selectedText || 'Heading 3'}`;
+        cursorOffset = 4;
+        break;
+      case 'link':
+        newText = `[${selectedText || 'link text'}](url)`;
+        cursorOffset = selectedText ? selectedText.length + 3 : 10;
+        break;
+      case 'image':
+        newText = `![${selectedText || 'alt text'}](image-url)`;
+        cursorOffset = selectedText ? selectedText.length + 4 : 11;
+        break;
+      case 'code':
+        newText = `\`${selectedText || 'code'}\``;
+        cursorOffset = selectedText ? 1 : 1;
+        break;
+      case 'quote':
+        newText = `> ${selectedText || 'quote'}`;
+        cursorOffset = 2;
+        break;
+      case 'list':
+        newText = `- ${selectedText || 'list item'}`;
+        cursorOffset = 2;
+        break;
+    }
+
+    const updatedContent = beforeText + newText + afterText;
+    setValue('content', updatedContent);
+
+    // カーソル位置を調整
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + cursorOffset, start + cursorOffset);
+    }, 0);
   };
 
   return (
@@ -135,10 +211,10 @@ export function CreatePostPage() {
           <div className="flex-1 px-8 py-6 overflow-y-auto">
             <form onSubmit={(e) => e.preventDefault()}>
               {/* タイトル入力 */}
-              <div className="mb-6">
+              <div className="mb-3">
                 <input
                   type="text"
-                  className={`w-full bg-transparent border-none text-4xl text-gray-100 font-bold outline-none placeholder-gray-500 ${
+                  className={`w-full bg-transparent border-none text-5xl text-gray-100 font-bold outline-none placeholder-gray-500 ${
                     errors.title ? 'text-red-400' : ''
                   }`}
                   placeholder="Article Title"
@@ -157,17 +233,21 @@ export function CreatePostPage() {
                 )}
               </div>
 
+              {/* メタ情報 */}
+              <div className="flex gap-5 mb-6 text-sm text-gray-400">
+                <span>📅 {new Date().toLocaleDateString('ja-JP')}</span>
+                <span>✏️ {wordCount} characters</span>
+              </div>
+
               {/* 本文入力 / プレビュー */}
               <div className="mb-6">
                 {!showPreview ? (
                   // 編集モード
                   <>
+                    {/* フォーマッティングツールバー */}
+                    <FormattingBar onFormat={handleFormat} />
+
                     <textarea
-                      rows={20}
-                      className={`w-full bg-transparent border-none text-gray-100 outline-none resize-none font-mono text-base leading-relaxed placeholder-gray-500 ${
-                        errors.content ? 'text-red-400' : ''
-                      }`}
-                      placeholder="Start writing..."
                       {...register('content', {
                         required: '本文を入力してください',
                         maxLength: {
@@ -175,6 +255,15 @@ export function CreatePostPage() {
                           message: '本文は100,000文字以内で入力してください',
                         },
                       })}
+                      ref={(e) => {
+                        register('content').ref(e);
+                        textareaRef.current = e;
+                      }}
+                      rows={20}
+                      className={`w-full bg-transparent border-none text-gray-100 outline-none resize-none font-mono text-base leading-relaxed placeholder-gray-500 ${
+                        errors.content ? 'text-red-400' : ''
+                      }`}
+                      placeholder="Start writing..."
                     />
                     {errors.content && (
                       <p className="mt-2 text-sm text-red-400">
