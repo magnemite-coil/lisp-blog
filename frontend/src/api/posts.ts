@@ -17,14 +17,14 @@ import type {
 /**
  * 投稿一覧を取得
  *
- * @param query - フィルタ条件（user_id, published）
- * @returns 投稿の配列
+ * @param query - フィルタ条件（user_id, published, page, per_page）
+ * @returns PostsResponse（投稿の配列とページネーション情報）
  */
-export async function listPosts(query?: ListPostsQuery): Promise<Post[]> {
+export async function listPosts(query?: ListPostsQuery): Promise<PostsResponse> {
   const response = await apiClient.get<PostsResponse>('/api/posts', {
     params: query,
   });
-  return response.data.data;
+  return response.data;
 }
 
 /**

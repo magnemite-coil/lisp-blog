@@ -37,6 +37,18 @@ export interface UpdatePostRequest {
 export interface ListPostsQuery {
   user_id?: number;
   published?: boolean;
+  page?: number;
+  per_page?: number;
+}
+
+/**
+ * ページネーションメタデータ
+ */
+export interface PaginationMeta {
+  page: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
 }
 
 /**
@@ -55,6 +67,7 @@ export interface PostResponse {
 export interface PostsResponse {
   success: boolean;
   data: Post[];
+  pagination?: PaginationMeta;
   message?: string;
   error?: string;
 }

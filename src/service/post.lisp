@@ -23,7 +23,8 @@
   (:import-from :sxql
                 :where
                 :order-by
-                :limit)
+                :limit
+                :offset)
   (:export :validate-title
            :validate-content
            :validate-status
@@ -32,6 +33,8 @@
            :get-published-posts
            :get-user-posts
            :get-user-drafts
+           :count-user-posts
+           :get-user-posts-paginated
            :update-post
            :delete-post
            :publish-draft
@@ -139,6 +142,28 @@
     (sxql:where (:and (:= :user-id user-id)
                       (:= :status "draft")))
     (sxql:order-by (:desc :created-at))))
+
+(defun count-user-posts (user-id)
+  "ユーザーの投稿総数を取得
+
+   user-id: ユーザーID
+   戻り値: 投稿総数（整数）"
+  (mito:count-dao 'post :user-id user-id))
+
+(defun get-user-posts-paginated (user-id page per-page)
+  "ユーザーの投稿をページネーション付きで取得
+
+   user-id: ユーザーID
+   page: ページ番号（1始まり）
+   per-page: 1ページあたりの件数
+
+   戻り値: post オブジェクトのリスト（新しい順）"
+  (let ((offset (* (- page 1) per-page)))
+    (mito:select-dao 'post
+      (sxql:where (:= :user-id user-id))
+      (sxql:order-by (:desc :created-at))
+      (sxql:limit per-page)
+      (sxql:offset offset))))
 
 ;;; 投稿更新
 

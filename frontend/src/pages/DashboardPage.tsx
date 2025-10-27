@@ -5,9 +5,8 @@ import { Header } from '../components/Header';
 import { StatsGrid } from '../components/Stats/StatsGrid';
 import { PostTable } from '../components/PostTable/PostTable';
 import { Pagination } from '../components/Pagination/Pagination';
-import { usePagination } from '../hooks/usePagination';
 import * as postsApi from '../api/posts';
-import type { Post } from '../types/Post';
+import type { Post, PaginationMeta } from '../types/Post';
 import type { Stats } from '../types/Stats';
 
 /**
@@ -23,13 +22,13 @@ export function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>('');
 
-  // ページネーション（1ページあたり6件表示）
-  const {
-    currentPage,
-    totalPages,
-    currentItems: currentPosts,
-    goToPage,
-  } = usePagination(posts, 6);
+  // ページネーションメタデータ（サーバーサイドページネーション）
+  const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
+    page: 1,
+    per_page: 6,
+    total: 0,
+    total_pages: 0,
+  });
 
   /**
    * 未ログインの場合はログインページへリダイレクト
@@ -41,29 +40,56 @@ export function DashboardPage() {
   }, [authLoading, isAuthenticated, navigate]);
 
   /**
-   * 投稿一覧を取得
+   * 投稿一覧を取得（初回は1ページ目）
    */
   useEffect(() => {
     if (user) {
-      fetchPosts();
+      fetchPosts(1);
     }
   }, [user]);
 
   /**
-   * 投稿一覧を取得する関数
+   * 投稿一覧を取得する関数（ページネーション付き）
    */
-  const fetchPosts = async () => {
+  const fetchPosts = async (page: number = 1) => {
     try {
       setError('');
       setIsLoading(true);
-      const data = await postsApi.listPosts({ user_id: user!.id });
-      setPosts(data);
+
+      // APIリクエスト（ページネーションパラメータ付き）
+      const response = await postsApi.listPosts({
+        user_id: user!.id,
+        page: page,
+        per_page: 6,
+      });
+
+      setPosts(response.data);
+
+      // ページネーションメタデータを更新
+      if (response.pagination) {
+        setPaginationMeta(response.pagination);
+      } else {
+        // ページネーション無効時（後方互換性）
+        setPaginationMeta({
+          page: 1,
+          per_page: 6,
+          total: response.data.length,
+          total_pages: 1,
+        });
+      }
     } catch (err: any) {
       console.error('投稿の取得に失敗:', err);
       setError('投稿の取得に失敗しました。');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  /**
+   * ページ変更ハンドラ
+   */
+  const handlePageChange = (page: number) => {
+    fetchPosts(page);
   };
 
   /**
@@ -76,7 +102,14 @@ export function DashboardPage() {
 
     try {
       await postsApi.deletePost(id);
-      await fetchPosts();
+
+      // 現在のページを再取得
+      await fetchPosts(paginationMeta.page);
+
+      // もし現在のページが空になり、かつ1ページ目でない場合は前のページに戻る
+      if (posts.length === 1 && paginationMeta.page > 1) {
+        await fetchPosts(paginationMeta.page - 1);
+      }
     } catch (err: any) {
       console.error('削除に失敗:', err);
       alert('削除に失敗しました。');
@@ -94,7 +127,7 @@ export function DashboardPage() {
    * 統計情報を計算
    */
   const stats: Stats = {
-    totalPosts: posts.length,
+    totalPosts: paginationMeta.total, // 総件数を使用
     publishedPosts: posts.filter((p) => p.status === 'published').length,
     draftPosts: posts.filter((p) => p.status === 'draft').length,
     monthlyPosts: posts.filter((p) => {
@@ -157,17 +190,17 @@ export function DashboardPage() {
             <>
               {/* 記事テーブル */}
               <PostTable
-                posts={currentPosts}
+                posts={posts}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
               />
 
               {/* ページネーション */}
-              {totalPages > 1 && (
+              {paginationMeta.total_pages > 1 && (
                 <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={goToPage}
+                  currentPage={paginationMeta.page}
+                  totalPages={paginationMeta.total_pages}
+                  onPageChange={handlePageChange}
                 />
               )}
             </>
