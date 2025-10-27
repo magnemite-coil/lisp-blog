@@ -1,53 +1,126 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { Link } from 'react-router-dom';
 
 /**
  * ヘッダーコンポーネント
  *
- * ユーザー名とログアウトボタンを表示します。
+ * Synthwave '84テーマのヘッダーを表示します。
+ * ロゴ、ナビゲーションタブ、新規記事ボタンを含みます。
  */
 export function Header() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  /**
-   * ログアウト処理
-   */
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('ログアウトに失敗:', error);
-    }
-  };
 
   return (
-    <header className="bg-white shadow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-6">
-          {/* ロゴ・タイトル */}
-          <div className="flex items-center">
-            <Link to="/dashboard" className="text-2xl font-bold text-gray-900">
-              Lisp Blog
-            </Link>
-          </div>
+    <header
+      className="flex items-center justify-between"
+      style={{
+        backgroundColor: 'var(--bg-secondary)',
+        height: '80px',
+        paddingLeft: '40px',
+        paddingRight: '40px',
+      }}
+    >
+      {/* 左側: ロゴ + ナビゲーションタブ */}
+      <div className="flex items-center gap-8">
+        {/* ロゴ */}
+        <Link
+          to="/dashboard"
+          className="font-bold text-glow-yellow"
+          style={{
+            color: 'var(--neon-yellow)',
+            fontSize: '1.8rem',
+            textShadow: '0 0 10px var(--neon-yellow)',
+          }}
+        >
+          CMS
+        </Link>
 
-          {/* ユーザー情報とログアウト */}
-          {user && (
-            <div className="flex items-center space-x-4">
-              <span className="text-gray-700">
-                ようこそ、<span className="font-semibold">{user.username}</span>さん
-              </span>
-              <button
-                onClick={handleLogout}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-              >
-                ログアウト
-              </button>
-            </div>
-          )}
-        </div>
+        {/* ナビゲーションタブ */}
+        <nav style={{ display: 'flex', gap: '5px' }}>
+          <Link
+            to="/dashboard"
+            style={{
+              padding: '10px 20px',
+              color: 'var(--neon-cyan)',
+              backgroundColor: 'transparent',
+              borderRadius: '6px',
+              fontSize: '1.1rem',
+              textShadow: '0 0 6px var(--neon-cyan)',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.textShadow = '0 0 8px var(--neon-cyan)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.textShadow = '0 0 6px var(--neon-cyan)';
+            }}
+          >
+            検索
+          </Link>
+          <div
+            style={{
+              padding: '10px 20px',
+              color: 'var(--neon-cyan)',
+              backgroundColor: 'transparent',
+              borderRadius: '6px',
+              fontSize: '1.1rem',
+              textShadow: '0 0 6px var(--neon-cyan)',
+              transition: 'all 0.2s',
+              cursor: 'not-allowed',
+              opacity: '0.6',
+            }}
+            title="近日公開予定"
+          >
+            通知
+          </div>
+          <div
+            style={{
+              padding: '10px 20px',
+              color: 'var(--neon-cyan)',
+              backgroundColor: 'transparent',
+              borderRadius: '6px',
+              fontSize: '1.1rem',
+              textShadow: '0 0 6px var(--neon-cyan)',
+              transition: 'all 0.2s',
+              cursor: 'not-allowed',
+              opacity: '0.6',
+            }}
+            title="近日公開予定"
+          >
+            設定
+          </div>
+        </nav>
+      </div>
+
+      {/* 右側: 新規記事ボタン */}
+      <div>
+        <Link
+          to="/posts/new"
+          style={{
+            display: 'inline-block',
+            padding: '10px 20px',
+            backgroundColor: 'transparent',
+            border: '2px solid var(--neon-cyan)',
+            borderRadius: '6px',
+            color: 'var(--neon-cyan)',
+            fontSize: '1rem',
+            fontWeight: '500',
+            textShadow: '0 0 8px var(--neon-cyan)',
+            boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',
+            transition: 'all 0.2s',
+            textDecoration: 'none',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(54, 249, 246, 0.1)';
+            e.currentTarget.style.boxShadow = '0 0 20px rgba(54, 249, 246, 0.5)';
+            e.currentTarget.style.textShadow = '0 0 12px var(--neon-cyan)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.boxShadow = '0 0 10px rgba(54, 249, 246, 0.3)';
+            e.currentTarget.style.textShadow = '0 0 8px var(--neon-cyan)';
+          }}
+        >
+          + 新規記事
+        </Link>
       </div>
     </header>
   );
