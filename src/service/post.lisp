@@ -142,12 +142,13 @@
 
 ;;; 投稿更新
 
-(defun update-post (post title content)
+(defun update-post (post title content &optional status)
   "投稿を更新
 
    post: 更新する post オブジェクト
    title: 新しいタイトル（1-255文字）
    content: 新しい本文（1-100,000文字）
+   status: 新しいステータス（オプション、'draft' または 'published'）
 
    戻り値: 更新された post オブジェクト
    失敗: Conditionを signal（validation-error）"
@@ -161,8 +162,18 @@
            :message "Invalid content (1-100,000 chars required)"
            :field "content"))
 
+  ;; statusが指定されている場合のバリデーション
+  (when status
+    (unless (validate-status status)
+      (error 'validation-error
+             :message "Invalid status (must be 'draft' or 'published')"
+             :field "status")))
+
   (setf (post-title post) title)
   (setf (post-content post) content)
+  ;; statusが指定されている場合は更新
+  (when status
+    (setf (post-status post) status))
   (mito:save-dao post)
   post)
 

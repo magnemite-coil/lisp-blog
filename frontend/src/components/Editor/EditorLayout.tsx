@@ -13,14 +13,14 @@ interface EditorLayoutProps {
 
 export function EditorLayout({ children }: EditorLayoutProps) {
   return (
-    <div className="h-screen flex flex-col bg-gray-900">
+    <div className="h-screen flex flex-col bg-[#262335]">
       {children}
     </div>
   );
 }
 
 /**
- * EditorLayout.Sidebar - 左サイドバー
+ * EditorLayout.Sidebar - 右サイドバー（旧左サイドバーをリネーム）
  */
 interface SidebarProps {
   children: ReactNode;
@@ -28,7 +28,7 @@ interface SidebarProps {
 
 EditorLayout.Sidebar = function Sidebar({ children }: SidebarProps) {
   return (
-    <aside className="hidden lg:block bg-gray-800 border-r border-gray-700 overflow-y-auto">
+    <aside className="bg-[#2a2139] border-l border-[#34294f] overflow-y-auto">
       {children}
     </aside>
   );
@@ -50,7 +50,7 @@ EditorLayout.Main = function Main({ children }: MainProps) {
 };
 
 /**
- * EditorLayout.Properties - 右プロパティパネル
+ * EditorLayout.Properties - 右プロパティパネル（廃止予定、Sidebarに統合）
  */
 interface PropertiesProps {
   children: ReactNode;
@@ -58,14 +58,14 @@ interface PropertiesProps {
 
 EditorLayout.Properties = function Properties({ children }: PropertiesProps) {
   return (
-    <aside className="hidden md:block bg-gray-800 border-l border-gray-700 overflow-y-auto">
+    <aside className="bg-[#2a2139] border-l border-[#34294f] overflow-y-auto">
       {children}
     </aside>
   );
 };
 
 /**
- * EditorLayout.Content - 3カラムグリッドコンテナ
+ * EditorLayout.Content - 2カラムグリッドコンテナ（中央エディタ + 右サイドバー）
  */
 interface ContentProps {
   children: ReactNode;
@@ -73,7 +73,7 @@ interface ContentProps {
 
 EditorLayout.Content = function Content({ children }: ContentProps) {
   return (
-    <div className="flex-1 grid grid-cols-1 md:grid-cols-[1fr_350px] lg:grid-cols-[300px_1fr_350px] overflow-hidden">
+    <div className="flex-1 grid grid-cols-1 md:grid-cols-[1fr_350px] overflow-hidden">
       {children}
     </div>
   );

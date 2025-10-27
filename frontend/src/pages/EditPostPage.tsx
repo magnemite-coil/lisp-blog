@@ -4,7 +4,13 @@ import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
 import { useWordCount } from '../hooks/useWordCount';
-import { EditorLayout, EditorTopNav, EditorSidebar, FormattingBar } from '../components/Editor';
+import {
+  EditorLayout,
+  EditorTopNav,
+  EditorSidebar,
+  FormattingBar,
+  PropertiesPanel,
+} from '../components/Editor';
 import type { FormatType } from '../components/Editor';
 import * as postsApi from '../api/posts';
 import type { UpdatePostRequest } from '../types/Post';
@@ -20,7 +26,12 @@ export function EditPostPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string>('');
   const [showPreview, setShowPreview] = useState(false);
+  const [status, setStatus] = useState<'draft' | 'published'>('draft');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // タグと画像のローカルステート（Phase 4以降でバックエンドに送信予定）
+  const [tags, setTags] = useState<string[]>([]);
+  const [featuredImage, setFeaturedImage] = useState<string>();
 
   // React Hook Formのセットアップ
   const {
@@ -68,6 +79,9 @@ export function EditPostPage() {
       setValue('title', post.title);
       setValue('content', post.content);
       setValue('status', post.status);
+
+      // ステータスを状態にセット
+      setStatus(post.status);
     } catch (err: any) {
       console.error('投稿の取得に失敗:', err);
       setError('投稿の取得に失敗しました。');
@@ -86,8 +100,8 @@ export function EditPostPage() {
       setError('');
       setIsSubmitting(true);
 
-      // 投稿更新
-      await postsApi.updatePost(parseInt(id, 10), data);
+      // 投稿更新（statusを含める）
+      await postsApi.updatePost(parseInt(id, 10), { ...data, status });
 
       // 成功したらダッシュボードへリダイレクト
       navigate('/dashboard');
@@ -102,17 +116,10 @@ export function EditPostPage() {
   };
 
   /**
-   * 下書きとして保存
+   * 保存ボタンのハンドラー（現在のstatusで保存）
    */
-  const handleSaveDraft = () => {
-    handleSubmit((data) => onSubmit({ ...data, status: 'draft' }))();
-  };
-
-  /**
-   * 公開する
-   */
-  const handlePublish = () => {
-    handleSubmit((data) => onSubmit({ ...data, status: 'published' }))();
+  const handleSave = () => {
+    handleSubmit(onSubmit)();
   };
 
   /**
@@ -208,19 +215,17 @@ export function EditPostPage() {
             </button>
             <button
               type="button"
-              onClick={handleSaveDraft}
-              disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 rounded-md hover:bg-gray-600 transition-colors disabled:opacity-50"
-            >
-              下書き保存
-            </button>
-            <button
-              type="button"
-              onClick={handlePublish}
+              onClick={handleSave}
               disabled={isSubmitting}
               className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? '更新中...' : '更新する'}
+              {isSubmitting
+                ? status === 'draft'
+                  ? '保存中...'
+                  : '更新中...'
+                : status === 'draft'
+                  ? '下書き保存'
+                  : '更新する'}
             </button>
           </>
         }
@@ -317,43 +322,14 @@ export function EditPostPage() {
           </div>
         </EditorLayout.Main>
 
-        {/* 右プロパティパネル（Phase 3で実装予定） */}
+        {/* 右プロパティパネル */}
         <EditorLayout.Properties>
-          <div className="p-6">
-            <div className="mb-6 pb-6 border-b border-gray-700">
-              <h3 className="text-sm font-semibold text-gray-300 mb-3">
-                Status
-              </h3>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-3 bg-blue-500/10 border-2 border-blue-500 rounded-lg text-center cursor-pointer">
-                  <div className="text-xl mb-1">📝</div>
-                  <div className="text-xs text-gray-400">Draft</div>
-                </div>
-                <div className="p-3 bg-gray-700 border-2 border-gray-700 rounded-lg text-center opacity-50">
-                  <div className="text-xl mb-1">✅</div>
-                  <div className="text-xs text-gray-400">Publish</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mb-6 pb-6 border-b border-gray-700">
-              <h3 className="text-sm font-semibold text-gray-300 mb-3">
-                Organization
-              </h3>
-              <p className="text-xs text-gray-400">
-                カテゴリ・タグ機能は Phase 4 で実装予定です
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-gray-300 mb-3">
-                SEO
-              </h3>
-              <p className="text-xs text-gray-400">
-                SEO設定は Phase 4 で実装予定です
-              </p>
-            </div>
-          </div>
+          <PropertiesPanel
+            tags={tags}
+            onTagsChange={setTags}
+            featuredImage={featuredImage}
+            onFeaturedImageChange={setFeaturedImage}
+          />
         </EditorLayout.Properties>
       </EditorLayout.Content>
     </EditorLayout>
