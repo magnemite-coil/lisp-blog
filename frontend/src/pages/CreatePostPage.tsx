@@ -42,8 +42,8 @@ export function CreatePostPage() {
    */
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-synthwave-bg-primary flex items-center justify-center">
-        <p className="text-synthwave-text-secondary">読み込み中...</p>
+      <div className="min-h-screen bg-[#262335] flex items-center justify-center">
+        <p className="text-[#b8b8b8]">読み込み中...</p>
       </div>
     );
   }
@@ -105,8 +105,8 @@ export function CreatePostPage() {
         <EditorLayout.Main>
           {/* エラーメッセージ */}
           {error && (
-            <div className="mx-8 mt-4 rounded-md bg-synthwave-neon-orange bg-opacity-20 border border-synthwave-neon-orange p-4">
-              <p className="text-sm text-synthwave-neon-orange">{error}</p>
+            <div className="mx-8 mt-4 rounded-md bg-[#fe4450]/20 border border-[#fe4450] p-4">
+              <p className="text-sm text-[#fe4450]">{error}</p>
             </div>
           )}
 
@@ -117,8 +117,8 @@ export function CreatePostPage() {
               <div className="mb-6">
                 <input
                   type="text"
-                  className={`w-full bg-transparent border-none text-5xl text-synthwave-text-primary font-bold outline-none placeholder-synthwave-text-muted ${
-                    errors.title ? 'text-synthwave-neon-orange' : ''
+                  className={`w-full bg-transparent border-none text-5xl text-[#c9c5bc] font-bold outline-none placeholder-[#848bbd] ${
+                    errors.title ? 'text-[#fe4450]' : ''
                   }`}
                   placeholder="記事のタイトル"
                   {...register('title', {
@@ -130,7 +130,7 @@ export function CreatePostPage() {
                   })}
                 />
                 {errors.title && (
-                  <p className="mt-2 text-sm text-synthwave-neon-orange">
+                  <p className="mt-2 text-sm text-[#fe4450]">
                     {errors.title.message}
                   </p>
                 )}
@@ -141,7 +141,7 @@ export function CreatePostPage() {
                 {!showPreview ? (
                   // 編集モード
                   <div
-                    className="border border-synthwave-neon-pink rounded-lg bg-synthwave-bg-secondary"
+                    className="border border-[#ff7edb] rounded-lg bg-[#2a2139]"
                     style={{ boxShadow: '0 0 10px rgba(255, 126, 219, 0.2)' }}
                   >
                     <textarea
@@ -153,8 +153,8 @@ export function CreatePostPage() {
                         },
                       })}
                       rows={20}
-                      className={`w-full bg-transparent border-none p-5 text-synthwave-text-primary outline-none resize-y font-mono text-base leading-relaxed placeholder-synthwave-text-muted ${
-                        errors.content ? 'text-synthwave-neon-orange' : ''
+                      className={`w-full bg-transparent border-none p-5 text-[#c9c5bc] outline-none resize-y font-mono text-base leading-relaxed placeholder-[#848bbd] ${
+                        errors.content ? 'text-[#fe4450]' : ''
                       }`}
                       placeholder="Markdownで本文を書く...
 
@@ -170,14 +170,14 @@ const code = 'example';
                       style={{ minHeight: '500px' }}
                     />
                     {errors.content && (
-                      <p className="px-5 pb-3 text-sm text-synthwave-neon-orange">
+                      <p className="px-5 pb-3 text-sm text-[#fe4450]">
                         {errors.content.message}
                       </p>
                     )}
                   </div>
                 ) : (
                   // プレビューモード
-                  <div className="w-full min-h-[500px] px-5 py-4 bg-synthwave-bg-secondary border border-synthwave-border rounded-lg">
+                  <div className="w-full min-h-[500px] px-5 py-4 bg-[#2a2139] border border-[#34294f] rounded-lg">
                     <div className="prose prose-invert max-w-none">
                       <ReactMarkdown>{content || '*プレビューがありません*'}</ReactMarkdown>
                     </div>
@@ -190,7 +190,7 @@ const code = 'example';
                 <button
                   type="button"
                   onClick={() => setShowPreview(!showPreview)}
-                  className="px-5 py-2.5 text-synthwave-neon-cyan border-2 border-synthwave-neon-cyan rounded-md font-medium transition-all hover:bg-synthwave-neon-cyan hover:bg-opacity-10"
+                  className="px-5 py-2.5 text-[#36f9f6] border-2 border-[#36f9f6] rounded-md font-medium transition-all hover:bg-[#36f9f6]/10"
                   style={{
                     textShadow: '0 0 8px #36f9f6',
                     boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',
@@ -202,7 +202,7 @@ const code = 'example';
                   type="button"
                   onClick={handleSave}
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 text-synthwave-neon-cyan border-2 border-synthwave-neon-cyan rounded-md font-medium transition-all disabled:opacity-50 hover:bg-synthwave-neon-cyan hover:bg-opacity-10"
+                  className="px-5 py-2.5 text-[#36f9f6] border-2 border-[#36f9f6] rounded-md font-medium transition-all disabled:opacity-50 hover:bg-[#36f9f6]/10"
                   style={{
                     textShadow: '0 0 8px #36f9f6',
                     boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',

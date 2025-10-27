@@ -24,7 +24,7 @@ export function FeaturedImage({ imageUrl }: FeaturedImageProps) {
   return (
     <div className="mb-8">
       <h3
-        className="text-xs uppercase tracking-wide text-synthwave-neon-cyan mb-4 font-semibold"
+        className="text-xs uppercase tracking-wide text-[#36f9f6] mb-4 font-semibold"
         style={{ textShadow: '0 0 8px #36f9f6' }}
       >
         アイキャッチ画像
@@ -32,7 +32,7 @@ export function FeaturedImage({ imageUrl }: FeaturedImageProps) {
 
       <div
         onClick={handleClick}
-        className="w-full aspect-video bg-synthwave-bg-tertiary border-2 border-dashed border-synthwave-neon-cyan rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all hover:border-synthwave-neon-cyan"
+        className="w-full aspect-video bg-[#34294f] border-2 border-dashed border-[#36f9f6] rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all"
         style={{
           boxShadow: 'none',
         }}
@@ -53,10 +53,10 @@ export function FeaturedImage({ imageUrl }: FeaturedImageProps) {
           />
         ) : (
           <>
-            <div className="text-synthwave-text-secondary text-sm">
+            <div className="text-[#b8b8b8] text-sm">
               画像をアップロード
             </div>
-            <div className="text-synthwave-text-muted text-xs mt-1">
+            <div className="text-[#848bbd] text-xs mt-1">
               推奨: 1200×630px
             </div>
           </>

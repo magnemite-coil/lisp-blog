@@ -13,7 +13,7 @@ interface EditorLayoutProps {
 
 export function EditorLayout({ children }: EditorLayoutProps) {
   return (
-    <div className="h-screen flex flex-col bg-synthwave-bg-primary">
+    <div className="h-screen flex flex-col bg-[#262335]">
       {children}
     </div>
   );
@@ -28,7 +28,7 @@ interface SidebarProps {
 
 EditorLayout.Sidebar = function Sidebar({ children }: SidebarProps) {
   return (
-    <aside className="bg-synthwave-bg-secondary border-l border-synthwave-border overflow-y-auto">
+    <aside className="bg-[#2a2139] border-l border-[#34294f] overflow-y-auto">
       {children}
     </aside>
   );
@@ -58,7 +58,7 @@ interface PropertiesProps {
 
 EditorLayout.Properties = function Properties({ children }: PropertiesProps) {
   return (
-    <aside className="bg-synthwave-bg-secondary border-l border-synthwave-border overflow-y-auto">
+    <aside className="bg-[#2a2139] border-l border-[#34294f] overflow-y-auto">
       {children}
     </aside>
   );

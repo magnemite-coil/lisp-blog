@@ -33,7 +33,7 @@ export function PropertiesPanel({
   onFeaturedImageChange,
 }: PropertiesPanelProps) {
   return (
-    <aside className="bg-synthwave-bg-secondary p-8 overflow-y-auto">
+    <aside className="bg-[#2a2139] p-8 overflow-y-auto">
       {/* タグ管理 */}
       <TagManager tags={tags} onTagsChange={onTagsChange} />
 

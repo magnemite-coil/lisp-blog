@@ -23,12 +23,12 @@ export function EditorHeader({ onPublish, isPublishing = false, status = 'draft'
   const isEditorPage = location.pathname === '/posts/new' || location.pathname.includes('/posts/') && location.pathname.includes('/edit');
 
   return (
-    <header className="bg-synthwave-bg-secondary h-20 flex items-center justify-between px-8 border-b border-synthwave-border">
+    <header className="bg-[#2a2139] h-20 flex items-center justify-between px-8 border-b border-[#34294f]">
       {/* 左側: ロゴ + ナビタブ */}
       <div className="flex items-center gap-8">
         {/* ロゴ */}
         <div
-          className="text-3xl font-bold text-synthwave-neon-yellow cursor-pointer"
+          className="text-3xl font-bold text-[#fede5d] cursor-pointer"
           style={{ textShadow: '0 0 10px #fede5d' }}
           onClick={() => navigate('/dashboard')}
         >
@@ -39,11 +39,7 @@ export function EditorHeader({ onPublish, isPublishing = false, status = 'draft'
         <nav className="flex gap-2">
           <button
             onClick={() => navigate('/dashboard')}
-            className={`px-5 py-2 text-lg rounded-md transition-all ${
-              !isEditorPage
-                ? 'text-synthwave-neon-cyan'
-                : 'text-synthwave-neon-cyan'
-            }`}
+            className="px-5 py-2 text-lg text-[#36f9f6] rounded-md transition-all"
             style={{
               textShadow: !isEditorPage ? '0 0 10px #36f9f6' : '0 0 6px #36f9f6',
             }}
@@ -52,11 +48,7 @@ export function EditorHeader({ onPublish, isPublishing = false, status = 'draft'
           </button>
           <button
             onClick={() => navigate('/posts/new')}
-            className={`px-5 py-2 text-lg rounded-md transition-all ${
-              isEditorPage
-                ? 'text-synthwave-neon-cyan'
-                : 'text-synthwave-neon-cyan'
-            }`}
+            className="px-5 py-2 text-lg text-[#36f9f6] rounded-md transition-all"
             style={{
               textShadow: isEditorPage ? '0 0 10px #36f9f6' : '0 0 6px #36f9f6',
             }}
@@ -70,7 +62,7 @@ export function EditorHeader({ onPublish, isPublishing = false, status = 'draft'
       <button
         onClick={onPublish}
         disabled={isPublishing}
-        className="px-5 py-2.5 text-synthwave-neon-cyan border-2 border-synthwave-neon-cyan rounded-md font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-synthwave-neon-cyan hover:bg-opacity-10"
+        className="px-5 py-2.5 text-[#36f9f6] border-2 border-[#36f9f6] rounded-md font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#36f9f6]/10"
         style={{
           textShadow: '0 0 8px #36f9f6',
           boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',

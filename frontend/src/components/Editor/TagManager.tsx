@@ -39,9 +39,9 @@ export function TagManager({ tags, onTagsChange }: TagManagerProps) {
   };
 
   return (
-    <div className="mb-8 pb-8 border-b border-synthwave-bg-tertiary">
+    <div className="mb-8 pb-8 border-b border-[#34294f]">
       <h3
-        className="text-xs uppercase tracking-wide text-synthwave-neon-cyan mb-4 font-semibold"
+        className="text-xs uppercase tracking-wide text-[#36f9f6] mb-4 font-semibold"
         style={{ textShadow: '0 0 8px #36f9f6' }}
       >
         タグ
@@ -53,13 +53,13 @@ export function TagManager({ tags, onTagsChange }: TagManagerProps) {
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-synthwave-bg-tertiary border border-synthwave-neon-green rounded-full text-sm text-synthwave-neon-green"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#34294f] border border-[#72f1b8] rounded-full text-sm text-[#72f1b8]"
               style={{ boxShadow: '0 0 8px rgba(114, 241, 184, 0.3)' }}
             >
               {tag}
               <button
                 onClick={() => removeTag(tag)}
-                className="text-synthwave-text-muted hover:text-synthwave-neon-orange font-bold transition-colors"
+                className="text-[#848bbd] hover:text-[#fe4450] font-bold transition-colors"
                 aria-label={`Remove tag ${tag}`}
               >
                 ×
@@ -76,7 +76,7 @@ export function TagManager({ tags, onTagsChange }: TagManagerProps) {
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder="タグを追加 (Enterで確定)"
-        className="w-full px-3 py-2 bg-synthwave-bg-tertiary border border-synthwave-border rounded-md text-synthwave-text-primary text-sm outline-none focus:border-synthwave-neon-pink transition-colors"
+        className="w-full px-3 py-2 bg-[#34294f] border border-[#34294f] rounded-md text-[#c9c5bc] text-sm outline-none transition-colors"
         style={{
           boxShadow: 'none',
         }}
