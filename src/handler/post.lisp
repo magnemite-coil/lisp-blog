@@ -281,7 +281,7 @@
    - id: 投稿ID
 
    リクエストボディ:
-   {\"title\": \"...\", \"content\": \"...\"}
+   {\"title\": \"...\", \"content\": \"...\", \"status\": \"draft|published\" (optional)}
 
    レスポンス:
    - 成功 (200): {\"success\": true, \"data\": {...}}
@@ -320,7 +320,8 @@
             ;; リクエストボディ取得
             (let* ((json-data (lack.request:request-body-parameters *request*))
                    (title (get-json-param json-data "title"))
-                   (content (get-json-param json-data "content")))
+                   (content (get-json-param json-data "content"))
+                   (status (get-json-param json-data "status")))
 
               (unless (and title content)
                 (return-from update-post-handler
@@ -328,8 +329,10 @@
                       (json-error "Title and content are required" :status 400)
                     (list status headers (list json)))))
 
-              ;; 投稿更新
-              (update-post post title content)
+              ;; 投稿更新（statusがあれば渡す）
+              (if status
+                  (update-post post title content status)
+                  (update-post post title content))
               (multiple-value-bind (json status headers)
                   (json-success (post-to-json post))
                 (list status headers (list json)))))))
