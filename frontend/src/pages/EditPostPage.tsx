@@ -29,6 +29,10 @@ export function EditPostPage() {
   const [status, setStatus] = useState<'draft' | 'published'>('draft');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // タグと画像のローカルステート（Phase 4以降でバックエンドに送信予定）
+  const [tags, setTags] = useState<string[]>([]);
+  const [featuredImage, setFeaturedImage] = useState<string>();
+
   // React Hook Formのセットアップ
   const {
     register,
@@ -320,7 +324,12 @@ export function EditPostPage() {
 
         {/* 右プロパティパネル */}
         <EditorLayout.Properties>
-          <PropertiesPanel status={status} onStatusChange={setStatus} />
+          <PropertiesPanel
+            tags={tags}
+            onTagsChange={setTags}
+            featuredImage={featuredImage}
+            onFeaturedImageChange={setFeaturedImage}
+          />
         </EditorLayout.Properties>
       </EditorLayout.Content>
     </EditorLayout>

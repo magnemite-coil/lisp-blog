@@ -1,54 +1,47 @@
-import { PropertySection } from './PropertySection';
-import { StatusBadges } from './StatusBadges';
-import { PublishSettings } from './PublishSettings';
-import { OrganizationSettings } from './OrganizationSettings';
-import { MetadataSettings } from './MetadataSettings';
+import { TagManager } from './TagManager';
+import { FeaturedImage } from './FeaturedImage';
 
 /**
- * プロパティパネルのProps
+ * プロパティパネルのProps（Synthwave '84版）
  */
 interface PropertiesPanelProps {
-  /** 現在のステータス */
-  status: 'draft' | 'published';
-  /** ステータス変更時のハンドラー */
-  onStatusChange: (status: 'draft' | 'published') => void;
+  /** タグリスト */
+  tags: string[];
+  /** タグ変更時のハンドラー */
+  onTagsChange: (tags: string[]) => void;
+  /** アイキャッチ画像URL */
+  featuredImage?: string;
+  /** 画像変更時のハンドラー */
+  onFeaturedImageChange: (url: string) => void;
 }
 
 /**
- * プロパティパネルコンポーネント
+ * プロパティパネルコンポーネント（Synthwave '84版）
  *
  * 右サイドバーに表示される投稿の設定パネル。
  * 以下のセクションを含みます：
- * - Status: 投稿のステータス選択（下書き/公開）
- * - Publish Settings: 公開設定（著者、公開日時）
- * - Organization: カテゴリ・タグ管理（Phase 4で実装予定）
- * - Metadata: URLスラッグ、メタディスクリプション（Phase 4で実装予定）
+ * - タグ管理: タグの追加・削除
+ * - アイキャッチ画像: 画像のアップロード（Phase 4で実装予定）
+ *
+ * 注意: タグと画像はローカルステートのみで管理され、
+ * バックエンドへの保存は Phase 4以降で実装予定。
  */
 export function PropertiesPanel({
-  status,
-  onStatusChange,
+  tags,
+  onTagsChange,
+  featuredImage,
+  onFeaturedImageChange,
 }: PropertiesPanelProps) {
   return (
-    <aside className="bg-gray-800 border-l border-gray-700 p-6 overflow-y-auto">
-      {/* ステータス選択 */}
-      <PropertySection title="Status">
-        <StatusBadges currentStatus={status} onChange={onStatusChange} />
-      </PropertySection>
+    <aside className="bg-synthwave-bg-secondary p-8 overflow-y-auto">
+      {/* タグ管理 */}
+      <TagManager tags={tags} onTagsChange={onTagsChange} />
 
-      {/* 公開設定 */}
-      <PropertySection title="Publish Settings">
-        <PublishSettings />
-      </PropertySection>
-
-      {/* 組織設定 */}
-      <PropertySection title="Organization">
-        <OrganizationSettings />
-      </PropertySection>
-
-      {/* メタデータ設定 */}
-      <PropertySection title="Metadata">
-        <MetadataSettings />
-      </PropertySection>
+      {/* アイキャッチ画像 */}
+      <FeaturedImage
+        imageUrl={featuredImage}
+        onImageChange={onFeaturedImageChange}
+      />
     </aside>
   );
 }
