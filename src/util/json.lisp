@@ -23,21 +23,26 @@
             :access-control-allow-methods "GET, POST, PUT, DELETE, OPTIONS"
             :access-control-allow-headers "Content-Type, Authorization")))
 
-(defun json-success (data &key (status 200) message)
+(defun json-success (data &key (status 200) message pagination)
   "成功レスポンスのJSON
 
    data: レスポンスデータ
    status: HTTPステータスコード（デフォルト200）
    message: オプションのメッセージ
+   pagination: ページネーションメタデータ（plist）
 
    レスポンス形式:
    {\"success\": true, \"data\": ...}
    または
-   {\"success\": true, \"data\": ..., \"message\": \"...\"}"
+   {\"success\": true, \"data\": ..., \"message\": \"...\"}
+   または
+   {\"success\": true, \"data\": ..., \"pagination\": {...}}"
   (let ((response (list :|success| t
                        :|data| data)))
     (when message
       (setf response (append response (list :|message| message))))
+    (when pagination
+      (setf response (append response (list :|pagination| pagination))))
     (json-response response :status status)))
 
 (defun json-error (error-message &key (status 400))

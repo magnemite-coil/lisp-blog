@@ -7,6 +7,8 @@
                 :get-published-posts
                 :get-user-posts
                 :get-user-drafts
+                :count-user-posts
+                :get-user-posts-paginated
                 :update-post
                 :delete-post
                 :publish-draft
@@ -118,6 +120,65 @@
         (append base-data (list :|username| username))
         base-data)))
 
+(defun parse-pagination-params (params)
+  "クエリパラメータからページネーション情報を取得
+
+   params: クエリパラメータ（alist）
+
+   戻り値: (values page per-page pagination-enabled)
+     - page: ページ番号（デフォルト1）
+     - per-page: 1ページの件数（デフォルトnil）
+     - pagination-enabled: ページネーションが有効か（boolean）"
+  (let* ((page-str (get-query-param params "page"))
+         (per-page-str (get-query-param params "per_page"))
+         (page (when page-str
+                 (handler-case (parse-integer page-str)
+                   (error () nil))))
+         (per-page (when per-page-str
+                     (handler-case (parse-integer per-page-str)
+                       (error () nil)))))
+    (values
+      (or page 1)
+      per-page
+      (not (null (or page-str per-page-str))))))
+
+(defun validate-pagination-params (page per-page total)
+  "ページネーションパラメータをバリデーション
+
+   params:
+     page: ページ番号
+     per-page: 1ページの件数
+     total: 総記事数
+
+   戻り値: エラーメッセージ文字列、または nil（エラーなし）"
+  (cond
+    ((< page 1)
+     "Page must be greater than 0")
+    ((and per-page (< per-page 1))
+     "per_page must be greater than 0")
+    ((and per-page (> per-page 100))
+     "per_page must be less than or equal to 100")
+    ((and (> page 1) (> total 0))
+     (let ((total-pages (ceiling total per-page)))
+       (when (> page total-pages)
+         (format nil "Page ~A does not exist (max: ~A)" page total-pages))))
+    (t nil)))
+
+(defun build-pagination-meta (page per-page total)
+  "ページネーションメタデータを構築
+
+   params:
+     page: ページ番号
+     per-page: 1ページの件数
+     total: 総記事数
+
+   戻り値: plist形式のメタデータ"
+  (let ((total-pages (ceiling total per-page)))
+    (list :|page| page
+          :|per_page| per-page
+          :|total| total
+          :|total_pages| total-pages)))
+
 ;;; APIハンドラー
 
 (defun create-post-handler (params)
@@ -167,13 +228,16 @@
         (list status headers (list json))))))
 
 (defun list-posts-handler (params)
-  "GET /api/posts - 投稿一覧取得
+  "GET /api/posts - 投稿一覧取得（ページネーション対応）
 
    クエリパラメータ:
    - status: \"draft\" | \"published\" | 未指定（全て）
+   - page: ページ番号（オプション）
+   - per_page: 1ページの件数（オプション）
 
    レスポンス:
-   - 成功 (200): {\"success\": true, \"data\": [...]}
+   - 成功 (200): {\"success\": true, \"data\": [...], \"pagination\": {...}}
+   - 失敗 (400): {\"success\": false, \"error\": \"...\"}
    - 失敗 (401): {\"success\": false, \"error\": \"Authentication required\"}
 
    params: リクエストパラメータ"
@@ -182,45 +246,76 @@
       (let* ((query-params (lack.request:request-parameters *request*))
              (status (get-query-param query-params "status")))
 
-        (cond
-          ;; 下書き一覧取得（認証必須）
-          ((and status (string= status "draft"))
-           (let ((user (get-current-user)))
-             (unless user
-               (return-from list-posts-handler
+        ;; ページネーションパラメータを取得
+        (multiple-value-bind (page per-page pagination-enabled)
+            (parse-pagination-params query-params)
+
+          (cond
+            ;; 下書き一覧取得（認証必須、ページネーション未対応）
+            ((and status (string= status "draft"))
+             (let ((user (get-current-user)))
+               (unless user
+                 (return-from list-posts-handler
+                   (multiple-value-bind (json status headers)
+                       (json-error "Authentication required" :status 401)
+                     (list status headers (list json)))))
+               (let ((posts (get-user-drafts (user-id user))))
                  (multiple-value-bind (json status headers)
-                     (json-error "Authentication required" :status 401)
-                   (list status headers (list json)))))
-             (let ((posts (get-user-drafts (user-id user))))
+                     (json-success (mapcar (lambda (post)
+                                             (post-to-json post (get-username-by-user-id (post-user-id post))))
+                                           posts))
+                   (list status headers (list json))))))
+
+            ;; 公開投稿一覧取得（認証不要、ページネーション未対応）
+            ((and status (string= status "published"))
+             (let ((posts (get-published-posts)))
                (multiple-value-bind (json status headers)
                    (json-success (mapcar (lambda (post)
                                            (post-to-json post (get-username-by-user-id (post-user-id post))))
                                          posts))
-                 (list status headers (list json))))))
+                 (list status headers (list json)))))
 
-          ;; 公開投稿一覧取得（認証不要）
-          ((and status (string= status "published"))
-           (let ((posts (get-published-posts)))
-             (multiple-value-bind (json status headers)
-                 (json-success (mapcar (lambda (post)
-                                         (post-to-json post (get-username-by-user-id (post-user-id post))))
-                                       posts))
-               (list status headers (list json)))))
+            ;; ユーザーの全投稿（認証必須、ページネーション対応）
+            (t
+             (let ((user (get-current-user)))
+               (unless user
+                 (return-from list-posts-handler
+                   (multiple-value-bind (json status headers)
+                       (json-error "Authentication required for listing all posts" :status 401)
+                     (list status headers (list json)))))
 
-          ;; 全投稿取得（認証必須、自分の投稿のみ）
-          (t
-           (let ((user (get-current-user)))
-             (unless user
-               (return-from list-posts-handler
-                 (multiple-value-bind (json status headers)
-                     (json-error "Authentication required for listing all posts" :status 401)
-                   (list status headers (list json)))))
-             (let ((posts (get-user-posts (user-id user))))
-               (multiple-value-bind (json status headers)
-                   (json-success (mapcar (lambda (post)
-                                           (post-to-json post (get-username-by-user-id (post-user-id post))))
-                                         posts))
-                 (list status headers (list json))))))))
+               (if pagination-enabled
+                   ;; ページネーション有効
+                   (let* ((user-id (user-id user))
+                          (total (count-user-posts user-id))
+                          (per-page-actual (or per-page 6)))  ; デフォルト6件
+
+                     ;; バリデーション
+                     (let ((error-msg (validate-pagination-params page per-page-actual total)))
+                       (when error-msg
+                         (return-from list-posts-handler
+                           (multiple-value-bind (json status headers)
+                               (json-error error-msg :status 400)
+                             (list status headers (list json))))))
+
+                     ;; ページネーション付きで取得
+                     (let* ((posts (get-user-posts-paginated user-id page per-page-actual))
+                            (pagination-meta (build-pagination-meta page per-page-actual total)))
+                       (multiple-value-bind (json status headers)
+                           (json-success
+                             (mapcar (lambda (post)
+                                       (post-to-json post (get-username-by-user-id (post-user-id post))))
+                                     posts)
+                             :pagination pagination-meta)
+                         (list status headers (list json)))))
+
+                   ;; ページネーション無効（既存の動作）
+                   (let ((posts (get-user-posts (user-id user))))
+                     (multiple-value-bind (json status headers)
+                         (json-success (mapcar (lambda (post)
+                                                 (post-to-json post (get-username-by-user-id (post-user-id post))))
+                                               posts))
+                       (list status headers (list json))))))))))
     (error (e)
       (format t "List posts error: ~A~%" e)
       (multiple-value-bind (json status headers)
