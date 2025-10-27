@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
 import { useWordCount } from '../hooks/useWordCount';
-import { useReadingTime } from '../hooks/useReadingTime';
 import { EditorLayout, EditorTopNav, EditorSidebar, FormattingBar } from '../components/Editor';
 import type { FormatType } from '../components/Editor';
 import * as postsApi from '../api/posts';
@@ -33,9 +32,8 @@ export function CreatePostPage() {
   // リアルタイムプレビュー用に本文を監視
   const content = watch('content', '');
 
-  // 文字数カウントと読了時間の計算
+  // 文字数カウント
   const wordCount = useWordCount(content);
-  const readingTime = useReadingTime(wordCount);
 
   /**
    * 未ログインの場合はログインページへリダイレクト
@@ -238,8 +236,7 @@ export function CreatePostPage() {
               {/* メタ情報 */}
               <div className="flex gap-5 mb-6 text-sm text-gray-400">
                 <span>📅 {new Date().toLocaleDateString('ja-JP')}</span>
-                <span>✏️ {wordCount} words</span>
-                <span>⏱️ {readingTime} min read</span>
+                <span>✏️ {wordCount} characters</span>
               </div>
 
               {/* 本文入力 / プレビュー */}
