@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Synthwave '84 themed dashboard page with statistics and post management
+  - Statistics grid displaying total posts, published posts, drafts, and monthly posts
+  - Post list table with status badges and action buttons (edit/delete)
+  - Client-side pagination with custom usePagination hook (6 posts per page)
+  - Updated header navigation with search, notifications, and settings tabs
+  - Neon glow effects consistent with Synthwave '84 theme
+  - Responsive grid layout for statistics cards
 - Synthwave '84 themed post editor with neon visual effects
   - Retro 1980s-inspired color palette with cyan, pink, yellow, and green neon colors
   - 2-column responsive layout (center editor + right sidebar)
