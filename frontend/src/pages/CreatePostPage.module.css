@@ -41,7 +41,7 @@
   max-width: 900px;
   width: 100%;
   margin: 0 auto;
-  padding: 40px 60px;
+  padding: 40px;
 }
 
 /* ===================================
@@ -57,7 +57,7 @@
   background: transparent;
   border: none;
   font-size: 3rem;
-  color: var(--color-text-primary);
+  color: #c9c5bc;
   font-weight: 700;
   outline: none;
   padding: 0;
@@ -65,8 +65,7 @@
 }
 
 .titleInput::placeholder {
-  color: var(--color-text-muted);
-  opacity: 0.6;
+  color: #848bbd;
 }
 
 .titleError {
@@ -93,7 +92,7 @@
   background: transparent;
   border: none;
   padding: 20px;
-  color: var(--color-text-primary);
+  color: #c9c5bc;
   font-family: Menlo, Monaco, 'Courier New', monospace;
   font-size: 0.95rem;
   line-height: 1.7;
@@ -102,8 +101,7 @@
 }
 
 .editorTextarea::placeholder {
-  color: var(--color-text-muted);
-  opacity: 0.6;
+  color: #848bbd;
 }
 
 .contentError {
@@ -169,9 +167,9 @@
 
 .sidebar {
   width: 350px;
-  background: transparent;
+  background: #2a2139;
   border-left: none;
-  padding: 40px;
+  padding: 30px 40px;
   overflow-y: auto;
 }
 
