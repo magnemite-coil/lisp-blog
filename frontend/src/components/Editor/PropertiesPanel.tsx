@@ -1,5 +1,6 @@
 import { TagManager } from './TagManager';
 import { FeaturedImage } from './FeaturedImage';
+import styles from './PropertiesPanel.module.css';
 
 /**
  * プロパティパネルのProps（Synthwave '84版）
@@ -25,6 +26,8 @@ interface PropertiesPanelProps {
  *
  * 注意: タグと画像はローカルステートのみで管理され、
  * バックエンドへの保存は Phase 4以降で実装予定。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function PropertiesPanel({
   tags,
@@ -33,7 +36,7 @@ export function PropertiesPanel({
   onFeaturedImageChange,
 }: PropertiesPanelProps) {
   return (
-    <aside className="bg-[#2a2139] p-8 overflow-y-auto">
+    <aside className={styles.panel}>
       {/* タグ管理 */}
       <TagManager tags={tags} onTagsChange={onTagsChange} />
 

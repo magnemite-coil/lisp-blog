@@ -1,0 +1,11 @@
+/**
+ * StatusBadges Component Styles (CSS Modules)
+ *
+ * ステータスバッジ群のグリッドレイアウト。
+ */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-2);
+}

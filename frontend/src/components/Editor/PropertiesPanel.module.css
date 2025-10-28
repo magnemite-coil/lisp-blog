@@ -1,0 +1,11 @@
+/**
+ * PropertiesPanel Component Styles (CSS Modules)
+ *
+ * プロパティパネルのスタイル。
+ */
+
+.panel {
+  background-color: #2a2139;
+  padding: var(--spacing-8);
+  overflow-y: auto;
+}

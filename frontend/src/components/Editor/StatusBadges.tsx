@@ -1,4 +1,5 @@
 import { StatusBadge } from './StatusBadge';
+import styles from './StatusBadges.module.css';
 
 /**
  * ステータスバッジ群のProps
@@ -15,10 +16,12 @@ interface StatusBadgesProps {
  *
  * 4つのステータス（Draft、Publish、Schedule、Private）を表示します。
  * Phase 3では Draft と Publish のみが有効で、残り2つは将来実装予定です。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function StatusBadges({ currentStatus, onChange }: StatusBadgesProps) {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={styles.grid}>
       {/* 下書き */}
       <StatusBadge
         icon="📝"

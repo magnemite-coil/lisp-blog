@@ -1,3 +1,5 @@
+import styles from './StatusBadge.module.css';
+
 /**
  * ステータスバッジのProps
  */
@@ -21,6 +23,8 @@ interface StatusBadgeProps {
  *
  * 投稿のステータス（Draft、Publish など）を表示・選択するボタン。
  * アクティブな状態は青くハイライトされます。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function StatusBadge({
   icon,
@@ -35,23 +39,11 @@ export function StatusBadge({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`
-        p-3 rounded-lg border-2 transition-all
-        ${
-          active
-            ? 'border-blue-500 bg-blue-500/10'
-            : 'border-gray-700 bg-gray-700/50'
-        }
-        ${
-          disabled
-            ? 'opacity-50 cursor-not-allowed'
-            : 'hover:border-gray-600 cursor-pointer'
-        }
-      `}
+      className={active ? styles.badgeActive : styles.badge}
       title={tooltip}
     >
-      <div className="text-xl mb-1">{icon}</div>
-      <div className="text-xs text-gray-400">{label}</div>
+      <div className={styles.icon}>{icon}</div>
+      <div className={styles.label}>{label}</div>
     </button>
   );
 }
