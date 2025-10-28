@@ -1,0 +1,87 @@
+/**
+ * Design Tokens: Effects
+ *
+ * シャドウ、グロー、ボーダー半径、トランジションを定義します。
+ * Synthwave '84テーマのネオングロー効果を含みます。
+ *
+ * 使用例: var(--glow-cyan-md)、var(--radius-md)、var(--transition-all)
+ */
+
+:root {
+  /* ===================================
+     グロー効果 (Synthwave '84専用)
+     =================================== */
+
+  /* Cyan Glow */
+  --glow-cyan-sm: 0 0 8px rgba(54, 249, 246, 0.3);
+  --glow-cyan-md: 0 0 15px rgba(54, 249, 246, 0.4);
+  --glow-cyan-lg: 0 0 25px rgba(54, 249, 246, 0.6);
+
+  /* Pink Glow */
+  --glow-pink-sm: 0 0 8px rgba(255, 126, 219, 0.3);
+  --glow-pink-md: 0 0 15px rgba(255, 126, 219, 0.4);
+  --glow-pink-lg: 0 0 25px rgba(255, 126, 219, 0.6);
+
+  /* Yellow Glow */
+  --glow-yellow-sm: 0 0 8px rgba(254, 222, 93, 0.3);
+  --glow-yellow-md: 0 0 15px rgba(254, 222, 93, 0.4);
+  --glow-yellow-lg: 0 0 25px rgba(254, 222, 93, 0.6);
+
+  /* Green Glow */
+  --glow-green-sm: 0 0 8px rgba(114, 241, 184, 0.3);
+  --glow-green-md: 0 0 15px rgba(114, 241, 184, 0.4);
+  --glow-green-lg: 0 0 25px rgba(114, 241, 184, 0.6);
+
+  /* Orange Glow */
+  --glow-orange-sm: 0 0 8px rgba(254, 68, 80, 0.3);
+  --glow-orange-md: 0 0 15px rgba(254, 68, 80, 0.4);
+  --glow-orange-lg: 0 0 25px rgba(254, 68, 80, 0.6);
+
+  /* ===================================
+     テキストシャドウグロー
+     =================================== */
+
+  --text-glow-cyan: 0 0 8px var(--color-neon-cyan);
+  --text-glow-cyan-strong: 0 0 12px var(--color-neon-cyan);
+  --text-glow-pink: 0 0 8px var(--color-neon-pink);
+  --text-glow-yellow: 0 0 10px var(--color-neon-yellow);
+  --text-glow-green: 0 0 8px var(--color-neon-green);
+
+  /* ===================================
+     ボーダー半径
+     =================================== */
+
+  --radius-none: 0;
+  --radius-sm: 0.25rem;   /* 4px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-2xl: 1.5rem;   /* 24px */
+  --radius-full: 9999px;
+
+  /* ===================================
+     シャドウ（通常）
+     =================================== */
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+  /* ===================================
+     トランジション
+     =================================== */
+
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+  --transition-slower: 500ms ease;
+
+  /* トランジションプロパティ */
+  --transition-all: all var(--transition-base);
+  --transition-colors: background-color, border-color, color, fill, stroke var(--transition-base);
+  --transition-opacity: opacity var(--transition-base);
+  --transition-shadow: box-shadow var(--transition-base);
+  --transition-transform: transform var(--transition-base);
+}

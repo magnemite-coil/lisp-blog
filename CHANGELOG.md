@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Frontend CSS architecture redesign (in progress)
+  - Migrating from mixed styling approach to CSS Modules + Design Tokens + lightweight ITCSS
+  - Introduced Design Tokens for colors, spacing, typography, effects, and layout
+  - Implementing CSS Modules for component-scoped styles
+  - Organizing global styles with lightweight ITCSS architecture
+  - Eliminating inline styles and JavaScript-controlled hover effects
+  - Centralizing pixel values and design decisions in token files
+
 ### Added
 - Server-side pagination for dashboard post list
   - Backend API support for page and per_page query parameters
