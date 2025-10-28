@@ -13,9 +13,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: var(--color-bg-secondary);
-  height: var(--header-height);
-  padding: 0 var(--spacing-10);
+  background: #2a2139;
+  height: 80px;
+  padding: 0 30px;
 }
 
 /* ===================================
@@ -25,7 +25,7 @@
 .leftSection {
   display: flex;
   align-items: center;
-  gap: var(--spacing-8);
+  gap: 30px;
 }
 
 /* ===================================
@@ -34,11 +34,12 @@
 
 .logo {
   color: var(--color-neon-yellow);
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  text-shadow: var(--text-glow-yellow);
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-shadow: 0 0 10px var(--color-neon-yellow);
   transition: var(--transition-all);
   text-decoration: none;
+  cursor: pointer;
 }
 
 .logo:hover {
@@ -51,15 +52,15 @@
 
 .nav {
   display: flex;
-  gap: var(--spacing-1);
+  gap: 5px;
 }
 
 /* ナビゲーションリンク（共通スタイル） */
 .navLink {
-  padding: var(--spacing-2) var(--spacing-5);
+  padding: 10px 20px;
   color: var(--color-neon-cyan);
   background-color: transparent;
-  border-radius: var(--radius-md);
+  border-radius: 6px;
   font-size: var(--font-size-lg);
   text-shadow: 0 0 6px var(--color-neon-cyan);
   transition: var(--transition-all);
@@ -67,7 +68,7 @@
 }
 
 .navLink:hover {
-  text-shadow: var(--text-glow-cyan);
+  text-shadow: 0 0 8px var(--color-neon-cyan);
 }
 
 /* 無効化されたナビゲーションリンク */
@@ -93,22 +94,23 @@
 
 .newPostButton {
   display: inline-block;
-  padding: var(--spacing-2) var(--spacing-5);
+  padding: 10px 20px;
   background-color: transparent;
   border: 2px solid var(--color-neon-cyan);
-  border-radius: var(--radius-md);
+  border-radius: 6px;
   color: var(--color-neon-cyan);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  text-shadow: var(--text-glow-cyan);
-  box-shadow: var(--glow-cyan-sm);
+  font-size: 1rem;
+  font-weight: 500;
+  text-shadow: 0 0 8px var(--color-neon-cyan);
+  box-shadow: 0 0 10px rgba(54, 249, 246, 0.3);
   transition: var(--transition-all);
   text-decoration: none;
+  cursor: pointer;
 }
 
 .newPostButton:hover {
   background-color: rgba(54, 249, 246, 0.1);
-  box-shadow: var(--glow-cyan-md);
+  box-shadow: 0 0 20px rgba(54, 249, 246, 0.5);
   text-shadow: 0 0 12px var(--color-neon-cyan);
 }
 

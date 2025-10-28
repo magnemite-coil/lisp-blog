@@ -12,8 +12,8 @@
 .row {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 120px;
-  gap: var(--spacing-5);
-  padding: var(--spacing-5) var(--spacing-6);
+  gap: 20px;
+  padding: 20px 25px;
   border-top: 1px solid var(--color-border-primary);
   transition: var(--transition-all);
   cursor: pointer;
@@ -29,7 +29,7 @@
 
 .titleCell {
   color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
 }
 
 .statusCell {
@@ -38,12 +38,12 @@
 
 .dateCell {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: 0.9rem;
 }
 
 .actionsCell {
   display: flex;
-  gap: var(--spacing-2);
+  gap: 10px;
 }
 
 /* ===================================
@@ -55,8 +55,8 @@
   border-width: 1px;
   border-style: solid;
   border-radius: var(--radius-sm);
-  padding: var(--spacing-1) var(--spacing-2);
-  font-size: var(--font-size-xs);
+  padding: 5px 10px;
+  font-size: 0.85rem;
   transition: var(--transition-all);
   cursor: pointer;
 }
@@ -70,13 +70,12 @@
   border-color: var(--color-neon-cyan);
   color: var(--color-neon-cyan);
   text-shadow: 0 0 6px var(--color-neon-cyan);
-  box-shadow: var(--glow-cyan-sm);
 }
 
 .editButton:hover {
   background-color: rgba(54, 249, 246, 0.1);
-  box-shadow: var(--glow-cyan-md);
-  text-shadow: var(--text-glow-cyan);
+  box-shadow: 0 0 10px rgba(54, 249, 246, 0.3);
+  text-shadow: 0 0 10px var(--color-neon-cyan);
 }
 
 /* ===================================

@@ -8,14 +8,14 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-neutral-900);
+  background: #262335;
   color: var(--color-text-primary);
 }
 
 .main {
   flex: 1;
   overflow-y: auto;
-  padding: var(--spacing-10);
+  padding: 40px;
 }
 
 .content {
@@ -28,13 +28,13 @@
    =================================== */
 
 .sectionHeader {
-  margin-bottom: var(--spacing-5);
+  margin-bottom: 20px;
 }
 
 .sectionTitle {
   color: var(--color-neon-cyan);
-  font-size: var(--font-size-2xl);
-  text-shadow: var(--text-glow-cyan);
+  font-size: 1.5rem;
+  text-shadow: 0 0 10px var(--color-neon-cyan);
 }
 
 /* ===================================

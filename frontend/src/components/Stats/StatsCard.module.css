@@ -11,15 +11,15 @@
 
 .card {
   background-color: var(--color-bg-secondary);
-  padding: var(--spacing-6);
+  padding: 25px;
   border-radius: var(--radius-lg);
   border: 2px solid var(--color-neon-cyan);
-  box-shadow: var(--glow-cyan-md);
+  box-shadow: 0 0 15px rgba(54, 249, 246, 0.2);
   transition: var(--transition-all);
 }
 
 .card:hover {
-  box-shadow: var(--glow-cyan-lg);
+  box-shadow: 0 0 25px rgba(54, 249, 246, 0.4);
 }
 
 /* ===================================
@@ -27,10 +27,10 @@
    =================================== */
 
 .label {
-  font-size: var(--font-size-sm);
+  font-size: 0.9rem;
   color: var(--color-neon-pink);
-  text-shadow: var(--text-glow-pink);
-  margin-bottom: var(--spacing-2);
+  text-shadow: 0 0 8px var(--color-neon-pink);
+  margin-bottom: 10px;
 }
 
 /* ===================================
@@ -38,8 +38,8 @@
    =================================== */
 
 .value {
-  font-size: var(--font-size-5xl);
-  font-weight: var(--font-weight-bold);
+  font-size: 2.5rem;
+  font-weight: 700;
   color: var(--color-neon-cyan);
-  text-shadow: var(--text-glow-cyan);
+  text-shadow: 0 0 10px var(--color-neon-cyan);
 }
