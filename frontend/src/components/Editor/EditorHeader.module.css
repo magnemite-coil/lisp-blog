@@ -1,0 +1,94 @@
+/**
+ * EditorHeader Component Styles (CSS Modules)
+ *
+ * Synthwave '84テーマのエディタヘッダースタイル。
+ */
+
+.header {
+  background-color: #2a2139;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-8);
+  border-bottom: 1px solid #34294f;
+}
+
+/* ===================================
+   左側（ロゴ + ナビ）
+   =================================== */
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.logo {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neon-yellow);
+  text-shadow: 0 0 10px var(--color-neon-yellow);
+  cursor: pointer;
+  transition: var(--transition-all);
+}
+
+.logo:hover {
+  text-shadow: 0 0 15px var(--color-neon-yellow);
+}
+
+/* ===================================
+   ナビゲーション
+   =================================== */
+
+.nav {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.navButton {
+  padding: var(--spacing-2) var(--spacing-5);
+  font-size: var(--font-size-lg);
+  color: var(--color-neon-cyan);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  text-shadow: 0 0 6px var(--color-neon-cyan);
+  transition: var(--transition-all);
+  cursor: pointer;
+}
+
+.navButton:hover {
+  text-shadow: 0 0 10px var(--color-neon-cyan);
+}
+
+.navButtonActive {
+  composes: navButton;
+  text-shadow: 0 0 10px var(--color-neon-cyan);
+}
+
+/* ===================================
+   公開ボタン
+   =================================== */
+
+.publishButton {
+  padding: var(--spacing-2-5) var(--spacing-5);
+  color: var(--color-neon-cyan);
+  border: 2px solid var(--color-neon-cyan);
+  background: transparent;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-medium);
+  text-shadow: var(--text-glow-cyan);
+  box-shadow: 0 0 10px rgba(54, 249, 246, 0.3);
+  transition: var(--transition-all);
+  cursor: pointer;
+}
+
+.publishButton:hover:not(:disabled) {
+  background-color: rgba(54, 249, 246, 0.1);
+}
+
+.publishButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

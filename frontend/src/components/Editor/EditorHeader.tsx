@@ -1,10 +1,13 @@
 import { useNavigate, useLocation } from 'react-router-dom';
+import styles from './EditorHeader.module.css';
 
 /**
  * EditorHeader - Synthwave '84テーマのヘッダー
  *
  * ロゴ、ナビゲーションタブ、公開ボタンを含むヘッダーコンポーネント。
  * 左サイドバーに代わり、ナビゲーションをヘッダーに統合します。
+ *
+ * ✅ CSS Modules移行済み
  */
 
 interface EditorHeaderProps {
@@ -23,35 +26,28 @@ export function EditorHeader({ onPublish, isPublishing = false, status = 'draft'
   const isEditorPage = location.pathname === '/posts/new' || location.pathname.includes('/posts/') && location.pathname.includes('/edit');
 
   return (
-    <header className="bg-[#2a2139] h-20 flex items-center justify-between px-8 border-b border-[#34294f]">
+    <header className={styles.header}>
       {/* 左側: ロゴ + ナビタブ */}
-      <div className="flex items-center gap-8">
+      <div className={styles.left}>
         {/* ロゴ */}
         <div
-          className="text-3xl font-bold text-[#fede5d] cursor-pointer"
-          style={{ textShadow: '0 0 10px #fede5d' }}
+          className={styles.logo}
           onClick={() => navigate('/dashboard')}
         >
           CMS
         </div>
 
         {/* ナビゲーションタブ */}
-        <nav className="flex gap-2">
+        <nav className={styles.nav}>
           <button
             onClick={() => navigate('/dashboard')}
-            className="px-5 py-2 text-lg text-[#36f9f6] rounded-md transition-all"
-            style={{
-              textShadow: !isEditorPage ? '0 0 10px #36f9f6' : '0 0 6px #36f9f6',
-            }}
+            className={!isEditorPage ? styles.navButtonActive : styles.navButton}
           >
             記事一覧
           </button>
           <button
             onClick={() => navigate('/posts/new')}
-            className="px-5 py-2 text-lg text-[#36f9f6] rounded-md transition-all"
-            style={{
-              textShadow: isEditorPage ? '0 0 10px #36f9f6' : '0 0 6px #36f9f6',
-            }}
+            className={isEditorPage ? styles.navButtonActive : styles.navButton}
           >
             新規作成
           </button>
@@ -62,11 +58,7 @@ export function EditorHeader({ onPublish, isPublishing = false, status = 'draft'
       <button
         onClick={onPublish}
         disabled={isPublishing}
-        className="px-5 py-2.5 text-[#36f9f6] border-2 border-[#36f9f6] rounded-md font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#36f9f6]/10"
-        style={{
-          textShadow: '0 0 8px #36f9f6',
-          boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',
-        }}
+        className={styles.publishButton}
       >
         {isPublishing
           ? status === 'draft'

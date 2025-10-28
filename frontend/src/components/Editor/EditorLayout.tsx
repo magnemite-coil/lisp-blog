@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
+import styles from './EditorLayout.module.css';
 
 /**
  * EditorLayout - 3カラムレイアウトのラッパー
  *
  * 左サイドバー（300px）、中央エディタ（flex-1）、右プロパティパネル（350px）
  * の3カラムレイアウトを提供します。
+ *
+ * ✅ CSS Modules移行済み
  */
 
 interface EditorLayoutProps {
@@ -13,7 +16,7 @@ interface EditorLayoutProps {
 
 export function EditorLayout({ children }: EditorLayoutProps) {
   return (
-    <div className="h-screen flex flex-col bg-[#262335]">
+    <div className={styles.layout}>
       {children}
     </div>
   );
@@ -28,7 +31,7 @@ interface SidebarProps {
 
 EditorLayout.Sidebar = function Sidebar({ children }: SidebarProps) {
   return (
-    <aside className="bg-[#2a2139] border-l border-[#34294f] overflow-y-auto">
+    <aside className={styles.sidebar}>
       {children}
     </aside>
   );
@@ -43,7 +46,7 @@ interface MainProps {
 
 EditorLayout.Main = function Main({ children }: MainProps) {
   return (
-    <main className="flex flex-col overflow-hidden">
+    <main className={styles.main}>
       {children}
     </main>
   );
@@ -58,7 +61,7 @@ interface PropertiesProps {
 
 EditorLayout.Properties = function Properties({ children }: PropertiesProps) {
   return (
-    <aside className="bg-[#2a2139] border-l border-[#34294f] overflow-y-auto">
+    <aside className={styles.sidebar}>
       {children}
     </aside>
   );
@@ -73,7 +76,7 @@ interface ContentProps {
 
 EditorLayout.Content = function Content({ children }: ContentProps) {
   return (
-    <div className="flex-1 grid grid-cols-1 md:grid-cols-[1fr_350px] overflow-hidden">
+    <div className={styles.content}>
       {children}
     </div>
   );
