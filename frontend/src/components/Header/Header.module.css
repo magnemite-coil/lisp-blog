@@ -1,0 +1,117 @@
+/**
+ * Header Component Styles (CSS Modules)
+ *
+ * Synthwave '84 テーマのヘッダーコンポーネント。
+ * すべてのスタイルがローカルスコープで管理されています。
+ */
+
+/* ===================================
+   ヘッダー本体
+   =================================== */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-bg-secondary);
+  height: var(--header-height);
+  padding: 0 var(--spacing-10);
+}
+
+/* ===================================
+   左側: ロゴ + ナビゲーション
+   =================================== */
+
+.leftSection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+/* ===================================
+   ロゴ
+   =================================== */
+
+.logo {
+  color: var(--color-neon-yellow);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  text-shadow: var(--text-glow-yellow);
+  transition: var(--transition-all);
+  text-decoration: none;
+}
+
+.logo:hover {
+  text-shadow: 0 0 15px var(--color-neon-yellow);
+}
+
+/* ===================================
+   ナビゲーション
+   =================================== */
+
+.nav {
+  display: flex;
+  gap: var(--spacing-1);
+}
+
+/* ナビゲーションリンク（共通スタイル） */
+.navLink {
+  padding: var(--spacing-2) var(--spacing-5);
+  color: var(--color-neon-cyan);
+  background-color: transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  text-shadow: 0 0 6px var(--color-neon-cyan);
+  transition: var(--transition-all);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  text-shadow: var(--text-glow-cyan);
+}
+
+/* 無効化されたナビゲーションリンク */
+.navLinkDisabled {
+  padding: var(--spacing-2) var(--spacing-5);
+  color: var(--color-neon-cyan);
+  background-color: transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  text-shadow: 0 0 6px var(--color-neon-cyan);
+  transition: var(--transition-all);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ===================================
+   右側: 新規記事ボタン
+   =================================== */
+
+.buttonWrapper {
+  /* ボタンを囲むラッパー（将来的に複数ボタン対応） */
+}
+
+.newPostButton {
+  display: inline-block;
+  padding: var(--spacing-2) var(--spacing-5);
+  background-color: transparent;
+  border: 2px solid var(--color-neon-cyan);
+  border-radius: var(--radius-md);
+  color: var(--color-neon-cyan);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  text-shadow: var(--text-glow-cyan);
+  box-shadow: var(--glow-cyan-sm);
+  transition: var(--transition-all);
+  text-decoration: none;
+}
+
+.newPostButton:hover {
+  background-color: rgba(54, 249, 246, 0.1);
+  box-shadow: var(--glow-cyan-md);
+  text-shadow: 0 0 12px var(--color-neon-cyan);
+}
+
+.newPostButton:active {
+  transform: scale(0.98);
+}

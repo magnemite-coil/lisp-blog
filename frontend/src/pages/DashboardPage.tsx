@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Header } from '../components/Header';
+import { Header } from '../components/Header/Header';
 import { StatsGrid } from '../components/Stats/StatsGrid';
 import { PostTable } from '../components/PostTable/PostTable';
 import { Pagination } from '../components/Pagination/Pagination';
