@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
-import { Header } from '../components/Header/Header';
 import * as postsApi from '../api/posts';
 import type { CreatePostRequest } from '../types/Post';
 import styles from './CreatePostPage.module.css';
@@ -110,8 +109,32 @@ export function CreatePostPage() {
 
   return (
     <div className={styles.container}>
-      {/* ヘッダー */}
-      <Header />
+      {/* カスタムヘッダー */}
+      <header className={styles.header}>
+        <div className={styles.headerLeft}>
+          <Link to="/dashboard" className={styles.logo}>
+            CMS
+          </Link>
+          <nav className={styles.navTabs}>
+            <Link to="/dashboard" className={styles.navTab}>
+              記事一覧
+            </Link>
+            <Link to="/posts/new" className={styles.navTabActive}>
+              新規作成
+            </Link>
+          </nav>
+        </div>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSubmitting}
+            className={styles.btnPrimary}
+          >
+            {isSubmitting ? '保存中...' : '公開する'}
+          </button>
+        </div>
+      </header>
 
       {/* エラーメッセージ */}
       {error && (

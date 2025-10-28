@@ -17,6 +17,91 @@
 }
 
 /* ===================================
+   カスタムヘッダー
+   =================================== */
+
+.header {
+  background: #2a2139;
+  padding: 0 30px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fede5d;
+  text-shadow: 0 0 10px #fede5d;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.navTabs {
+  display: flex;
+  gap: 5px;
+}
+
+.navTab {
+  padding: 10px 20px;
+  color: #36f9f6;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+  font-size: 1.1rem;
+  background: transparent;
+  text-shadow: 0 0 6px #36f9f6;
+  text-decoration: none;
+}
+
+.navTab:hover {
+  text-shadow: 0 0 8px #36f9f6;
+}
+
+.navTabActive {
+  composes: navTab;
+  text-shadow: 0 0 10px #36f9f6;
+}
+
+.headerActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btnPrimary {
+  background: transparent;
+  color: #36f9f6;
+  border: 2px solid #36f9f6;
+  text-shadow: 0 0 8px #36f9f6;
+  box-shadow: 0 0 10px rgba(54, 249, 246, 0.3);
+  padding: 10px 20px;
+  font-size: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btnPrimary:hover {
+  background: rgba(54, 249, 246, 0.1);
+  box-shadow: 0 0 20px rgba(54, 249, 246, 0.5);
+  text-shadow: 0 0 12px #36f9f6;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===================================
    メインコンテナ（2カラムレイアウト）
    =================================== */
 
@@ -182,9 +267,9 @@
   text-transform: uppercase;
   letter-spacing: 1px;
   font-weight: 600;
-  color: var(--color-neon-pink);
+  color: #36f9f6;
   margin-bottom: 15px;
-  text-shadow: 0 0 8px var(--color-neon-pink);
+  text-shadow: 0 0 8px #36f9f6;
 }
 
 /* ===================================

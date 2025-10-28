@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
-import { Header } from '../components/Header/Header';
 import * as postsApi from '../api/posts';
 import type { UpdatePostRequest } from '../types/Post';
 import styles from './EditPostPage.module.css';
@@ -143,8 +142,34 @@ export function EditPostPage() {
 
   return (
     <div className={styles.container}>
-      {/* ヘッダー */}
-      <Header />
+      {/* カスタムヘッダー */}
+      <header className={styles.header}>
+        <div className={styles.headerLeft}>
+          <Link to="/dashboard" className={styles.logo}>
+            CMS
+          </Link>
+          <nav className={styles.navTabs}>
+            <Link to="/dashboard" className={styles.navTab}>
+              記事一覧
+            </Link>
+            <span className={styles.navTabActive}>編集中</span>
+          </nav>
+        </div>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSubmitting}
+            className={styles.btnPrimary}
+          >
+            {isSubmitting
+              ? status === 'draft'
+                ? '保存中...'
+                : '更新中...'
+              : '公開する'}
+          </button>
+        </div>
+      </header>
 
       {/* エラーメッセージ */}
       {error && (
