@@ -1,5 +1,6 @@
 import { PostTableRow } from './PostTableRow';
 import type { Post } from '../../types/Post';
+import styles from './PostTable.module.css';
 
 interface PostTableProps {
   posts: Post[];
@@ -11,36 +12,14 @@ interface PostTableProps {
  * 記事テーブルコンポーネント
  *
  * 記事一覧をテーブル形式で表示します。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function PostTable({ posts, onEdit, onDelete }: PostTableProps) {
   return (
-    <div
-      style={{
-        backgroundColor: 'var(--bg-secondary)',
-        borderColor: 'var(--neon-cyan)',
-        borderWidth: '1px',
-        borderStyle: 'solid',
-        borderRadius: '8px',
-        overflow: 'hidden',
-        boxShadow: '0 0 15px rgba(54, 249, 246, 0.2)',
-      }}
-    >
+    <div className={styles.table}>
       {/* テーブルヘッダー */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr 1fr 120px',
-          gap: '20px',
-          padding: '20px 25px',
-          backgroundColor: 'var(--bg-tertiary)',
-          color: 'var(--neon-cyan)',
-          fontSize: '0.85rem',
-          fontWeight: '600',
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
-          textShadow: '0 0 10px var(--neon-cyan)',
-        }}
-      >
+      <div className={styles.header}>
         <div>タイトル</div>
         <div>ステータス</div>
         <div>更新日</div>

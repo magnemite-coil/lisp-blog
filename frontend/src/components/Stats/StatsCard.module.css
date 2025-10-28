@@ -1,0 +1,45 @@
+/**
+ * StatsCard Component Styles (CSS Modules)
+ *
+ * 統計カードのスタイル。
+ * Synthwave '84テーマのネオングローエフェクトを使用。
+ */
+
+/* ===================================
+   カード
+   =================================== */
+
+.card {
+  background-color: var(--color-bg-secondary);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-neon-cyan);
+  box-shadow: var(--glow-cyan-md);
+  transition: var(--transition-all);
+}
+
+.card:hover {
+  box-shadow: var(--glow-cyan-lg);
+}
+
+/* ===================================
+   ラベル
+   =================================== */
+
+.label {
+  font-size: var(--font-size-sm);
+  color: var(--color-neon-pink);
+  text-shadow: var(--text-glow-pink);
+  margin-bottom: var(--spacing-2);
+}
+
+/* ===================================
+   値
+   =================================== */
+
+.value {
+  font-size: var(--font-size-5xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neon-cyan);
+  text-shadow: var(--text-glow-cyan);
+}

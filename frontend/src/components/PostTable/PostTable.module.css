@@ -1,0 +1,40 @@
+/**
+ * PostTable Component Styles (CSS Modules)
+ *
+ * 記事一覧テーブルのスタイル。
+ * Synthwave '84テーマのネオングローエフェクトを使用。
+ */
+
+/* ===================================
+   テーブルコンテナ
+   =================================== */
+
+.table {
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-neon-cyan);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--glow-cyan-md);
+}
+
+/* ===================================
+   テーブルヘッダー
+   =================================== */
+
+.header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 120px;
+  gap: var(--spacing-5);
+  padding: var(--spacing-5) var(--spacing-6);
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-neon-cyan);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  text-shadow: var(--text-glow-cyan);
+}
+
+.headerCell {
+  /* ヘッダーセルの共通スタイル（将来の拡張用） */
+}
