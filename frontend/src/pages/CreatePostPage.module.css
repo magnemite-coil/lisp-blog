@@ -169,9 +169,9 @@
 
 .sidebar {
   width: 350px;
-  background: var(--color-bg-secondary);
-  border-left: 1px solid var(--color-border-primary);
-  padding: 30px 40px;
+  background: transparent;
+  border-left: none;
+  padding: 40px;
   overflow-y: auto;
 }
 
@@ -245,9 +245,9 @@
    =================================== */
 
 .mediaPreview {
-  padding: 40px 20px;
-  background: var(--color-bg-tertiary);
-  border: 2px dashed var(--color-border-primary);
+  padding: 60px 20px;
+  background: rgba(42, 33, 57, 0.3);
+  border: 2px dashed rgba(132, 139, 189, 0.4);
   border-radius: 8px;
   text-align: center;
   cursor: pointer;
