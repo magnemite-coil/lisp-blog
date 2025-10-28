@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import styles from './PropertySection.module.css';
 
 /**
  * プロパティセクションのProps
@@ -14,11 +15,13 @@ interface PropertySectionProps {
  * プロパティパネル内のセクション区切りコンポーネント
  *
  * 各設定セクション（Status、Publish Settings など）を視覚的に区切ります。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function PropertySection({ title, children }: PropertySectionProps) {
   return (
-    <div className="mb-6 pb-6 border-b border-gray-700 last:border-b-0">
-      <h3 className="text-sm font-semibold text-gray-300 mb-3">{title}</h3>
+    <div className={styles.section}>
+      <h3 className={styles.title}>{title}</h3>
       {children}
     </div>
   );

@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
+import styles from './EditorTopNav.module.css';
 
 /**
  * EditorTopNav - エディタのトップナビゲーション
  *
  * ロゴ、パンくずリスト、アクションボタンを表示します。
+ *
+ * ✅ CSS Modules移行済み
  */
 
 interface EditorTopNavProps {
@@ -13,20 +16,20 @@ interface EditorTopNavProps {
 
 export function EditorTopNav({ breadcrumb, actions }: EditorTopNavProps) {
   return (
-    <nav className="bg-gray-800 border-b border-gray-700 px-6 py-3 flex justify-between items-center">
+    <nav className={styles.nav}>
       {/* 左側: ロゴとパンくずリスト */}
-      <div className="flex items-center gap-8">
-        <div className="text-xl font-bold text-blue-500">
+      <div className={styles.left}>
+        <div className={styles.logo}>
           📊 ContentHub
         </div>
-        <div className="text-sm text-gray-400">
+        <div className={styles.breadcrumb}>
           {breadcrumb}
         </div>
       </div>
 
       {/* 右側: アクションボタン */}
       {actions && (
-        <div className="flex items-center gap-3">
+        <div className={styles.actions}>
           {actions}
         </div>
       )}

@@ -1,0 +1,51 @@
+/**
+ * OrganizationSettings Component Styles (CSS Modules)
+ *
+ * カテゴリとタグ設定のスタイル。
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.field {
+  /* Field container */
+}
+
+.label {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-400);
+  margin-bottom: var(--spacing-2);
+}
+
+.select {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--color-neutral-700);
+  border: 1px solid var(--color-neutral-600);
+  border-radius: var(--radius-md);
+  color: var(--color-neutral-100);
+  font-size: var(--font-size-sm);
+}
+
+.select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tagsPlaceholder {
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--color-neutral-700);
+  border: 1px solid var(--color-neutral-600);
+  border-radius: var(--radius-md);
+  min-height: 60px;
+}
+
+.hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+  margin-top: var(--spacing-1);
+}
