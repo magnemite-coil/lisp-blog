@@ -1,0 +1,74 @@
+/**
+ * Pagination Component Styles (CSS Modules)
+ *
+ * ページネーションのスタイル。
+ * Synthwave '84テーマのネオングローエフェクトを使用。
+ */
+
+/* ===================================
+   コンテナ
+   =================================== */
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-8);
+}
+
+/* ===================================
+   ボタン（共通スタイル）
+   =================================== */
+
+.button {
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-neon-cyan);
+  background-color: transparent;
+  color: var(--color-neon-cyan);
+  min-width: 45px;
+  transition: var(--transition-all);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background-color: rgba(54, 249, 246, 0.1);
+  box-shadow: var(--glow-cyan-sm);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===================================
+   ページ番号ボタン
+   =================================== */
+
+.pageButton {
+  composes: button;
+}
+
+.pageButton:hover {
+  background-color: rgba(54, 249, 246, 0.1);
+  box-shadow: var(--glow-cyan-sm);
+}
+
+/* アクティブなページ番号 */
+.pageButtonActive {
+  composes: button;
+  background-color: rgba(54, 249, 246, 0.2);
+  box-shadow: var(--glow-cyan-md);
+  text-shadow: var(--text-glow-cyan);
+}
+
+/* ===================================
+   前へ・次へボタン
+   =================================== */
+
+.navButton {
+  composes: button;
+}

@@ -1,0 +1,94 @@
+/**
+ * ToastItem Component Styles (CSS Modules)
+ *
+ * トーストアイテムのスタイル。
+ * Twitter風の水色デザイン + フェードイン/アウトアニメーション。
+ */
+
+/* ===================================
+   アニメーションラッパー
+   =================================== */
+
+.wrapper {
+  transform: translateY(-0.5rem);
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+.wrapperVisible {
+  composes: wrapper;
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.wrapperLeaving {
+  composes: wrapper;
+  transform: translateY(-0.5rem);
+  opacity: 0;
+}
+
+/* ===================================
+   トースト本体
+   =================================== */
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: 9999px; /* rounded-full */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  margin-bottom: var(--spacing-2);
+  min-width: 280px;
+  max-width: 400px;
+  background-color: #1DA1F2; /* Twitter blue */
+  color: var(--color-neutral-50);
+}
+
+/* ===================================
+   アイコン
+   =================================== */
+
+.icon {
+  flex-shrink: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ===================================
+   メッセージ
+   =================================== */
+
+.message {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ===================================
+   閉じるボタン
+   =================================== */
+
+.closeButton {
+  flex-shrink: 0;
+  margin-left: var(--spacing-2);
+  color: var(--color-neutral-50);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.closeButton:hover {
+  color: var(--color-neutral-200);
+}
+
+.closeButton:focus {
+  outline: none;
+}
+
+.closeIcon {
+  width: 1rem;
+  height: 1rem;
+}

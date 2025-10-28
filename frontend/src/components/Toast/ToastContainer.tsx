@@ -1,5 +1,6 @@
 import { useToast } from '../../contexts/ToastContext';
 import { ToastItem } from './ToastItem';
+import styles from './ToastContainer.module.css';
 
 /**
  * トーストコンテナのProps
@@ -9,13 +10,13 @@ interface ToastContainerProps {
 }
 
 /**
- * 位置ごとのスタイル設定
+ * 位置をケバブケースからキャメルケースに変換
  */
-const positionStyles = {
-  'top-right': 'top-4 right-4',
-  'top-left': 'top-4 left-4',
-  'bottom-right': 'bottom-4 right-4',
-  'bottom-left': 'bottom-4 left-4',
+const positionStyleMap: Record<string, string> = {
+  'top-right': styles.topRight,
+  'top-left': styles.topLeft,
+  'bottom-right': styles.bottomRight,
+  'bottom-left': styles.bottomLeft,
 };
 
 /**
@@ -24,6 +25,8 @@ const positionStyles = {
  *
  * 使用例:
  * <ToastContainer position="top-right" />
+ *
+ * ✅ CSS Modules移行済み
  */
 export function ToastContainer({ position = 'top-right' }: ToastContainerProps) {
   const { toasts, dismissToast } = useToast();
@@ -34,12 +37,11 @@ export function ToastContainer({ position = 'top-right' }: ToastContainerProps) 
 
   return (
     <div
-      className={`fixed ${positionStyles[position]} z-[9999]`}
+      className={positionStyleMap[position]}
       aria-live="polite"
       aria-atomic="true"
-      style={{ pointerEvents: 'none' }}
     >
-      <div className="flex flex-col gap-2" style={{ pointerEvents: 'auto' }}>
+      <div className={styles.list}>
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismissToast} />
         ))}

@@ -1,0 +1,52 @@
+/**
+ * StatusBadge Component Styles (CSS Modules)
+ *
+ * ステータスバッジのスタイル。
+ * 公開中（緑）と下書き（黄）の2つのバリエーション。
+ */
+
+/* ===================================
+   基本スタイル
+   =================================== */
+
+.badge {
+  display: inline-block;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: 9999px; /* rounded-full */
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  border: 1px solid;
+  transition: var(--transition-all);
+}
+
+/* ===================================
+   公開中バッジ（緑）
+   =================================== */
+
+.published {
+  composes: badge;
+  background-color: rgba(114, 241, 184, 0.2);
+  color: var(--color-neon-green);
+  border-color: var(--color-neon-green);
+  box-shadow: var(--glow-green-sm);
+}
+
+.published:hover {
+  box-shadow: var(--glow-green-md);
+}
+
+/* ===================================
+   下書きバッジ（黄）
+   =================================== */
+
+.draft {
+  composes: badge;
+  background-color: rgba(254, 222, 93, 0.2);
+  color: var(--color-neon-yellow);
+  border-color: var(--color-neon-yellow);
+  box-shadow: var(--glow-yellow-sm);
+}
+
+.draft:hover {
+  box-shadow: var(--glow-yellow-md);
+}

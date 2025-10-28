@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Toast, ToastType } from '../../types/Toast';
+import styles from './ToastItem.module.css';
 
 /**
  * トーストアイテムのProps
@@ -13,29 +14,23 @@ interface ToastItemProps {
  * トーストの種類ごとのスタイル設定（Twitter風）
  * すべて同じ水色で統一
  */
-const toastStyles: Record<ToastType, { icon: string }> = {
-  success: {
-    icon: '✓',
-  },
-  error: {
-    icon: '✕',
-  },
-  warning: {
-    icon: '⚠',
-  },
-  info: {
-    icon: 'ℹ',
-  },
+const toastIcons: Record<ToastType, string> = {
+  success: '✓',
+  error: '✕',
+  warning: '⚠',
+  info: 'ℹ',
 };
 
 /**
  * 個別のトーストアイテムコンポーネント
+ *
+ * ✅ CSS Modules移行済み
  */
 export function ToastItem({ toast, onDismiss }: ToastItemProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
 
-  const style = toastStyles[toast.type];
+  const icon = toastIcons[toast.type];
 
   // マウント時にフェードイン
   useEffect(() => {
@@ -54,42 +49,30 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
     }, 300);
   };
 
+  const wrapperClassName = isLeaving
+    ? styles.wrapperLeaving
+    : isVisible
+    ? styles.wrapperVisible
+    : styles.wrapper;
+
   return (
-    <div
-      className={`
-        transform transition-all duration-300 ease-in-out
-        ${isVisible && !isLeaving ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}
-      `}
-      role="alert"
-    >
-      <div
-        className="flex items-center gap-3 px-4 py-3 rounded-full shadow-lg mb-2"
-        style={{
-          minWidth: '280px',
-          maxWidth: '400px',
-          backgroundColor: '#1DA1F2', // Twitter blue
-          color: 'white',
-        }}
-      >
+    <div className={wrapperClassName} role="alert">
+      <div className={styles.toast}>
         {/* アイコン */}
-        <div className="flex-shrink-0 text-base font-bold">
-          {style.icon}
-        </div>
+        <div className={styles.icon}>{icon}</div>
 
         {/* メッセージ */}
-        <div className="flex-1 text-sm font-medium">
-          {toast.message}
-        </div>
+        <div className={styles.message}>{toast.message}</div>
 
         {/* 閉じるボタン */}
         {toast.dismissible && (
           <button
             onClick={handleDismiss}
-            className="flex-shrink-0 text-white hover:text-gray-200 focus:outline-none ml-2"
+            className={styles.closeButton}
             aria-label="閉じる"
           >
             <svg
-              className="h-4 w-4"
+              className={styles.closeIcon}
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
               fill="currentColor"

@@ -1,0 +1,55 @@
+/**
+ * ToastContainer Component Styles (CSS Modules)
+ *
+ * トーストコンテナのスタイル。
+ * 画面の4隅いずれかに配置可能。
+ */
+
+/* ===================================
+   コンテナベース
+   =================================== */
+
+.container {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ===================================
+   位置バリエーション
+   =================================== */
+
+.topRight {
+  composes: container;
+  top: var(--spacing-4);
+  right: var(--spacing-4);
+}
+
+.topLeft {
+  composes: container;
+  top: var(--spacing-4);
+  left: var(--spacing-4);
+}
+
+.bottomRight {
+  composes: container;
+  bottom: var(--spacing-4);
+  right: var(--spacing-4);
+}
+
+.bottomLeft {
+  composes: container;
+  bottom: var(--spacing-4);
+  left: var(--spacing-4);
+}
+
+/* ===================================
+   トーストリスト
+   =================================== */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  pointer-events: auto;
+}
