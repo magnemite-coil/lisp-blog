@@ -81,7 +81,7 @@ export function EditPostPage() {
   /**
    * 投稿更新処理
    */
-  const onSubmit = async (data: UpdatePostRequest) => {
+  const onSubmit = async (data: UpdatePostRequest, postStatus: 'draft' | 'published') => {
     if (!id) return;
 
     try {
@@ -89,7 +89,7 @@ export function EditPostPage() {
       setIsSubmitting(true);
 
       // 投稿更新（statusを含める）
-      await postsApi.updatePost(parseInt(id, 10), { ...data, status });
+      await postsApi.updatePost(parseInt(id, 10), { ...data, status: postStatus });
 
       // 成功したらダッシュボードへリダイレクト
       navigate('/dashboard');
@@ -104,10 +104,17 @@ export function EditPostPage() {
   };
 
   /**
-   * 保存ボタンのハンドラー（現在のstatusで保存）
+   * 下書き保存ボタンのハンドラー
    */
-  const handleSave = () => {
-    handleSubmit(onSubmit)();
+  const handleSaveDraft = () => {
+    handleSubmit((data) => onSubmit(data, 'draft'))();
+  };
+
+  /**
+   * 公開ボタンのハンドラー
+   */
+  const handlePublish = () => {
+    handleSubmit((data) => onSubmit(data, 'published'))();
   };
 
   /**
@@ -158,15 +165,11 @@ export function EditPostPage() {
         <div className={styles.headerActions}>
           <button
             type="button"
-            onClick={handleSave}
+            onClick={handlePublish}
             disabled={isSubmitting}
             className={styles.btnPrimary}
           >
-            {isSubmitting
-              ? status === 'draft'
-                ? '保存中...'
-                : '更新中...'
-              : '公開する'}
+            {isSubmitting ? '公開中...' : '公開する'}
           </button>
         </div>
       </header>
@@ -250,17 +253,15 @@ const code = 'example';
                 </button>
                 <button
                   type="button"
-                  onClick={handleSave}
+                  onClick={handleSaveDraft}
                   disabled={isSubmitting}
                   className={styles.btnSave}
                 >
                   {isSubmitting
-                    ? status === 'draft'
-                      ? '保存中...'
-                      : '更新中...'
+                    ? '保存中...'
                     : status === 'draft'
                       ? '下書き保存'
-                      : '更新する'}
+                      : '下書きに戻す'}
                 </button>
               </div>
             </form>

@@ -16,7 +16,6 @@ export function CreatePostPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>('');
   const [showPreview, setShowPreview] = useState(false);
-  const [status] = useState<'draft' | 'published'>('draft');
 
   // タグと画像のローカルステート（Phase 4以降でバックエンドに送信予定）
   const [tags, setTags] = useState<string[]>([]);
@@ -53,7 +52,7 @@ export function CreatePostPage() {
    * 投稿作成処理
    * 注意: タグと画像はまだバックエンドに送信されない（Phase 4以降で実装予定）
    */
-  const onSubmit = async (data: CreatePostRequest) => {
+  const onSubmit = async (data: CreatePostRequest, postStatus: 'draft' | 'published') => {
     try {
       setError('');
       setIsSubmitting(true);
@@ -63,7 +62,7 @@ export function CreatePostPage() {
       await postsApi.createPost({
         title: data.title,
         content: data.content,
-        status,
+        status: postStatus,
       });
 
       // 成功したらダッシュボードへリダイレクト
@@ -79,10 +78,17 @@ export function CreatePostPage() {
   };
 
   /**
-   * 保存ボタンのハンドラー（現在のstatusで保存）
+   * 下書き保存ボタンのハンドラー
    */
-  const handleSave = () => {
-    handleSubmit(onSubmit)();
+  const handleSaveDraft = () => {
+    handleSubmit((data) => onSubmit(data, 'draft'))();
+  };
+
+  /**
+   * 公開ボタンのハンドラー
+   */
+  const handlePublish = () => {
+    handleSubmit((data) => onSubmit(data, 'published'))();
   };
 
   /**
@@ -127,11 +133,11 @@ export function CreatePostPage() {
         <div className={styles.headerActions}>
           <button
             type="button"
-            onClick={handleSave}
+            onClick={handlePublish}
             disabled={isSubmitting}
             className={styles.btnPrimary}
           >
-            {isSubmitting ? '保存中...' : '公開する'}
+            {isSubmitting ? '公開中...' : '公開する'}
           </button>
         </div>
       </header>
@@ -217,7 +223,7 @@ const code = 'example';
                 </button>
                 <button
                   type="button"
-                  onClick={handleSave}
+                  onClick={handleSaveDraft}
                   disabled={isSubmitting}
                   className={styles.btnSave}
                 >
