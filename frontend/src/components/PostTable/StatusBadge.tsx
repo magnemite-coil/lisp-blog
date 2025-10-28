@@ -17,7 +17,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   return (
     <span className={className}>
-      {isPublished ? '公開中' : '下書き'}
+      {isPublished ? '公開中' : '非公開'}
     </span>
   );
 }

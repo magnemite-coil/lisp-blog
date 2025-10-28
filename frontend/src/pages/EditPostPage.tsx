@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
 import * as postsApi from '../api/posts';
 import type { UpdatePostRequest } from '../types/Post';
+import { StatusBadge } from '../components/PostTable/StatusBadge';
 import styles from './EditPostPage.module.css';
 
 /**
@@ -194,6 +195,11 @@ export function EditPostPage() {
         <div className={styles.contentArea}>
           <div className={styles.contentWrapper}>
             <form onSubmit={(e) => e.preventDefault()}>
+              {/* ステータスバッジ */}
+              <div className={styles.statusBadgeContainer}>
+                <StatusBadge status={status} />
+              </div>
+
               {/* タイトル入力 */}
               <div className={styles.titleGroup}>
                 <input
