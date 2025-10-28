@@ -235,6 +235,10 @@
   outline: none;
 }
 
+.tagInput::placeholder {
+  color: rgba(132, 139, 189, 0.6);
+}
+
 .tagInput:focus {
   border-color: var(--color-neon-cyan);
   box-shadow: 0 0 8px rgba(54, 249, 246, 0.3);
@@ -260,12 +264,12 @@
 }
 
 .mediaPreviewText {
-  color: var(--color-text-secondary);
+  color: rgba(184, 184, 184, 0.9);
   font-size: 0.9rem;
 }
 
 .mediaPreviewHint {
-  color: var(--color-text-muted);
+  color: rgba(132, 139, 189, 0.7);
   font-size: 0.8rem;
   margin-top: 5px;
 }
