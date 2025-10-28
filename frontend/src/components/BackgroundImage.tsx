@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react';
 import { getRandomBackgroundImage, preloadImage } from '../utils/backgroundImages';
+import styles from './BackgroundImage.module.css';
 
 /**
  * 背景画像コンポーネント
  *
  * ページロード時にランダムな背景画像を表示します。
  * 画像の読み込み中はローディング状態を表示し、読み込み完了後にフェードインします。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function BackgroundImage() {
   const [imageUrl, setImageUrl] = useState<string>('');
@@ -35,22 +38,18 @@ export function BackgroundImage() {
 
   // エラー時はグラデーション背景のみ表示（フォールバック）
   if (hasError) {
-    return (
-      <div className="fixed inset-0 bg-gradient-to-br from-tumblr-navy to-tumblr-navy-light -z-10" />
-    );
+    return <div className={styles.gradient} />;
   }
 
   return (
     <>
       {/* グラデーション背景（フォールバック & オーバーレイ下地） */}
-      <div className="fixed inset-0 bg-gradient-to-br from-tumblr-navy to-tumblr-navy-light -z-10" />
+      <div className={styles.gradient} />
 
       {/* 背景画像 */}
       {imageUrl && (
         <div
-          className={`fixed inset-0 bg-cover bg-center bg-no-repeat -z-10 transition-opacity duration-1000 ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={isLoaded ? styles.imageLoaded : styles.image}
           style={{
             backgroundImage: `url(${imageUrl})`,
           }}
@@ -58,7 +57,7 @@ export function BackgroundImage() {
       )}
 
       {/* オーバーレイ（暗い半透明）- カードの可読性を確保 */}
-      <div className="fixed inset-0 bg-black/40 -z-10" />
+      <div className={styles.overlay} />
     </>
   );
 }

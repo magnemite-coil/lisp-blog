@@ -1,0 +1,54 @@
+/**
+ * EditorLayout Component Styles (CSS Modules)
+ *
+ * エディタのレイアウトスタイル。
+ * コンパウンドコンポーネントパターンを使用。
+ */
+
+/* ===================================
+   メインコンテナ
+   =================================== */
+
+.layout {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #262335;
+}
+
+/* ===================================
+   サイドバー（右）
+   =================================== */
+
+.sidebar {
+  background-color: #2a2139;
+  border-left: 1px solid #34294f;
+  overflow-y: auto;
+}
+
+/* ===================================
+   メインエリア（中央）
+   =================================== */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===================================
+   コンテンツグリッド（中央 + サイドバー）
+   =================================== */
+
+.content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .content {
+    grid-template-columns: 1fr 350px;
+  }
+}

@@ -1,0 +1,52 @@
+/**
+ * BackgroundImage Component Styles (CSS Modules)
+ *
+ * 背景画像のスタイル。
+ * グラデーション、画像レイヤー、オーバーレイを管理。
+ */
+
+/* ===================================
+   共通スタイル（全レイヤー）
+   =================================== */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+}
+
+/* ===================================
+   グラデーション背景
+   =================================== */
+
+.gradient {
+  composes: layer;
+  background: linear-gradient(to bottom right, #001935, #00111f);
+}
+
+/* ===================================
+   画像レイヤー
+   =================================== */
+
+.image {
+  composes: layer;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.imageLoaded {
+  composes: image;
+  opacity: 1;
+}
+
+/* ===================================
+   オーバーレイ（暗い半透明）
+   =================================== */
+
+.overlay {
+  composes: layer;
+  background-color: rgba(0, 0, 0, 0.4);
+}

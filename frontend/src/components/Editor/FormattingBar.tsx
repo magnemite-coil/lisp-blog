@@ -1,9 +1,13 @@
+import styles from './FormattingBar.module.css';
+
 /**
  * Markdownフォーマッティングツールバー
  *
  * Markdown記法を簡単に挿入できるボタンバーを提供します。
  * 各ボタンをクリックすると、選択中のテキストに対して
  * 対応するMarkdown記法が適用されます。
+ *
+ * ✅ CSS Modules移行済み
  */
 
 export type FormatType =
@@ -24,12 +28,12 @@ interface FormattingBarProps {
 
 export function FormattingBar({ onFormat }: FormattingBarProps) {
   return (
-    <div className="flex gap-2 p-3 bg-gray-800 rounded-lg mb-5">
+    <div className={styles.container}>
       {/* 太字 */}
       <button
         type="button"
         onClick={() => onFormat('bold')}
-        className="format-btn px-3 py-2 text-sm font-bold text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.buttonBold}
         title="太字 (Ctrl+B)"
       >
         B
@@ -39,19 +43,19 @@ export function FormattingBar({ onFormat }: FormattingBarProps) {
       <button
         type="button"
         onClick={() => onFormat('italic')}
-        className="format-btn px-3 py-2 text-sm italic text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.buttonItalic}
         title="斜体 (Ctrl+I)"
       >
         I
       </button>
 
-      <div className="w-px bg-gray-700" />
+      <div className={styles.divider} />
 
       {/* 見出し1 */}
       <button
         type="button"
         onClick={() => onFormat('h1')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="見出し1"
       >
         H1
@@ -61,7 +65,7 @@ export function FormattingBar({ onFormat }: FormattingBarProps) {
       <button
         type="button"
         onClick={() => onFormat('h2')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="見出し2"
       >
         H2
@@ -71,19 +75,19 @@ export function FormattingBar({ onFormat }: FormattingBarProps) {
       <button
         type="button"
         onClick={() => onFormat('h3')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="見出し3"
       >
         H3
       </button>
 
-      <div className="w-px bg-gray-700" />
+      <div className={styles.divider} />
 
       {/* リンク */}
       <button
         type="button"
         onClick={() => onFormat('link')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="リンク"
       >
         🔗
@@ -93,19 +97,19 @@ export function FormattingBar({ onFormat }: FormattingBarProps) {
       <button
         type="button"
         onClick={() => onFormat('image')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="画像"
       >
         🖼️
       </button>
 
-      <div className="w-px bg-gray-700" />
+      <div className={styles.divider} />
 
       {/* コード */}
       <button
         type="button"
         onClick={() => onFormat('code')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors font-mono"
+        className={styles.buttonMono}
         title="コード"
       >
         &lt;/&gt;
@@ -115,7 +119,7 @@ export function FormattingBar({ onFormat }: FormattingBarProps) {
       <button
         type="button"
         onClick={() => onFormat('quote')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="引用"
       >
         💬
@@ -125,7 +129,7 @@ export function FormattingBar({ onFormat }: FormattingBarProps) {
       <button
         type="button"
         onClick={() => onFormat('list')}
-        className="format-btn px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 rounded transition-colors"
+        className={styles.button}
         title="リスト"
       >
         •

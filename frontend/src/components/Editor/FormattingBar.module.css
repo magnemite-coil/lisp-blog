@@ -1,0 +1,59 @@
+/**
+ * FormattingBar Component Styles (CSS Modules)
+ *
+ * Markdownフォーマッティングツールバーのスタイル。
+ */
+
+.container {
+  display: flex;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+  background-color: var(--color-neutral-800);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-5);
+}
+
+/* ===================================
+   Format Button
+   =================================== */
+
+.button {
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-300);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  transition: var(--transition-colors);
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: var(--color-neutral-700);
+}
+
+/* Button variants */
+
+.buttonBold {
+  composes: button;
+  font-weight: var(--font-weight-bold);
+}
+
+.buttonItalic {
+  composes: button;
+  font-style: italic;
+}
+
+.buttonMono {
+  composes: button;
+  font-family: var(--font-mono);
+}
+
+/* ===================================
+   Divider
+   =================================== */
+
+.divider {
+  width: 1px;
+  background-color: var(--color-neutral-700);
+}

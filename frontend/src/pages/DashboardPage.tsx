@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Header } from '../components/Header';
+import { Header } from '../components/Header/Header';
 import { StatsGrid } from '../components/Stats/StatsGrid';
 import { PostTable } from '../components/PostTable/PostTable';
 import { Pagination } from '../components/Pagination/Pagination';
 import * as postsApi from '../api/posts';
 import type { Post, PaginationMeta } from '../types/Post';
 import type { Stats } from '../types/Stats';
+import styles from './DashboardPage.module.css';
 
 /**
  * ダッシュボードページ
  *
  * ログイン中のユーザーの投稿一覧を表示します。
  * Synthwave '84テーマのデザインを適用。
+ *
+ * ✅ CSS Modules移行済み
  */
 export function DashboardPage() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -141,37 +144,25 @@ export function DashboardPage() {
   };
 
   return (
-    <div
-      className="min-h-screen flex flex-col"
-      style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
-    >
+    <div className={styles.container}>
       <Header />
 
-      <main className="flex-1 overflow-y-auto" style={{ padding: '40px' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+      <main className={styles.main}>
+        <div className={styles.content}>
           {/* 統計カード */}
           <StatsGrid stats={stats} />
 
           {/* セクションヘッダー */}
-          <div style={{ marginBottom: '20px' }}>
-            <h2
-              className="text-glow-cyan"
-              style={{
-                color: 'var(--neon-cyan)',
-                fontSize: '1.5rem',
-              }}
-            >
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>
               記事一覧
             </h2>
           </div>
 
           {/* エラーメッセージ */}
           {error && (
-            <div
-              className="mb-4 rounded-md p-4"
-              style={{ backgroundColor: 'rgba(254, 68, 80, 0.2)' }}
-            >
-              <p className="text-sm" style={{ color: 'var(--neon-orange)' }}>
+            <div className={styles.error}>
+              <p className={styles.errorText}>
                 {error}
               </p>
             </div>

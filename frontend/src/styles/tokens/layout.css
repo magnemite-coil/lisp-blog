@@ -1,0 +1,61 @@
+/**
+ * Design Tokens: Layout
+ *
+ * Z-index、コンテナ幅、レイアウト固定値を定義します。
+ *
+ * 使用例: var(--z-index-modal)、var(--container-lg)、var(--header-height)
+ */
+
+:root {
+  /* ===================================
+     Z-Index スケール
+     =================================== */
+
+  --z-index-base: 0;
+  --z-index-dropdown: 1000;
+  --z-index-sticky: 1100;
+  --z-index-fixed: 1200;
+  --z-index-modal-backdrop: 1300;
+  --z-index-modal: 1400;
+  --z-index-toast: 1500;
+  --z-index-tooltip: 1600;
+
+  /* ===================================
+     コンテナ幅
+     =================================== */
+
+  --container-xs: 480px;
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1536px;
+
+  /* ===================================
+     レイアウト固定値
+     =================================== */
+
+  /* ヘッダー */
+  --header-height: 80px;
+
+  /* サイドバー */
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 60px;
+
+  /* エディタレイアウト */
+  --editor-sidebar-width: 240px;
+  --editor-properties-width: 320px;
+
+  /* ===================================
+     ブレークポイント（参考値）
+     =================================== */
+
+  /* 注意: CSS変数はメディアクエリで直接使用できません。
+     これらは参考値として定義しています。 */
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}

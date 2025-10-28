@@ -1,0 +1,86 @@
+/**
+ * TagManager Component Styles (CSS Modules)
+ *
+ * タグ管理コンポーネントのスタイル。
+ */
+
+.container {
+  margin-bottom: var(--spacing-8);
+  padding-bottom: var(--spacing-8);
+  border-bottom: 1px solid #34294f;
+}
+
+.title {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-neon-cyan);
+  margin-bottom: var(--spacing-4);
+  font-weight: var(--font-weight-semibold);
+  text-shadow: var(--text-glow-cyan);
+}
+
+/* ===================================
+   タグリスト
+   =================================== */
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  padding: var(--spacing-1) var(--spacing-3);
+  background-color: #34294f;
+  border: 1px solid var(--color-neon-green);
+  border-radius: 9999px;
+  font-size: var(--font-size-sm);
+  color: var(--color-neon-green);
+  box-shadow: 0 0 8px rgba(114, 241, 184, 0.3);
+}
+
+.removeButton {
+  color: #848bbd;
+  background: transparent;
+  border: none;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  transition: color 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.removeButton:hover {
+  color: #fe4450;
+}
+
+/* ===================================
+   タグ入力
+   =================================== */
+
+.input {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: #34294f;
+  border: 1px solid #34294f;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input:focus {
+  border-color: var(--color-neon-pink);
+  box-shadow: 0 0 10px rgba(255, 126, 219, 0.3);
+}
+
+.input::placeholder {
+  color: var(--color-neutral-500);
+}

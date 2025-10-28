@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
-import { render } from '../test/test-utils'
+import { render } from '../../test/test-utils'
 import { Header } from './Header'
-import * as authApi from '../api/auth'
+import * as authApi from '../../api/auth'
 
-vi.mock('../api/auth')
+vi.mock('../../api/auth')
 
 const mockNavigate = vi.fn()
 vi.mock('react-router-dom', async () => {

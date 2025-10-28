@@ -5,9 +5,12 @@ import { useAuth } from '../hooks/useAuth';
 import { BackgroundImage } from '../components/BackgroundImage';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import type { LoginRequest } from '../types/User';
+import styles from './AuthPage.module.css';
 
 /**
  * ログインページ
+ *
+ * ✅ CSS Modules移行済み
  */
 export function LoginPage() {
   const navigate = useNavigate();
@@ -102,7 +105,7 @@ export function LoginPage() {
   return (
     <>
       <BackgroundImage />
-      <div className="min-h-screen flex items-center justify-center p-4 animate-fade-in">
+      <div className={styles.container}>
       <div className="max-w-md w-full">
         {/* カード */}
         <div className="bg-gray-900/40 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 p-8 sm:p-10">

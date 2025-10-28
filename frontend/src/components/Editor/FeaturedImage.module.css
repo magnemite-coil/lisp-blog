@@ -1,0 +1,56 @@
+/**
+ * FeaturedImage Component Styles (CSS Modules)
+ *
+ * アイキャッチ画像のスタイル。
+ */
+
+.container {
+  margin-bottom: var(--spacing-8);
+}
+
+.title {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-neon-cyan);
+  margin-bottom: var(--spacing-4);
+  font-weight: var(--font-weight-semibold);
+  text-shadow: var(--text-glow-cyan);
+}
+
+.uploadArea {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #34294f;
+  border: 2px dashed var(--color-neon-cyan);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-all);
+  box-shadow: none;
+}
+
+.uploadArea:hover {
+  box-shadow: 0 0 10px rgba(54, 249, 246, 0.3);
+}
+
+.placeholder {
+  color: #b8b8b8;
+  font-size: var(--font-size-sm);
+}
+
+.hint {
+  color: #848bbd;
+  font-size: var(--font-size-xs);
+  margin-top: var(--spacing-1);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}

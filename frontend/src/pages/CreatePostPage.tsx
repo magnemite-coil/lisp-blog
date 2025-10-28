@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
-import {
-  EditorLayout,
-  EditorHeader,
-  PropertiesPanel,
-} from '../components/Editor';
 import * as postsApi from '../api/posts';
 import type { CreatePostRequest } from '../types/Post';
+import { StatusBadge } from '../components/PostTable/StatusBadge';
+import styles from './CreatePostPage.module.css';
 
 /**
  * 投稿作成ページ（Phase 2: エディタ強化）
@@ -20,11 +17,10 @@ export function CreatePostPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>('');
   const [showPreview, setShowPreview] = useState(false);
-  const [status] = useState<'draft' | 'published'>('draft');
 
   // タグと画像のローカルステート（Phase 4以降でバックエンドに送信予定）
   const [tags, setTags] = useState<string[]>([]);
-  const [featuredImage, setFeaturedImage] = useState<string>();
+  const [_featuredImage, _setFeaturedImage] = useState<string>();
 
   // React Hook Formのセットアップ
   const {
@@ -42,8 +38,8 @@ export function CreatePostPage() {
    */
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#262335] flex items-center justify-center">
-        <p className="text-[#b8b8b8]">読み込み中...</p>
+      <div className={styles.loading}>
+        <p className={styles.loadingText}>読み込み中...</p>
       </div>
     );
   }
@@ -57,7 +53,7 @@ export function CreatePostPage() {
    * 投稿作成処理
    * 注意: タグと画像はまだバックエンドに送信されない（Phase 4以降で実装予定）
    */
-  const onSubmit = async (data: CreatePostRequest) => {
+  const onSubmit = async (data: CreatePostRequest, postStatus: 'draft' | 'published') => {
     try {
       setError('');
       setIsSubmitting(true);
@@ -67,7 +63,7 @@ export function CreatePostPage() {
       await postsApi.createPost({
         title: data.title,
         content: data.content,
-        status,
+        status: postStatus,
       });
 
       // 成功したらダッシュボードへリダイレクト
@@ -83,43 +79,93 @@ export function CreatePostPage() {
   };
 
   /**
-   * 保存ボタンのハンドラー（現在のstatusで保存）
+   * 下書き保存ボタンのハンドラー
    */
-  const handleSave = () => {
-    handleSubmit(onSubmit)();
+  const handleSaveDraft = () => {
+    handleSubmit((data) => onSubmit(data, 'draft'))();
+  };
+
+  /**
+   * 公開ボタンのハンドラー
+   */
+  const handlePublish = () => {
+    handleSubmit((data) => onSubmit(data, 'published'))();
+  };
+
+  /**
+   * タグ追加処理
+   */
+  const handleAddTag = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const input = e.currentTarget;
+      const newTag = input.value.trim();
+      if (newTag && !tags.includes(newTag)) {
+        setTags([...tags, newTag]);
+        input.value = '';
+      }
+    }
+  };
+
+  /**
+   * タグ削除処理
+   */
+  const handleRemoveTag = (tagToRemove: string) => {
+    setTags(tags.filter((tag) => tag !== tagToRemove));
   };
 
   return (
-    <EditorLayout>
-      {/* Synthwave '84 ヘッダー */}
-      <EditorHeader
-        onPublish={handleSave}
-        isPublishing={isSubmitting}
-        status={status}
-      />
+    <div className={styles.container}>
+      {/* カスタムヘッダー */}
+      <header className={styles.header}>
+        <div className={styles.headerLeft}>
+          <Link to="/dashboard" className={styles.logo}>
+            CMS
+          </Link>
+          <nav className={styles.navTabs}>
+            <Link to="/dashboard" className={styles.navTab}>
+              記事一覧
+            </Link>
+            <Link to="/posts/new" className={styles.navTabActive}>
+              新規作成
+            </Link>
+          </nav>
+        </div>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            onClick={handlePublish}
+            disabled={isSubmitting}
+            className={styles.btnPrimary}
+          >
+            {isSubmitting ? '公開中...' : '公開する'}
+          </button>
+        </div>
+      </header>
 
-      {/* 2カラムグリッド */}
-      <EditorLayout.Content>
+      {/* エラーメッセージ */}
+      {error && (
+        <div className={styles.errorBanner}>
+          <p className={styles.errorText}>{error}</p>
+        </div>
+      )}
 
-        {/* 中央エディタ */}
-        <EditorLayout.Main>
-          {/* エラーメッセージ */}
-          {error && (
-            <div className="mx-8 mt-4 rounded-md bg-[#fe4450]/20 border border-[#fe4450] p-4">
-              <p className="text-sm text-[#fe4450]">{error}</p>
-            </div>
-          )}
-
-          {/* エディタエリア */}
-          <div className="flex-1 px-10 py-10 overflow-y-auto max-w-4xl mx-auto">
+      {/* メインコンテナ（2カラム） */}
+      <div className={styles.mainContainer}>
+        {/* コンテンツエリア */}
+        <div className={styles.contentArea}>
+          <div className={styles.contentWrapper}>
             <form onSubmit={(e) => e.preventDefault()}>
+              {/* ステータスバッジ */}
+              <div className={styles.statusBadgeContainer}>
+                <StatusBadge status="draft" />
+              </div>
+
               {/* タイトル入力 */}
-              <div className="mb-6">
+              <div className={styles.titleGroup}>
                 <input
                   type="text"
-                  className={`w-full bg-transparent border-none text-5xl text-[#c9c5bc] font-bold outline-none placeholder-[#848bbd] ${
-                    errors.title ? 'text-[#fe4450]' : ''
-                  }`}
+                  className={styles.titleInput}
                   placeholder="記事のタイトル"
                   {...register('title', {
                     required: 'タイトルを入力してください',
@@ -130,33 +176,24 @@ export function CreatePostPage() {
                   })}
                 />
                 {errors.title && (
-                  <p className="mt-2 text-sm text-[#fe4450]">
-                    {errors.title.message}
-                  </p>
+                  <p className={styles.titleError}>{errors.title.message}</p>
                 )}
               </div>
 
               {/* 本文入力 / プレビュー */}
-              <div className="mb-6">
-                {!showPreview ? (
-                  // 編集モード
-                  <div
-                    className="border border-[#ff7edb] rounded-lg bg-[#2a2139]"
-                    style={{ boxShadow: '0 0 10px rgba(255, 126, 219, 0.2)' }}
-                  >
-                    <textarea
-                      {...register('content', {
-                        required: '本文を入力してください',
-                        maxLength: {
-                          value: 100000,
-                          message: '本文は100,000文字以内で入力してください',
-                        },
-                      })}
-                      rows={20}
-                      className={`w-full bg-transparent border-none p-5 text-[#c9c5bc] outline-none resize-y font-mono text-base leading-relaxed placeholder-[#848bbd] ${
-                        errors.content ? 'text-[#fe4450]' : ''
-                      }`}
-                      placeholder="Markdownで本文を書く...
+              {!showPreview ? (
+                // 編集モード
+                <div className={styles.editorContainer}>
+                  <textarea
+                    {...register('content', {
+                      required: '本文を入力してください',
+                      maxLength: {
+                        value: 100000,
+                        message: '本文は100,000文字以内で入力してください',
+                      },
+                    })}
+                    className={styles.editorTextarea}
+                    placeholder="Markdownで本文を書く...
 
 # 見出し
 
@@ -167,64 +204,80 @@ const code = 'example';
 ```
 
 - リスト項目"
-                      style={{ minHeight: '500px' }}
-                    />
-                    {errors.content && (
-                      <p className="px-5 pb-3 text-sm text-[#fe4450]">
-                        {errors.content.message}
-                      </p>
-                    )}
+                  />
+                  {errors.content && (
+                    <p className={styles.contentError}>{errors.content.message}</p>
+                  )}
+                </div>
+              ) : (
+                // プレビューモード
+                <div className={styles.previewContainer}>
+                  <div className="prose prose-invert max-w-none">
+                    <ReactMarkdown>{content || '*プレビューがありません*'}</ReactMarkdown>
                   </div>
-                ) : (
-                  // プレビューモード
-                  <div className="w-full min-h-[500px] px-5 py-4 bg-[#2a2139] border border-[#34294f] rounded-lg">
-                    <div className="prose prose-invert max-w-none">
-                      <ReactMarkdown>{content || '*プレビューがありません*'}</ReactMarkdown>
-                    </div>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* エディターアクション */}
-              <div className="flex gap-4 justify-start">
+              <div className={styles.editorActions}>
                 <button
                   type="button"
                   onClick={() => setShowPreview(!showPreview)}
-                  className="px-5 py-2.5 text-[#36f9f6] border-2 border-[#36f9f6] rounded-md font-medium transition-all hover:bg-[#36f9f6]/10"
-                  style={{
-                    textShadow: '0 0 8px #36f9f6',
-                    boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',
-                  }}
+                  className={styles.btnOutline}
                 >
                   {showPreview ? '編集' : 'プレビュー'}
                 </button>
                 <button
                   type="button"
-                  onClick={handleSave}
+                  onClick={handleSaveDraft}
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 text-[#36f9f6] border-2 border-[#36f9f6] rounded-md font-medium transition-all disabled:opacity-50 hover:bg-[#36f9f6]/10"
-                  style={{
-                    textShadow: '0 0 8px #36f9f6',
-                    boxShadow: '0 0 10px rgba(54, 249, 246, 0.3)',
-                  }}
+                  className={styles.btnSave}
                 >
                   下書き保存
                 </button>
               </div>
             </form>
           </div>
-        </EditorLayout.Main>
+        </div>
 
-        {/* 右プロパティパネル */}
-        <EditorLayout.Properties>
-          <PropertiesPanel
-            tags={tags}
-            onTagsChange={setTags}
-            featuredImage={featuredImage}
-            onFeaturedImageChange={setFeaturedImage}
-          />
-        </EditorLayout.Properties>
-      </EditorLayout.Content>
-    </EditorLayout>
+        {/* サイドバー */}
+        <aside className={styles.sidebar}>
+          {/* タグセクション */}
+          <div className={styles.sidebarSection}>
+            <h3 className={styles.sectionTitle}>タグ</h3>
+            {tags.length > 0 && (
+              <div className={styles.tagList}>
+                {tags.map((tag) => (
+                  <span key={tag} className={styles.tagItem}>
+                    {tag}
+                    <span
+                      className={styles.tagRemove}
+                      onClick={() => handleRemoveTag(tag)}
+                    >
+                      ×
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
+            <input
+              type="text"
+              className={styles.tagInput}
+              placeholder="タグを追加 (Enterで確定)"
+              onKeyDown={handleAddTag}
+            />
+          </div>
+
+          {/* アイキャッチ画像セクション */}
+          <div className={styles.sidebarSection}>
+            <h3 className={styles.sectionTitle}>アイキャッチ画像</h3>
+            <div className={styles.mediaPreview}>
+              <div className={styles.mediaPreviewText}>画像をアップロード</div>
+              <div className={styles.mediaPreviewHint}>推奨: 1200×630px</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

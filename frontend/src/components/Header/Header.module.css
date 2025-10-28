@@ -1,0 +1,119 @@
+/**
+ * Header Component Styles (CSS Modules)
+ *
+ * Synthwave '84 テーマのヘッダーコンポーネント。
+ * すべてのスタイルがローカルスコープで管理されています。
+ */
+
+/* ===================================
+   ヘッダー本体
+   =================================== */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #2a2139;
+  height: 80px;
+  padding: 0 30px;
+}
+
+/* ===================================
+   左側: ロゴ + ナビゲーション
+   =================================== */
+
+.leftSection {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+/* ===================================
+   ロゴ
+   =================================== */
+
+.logo {
+  color: var(--color-neon-yellow);
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-shadow: 0 0 10px var(--color-neon-yellow);
+  transition: var(--transition-all);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logo:hover {
+  text-shadow: 0 0 15px var(--color-neon-yellow);
+}
+
+/* ===================================
+   ナビゲーション
+   =================================== */
+
+.nav {
+  display: flex;
+  gap: 5px;
+}
+
+/* ナビゲーションリンク（共通スタイル） */
+.navLink {
+  padding: 10px 20px;
+  color: var(--color-neon-cyan);
+  background-color: transparent;
+  border-radius: 6px;
+  font-size: var(--font-size-lg);
+  text-shadow: 0 0 6px var(--color-neon-cyan);
+  transition: var(--transition-all);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  text-shadow: 0 0 8px var(--color-neon-cyan);
+}
+
+/* 無効化されたナビゲーションリンク */
+.navLinkDisabled {
+  padding: var(--spacing-2) var(--spacing-5);
+  color: var(--color-neon-cyan);
+  background-color: transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  text-shadow: 0 0 6px var(--color-neon-cyan);
+  transition: var(--transition-all);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ===================================
+   右側: 新規記事ボタン
+   =================================== */
+
+.buttonWrapper {
+  /* ボタンを囲むラッパー（将来的に複数ボタン対応） */
+}
+
+.newPostButton {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: transparent;
+  border: 2px solid var(--color-neon-cyan);
+  border-radius: 6px;
+  color: var(--color-neon-cyan);
+  font-size: 1rem;
+  font-weight: 500;
+  text-shadow: 0 0 8px var(--color-neon-cyan);
+  box-shadow: 0 0 10px rgba(54, 249, 246, 0.3);
+  transition: var(--transition-all);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.newPostButton:hover {
+  background-color: rgba(54, 249, 246, 0.1);
+  box-shadow: 0 0 20px rgba(54, 249, 246, 0.5);
+  text-shadow: 0 0 12px var(--color-neon-cyan);
+}
+
+.newPostButton:active {
+  transform: scale(0.98);
+}

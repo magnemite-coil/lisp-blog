@@ -1,0 +1,54 @@
+/**
+ * DashboardPage Styles (CSS Modules)
+ *
+ * ダッシュボードページのスタイル。
+ */
+
+.container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #262335;
+  color: var(--color-text-primary);
+}
+
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ===================================
+   Section Header
+   =================================== */
+
+.sectionHeader {
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  color: var(--color-neon-cyan);
+  font-size: 1.5rem;
+  text-shadow: 0 0 10px var(--color-neon-cyan);
+}
+
+/* ===================================
+   Error Message
+   =================================== */
+
+.error {
+  margin-bottom: var(--spacing-4);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-4);
+  background-color: rgba(254, 68, 80, 0.2);
+}
+
+.errorText {
+  font-size: var(--font-size-sm);
+  color: #fe4450;
+}

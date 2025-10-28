@@ -1,0 +1,40 @@
+/**
+ * StatusBadge Component Styles (CSS Modules)
+ *
+ * ステータスバッジのスタイル。
+ * アクティブ/非アクティブ、有効/無効の状態を管理。
+ */
+
+.badge {
+  padding: var(--spacing-3);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-neutral-700);
+  background-color: rgba(55, 65, 81, 0.5);
+  transition: var(--transition-all);
+  cursor: pointer;
+}
+
+.badge:hover:not(:disabled) {
+  border-color: var(--color-neutral-600);
+}
+
+.badge:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.badgeActive {
+  composes: badge;
+  border-color: var(--color-primary);
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.icon {
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-1);
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-400);
+}

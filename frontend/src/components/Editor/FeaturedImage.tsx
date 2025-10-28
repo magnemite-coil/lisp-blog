@@ -1,8 +1,12 @@
+import styles from './FeaturedImage.module.css';
+
 /**
  * FeaturedImage - アイキャッチ画像コンポーネント
  *
  * 投稿のアイキャッチ画像を設定するコンポーネント。
  * Phase 4以降で画像アップロード機能を実装予定。
+ *
+ * ✅ CSS Modules移行済み
  */
 
 interface FeaturedImageProps {
@@ -22,26 +26,14 @@ export function FeaturedImage({ imageUrl }: FeaturedImageProps) {
   };
 
   return (
-    <div className="mb-8">
-      <h3
-        className="text-xs uppercase tracking-wide text-[#36f9f6] mb-4 font-semibold"
-        style={{ textShadow: '0 0 8px #36f9f6' }}
-      >
+    <div className={styles.container}>
+      <h3 className={styles.title}>
         アイキャッチ画像
       </h3>
 
       <div
         onClick={handleClick}
-        className="w-full aspect-video bg-[#34294f] border-2 border-dashed border-[#36f9f6] rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all"
-        style={{
-          boxShadow: 'none',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.boxShadow = '0 0 10px rgba(54, 249, 246, 0.3)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.boxShadow = 'none';
-        }}
+        className={styles.uploadArea}
         role="button"
         aria-label="Upload featured image"
       >
@@ -49,14 +41,14 @@ export function FeaturedImage({ imageUrl }: FeaturedImageProps) {
           <img
             src={imageUrl}
             alt="Featured"
-            className="w-full h-full object-cover rounded-lg"
+            className={styles.image}
           />
         ) : (
           <>
-            <div className="text-[#b8b8b8] text-sm">
+            <div className={styles.placeholder}>
               画像をアップロード
             </div>
-            <div className="text-[#848bbd] text-xs mt-1">
+            <div className={styles.hint}>
               推奨: 1200×630px
             </div>
           </>
