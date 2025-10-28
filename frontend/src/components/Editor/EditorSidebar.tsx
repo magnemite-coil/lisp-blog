@@ -1,9 +1,12 @@
 import { useNavigate, useLocation } from 'react-router-dom';
+import styles from './EditorSidebar.module.css';
 
 /**
  * EditorSidebar - 左サイドバーのナビゲーション
  *
  * 投稿一覧、下書き、公開済みなどへのナビゲーションを提供します。
+ *
+ * ✅ CSS Modules移行済み
  */
 
 interface NavItemProps {
@@ -18,13 +21,7 @@ function NavItem({ icon, label, active, onClick }: NavItemProps) {
   return (
     <button
       onClick={onClick}
-      className={`
-        w-full text-left px-3 py-2.5 rounded-md transition-all flex items-center gap-3 text-sm
-        ${active
-          ? 'bg-blue-600 text-white'
-          : 'text-gray-300 hover:bg-gray-700 hover:text-gray-100'
-        }
-      `}
+      className={active ? styles.navItemActive : styles.navItem}
     >
       <span>{icon}</span>
       <span>{label}</span>
@@ -39,11 +36,11 @@ interface SectionProps {
 
 function Section({ title, children }: SectionProps) {
   return (
-    <div className="mb-6">
-      <h3 className="text-xs uppercase tracking-wide text-gray-400 mb-3 font-semibold px-3">
+    <div className={styles.section}>
+      <h3 className={styles.sectionTitle}>
         {title}
       </h3>
-      <div className="space-y-1">
+      <div className={styles.sectionContent}>
         {children}
       </div>
     </div>
@@ -57,7 +54,7 @@ export function EditorSidebar() {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="p-5">
+    <div className={styles.container}>
       <Section title="Content">
         <NavItem
           icon="✏️"

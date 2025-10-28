@@ -1,0 +1,64 @@
+/**
+ * EditorSidebar Component Styles (CSS Modules)
+ *
+ * 左サイドバーのナビゲーションスタイル。
+ */
+
+.container {
+  padding: var(--spacing-5);
+}
+
+/* ===================================
+   Section
+   =================================== */
+
+.section {
+  margin-bottom: var(--spacing-6);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-neutral-400);
+  margin-bottom: var(--spacing-3);
+  font-weight: var(--font-weight-semibold);
+  padding-left: var(--spacing-3);
+}
+
+.sectionContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+/* ===================================
+   NavItem
+   =================================== */
+
+.navItem {
+  width: 100%;
+  text-align: left;
+  padding: var(--spacing-2-5) var(--spacing-3);
+  border-radius: var(--radius-md);
+  transition: var(--transition-all);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-300);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.navItem:hover {
+  background-color: var(--color-neutral-700);
+  color: var(--color-neutral-100);
+}
+
+.navItemActive {
+  composes: navItem;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
