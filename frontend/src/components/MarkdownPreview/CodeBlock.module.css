@@ -1,0 +1,118 @@
+/* コードブロックのスタイル */
+.codeBlock {
+  margin: var(--space-4) 0;
+  border-radius: var(--rounded-lg);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+}
+
+/* Shikiが生成するpreタグのスタイルを上書き */
+.codeBlock pre {
+  margin: 0 !important;
+  padding: var(--space-4) !important;
+  background: transparent !important;
+  overflow-x: auto;
+}
+
+/* Shikiが生成するcodeタグのスタイル */
+.codeBlock code {
+  display: block;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  background: transparent !important;
+}
+
+/* ローディング中のコードブロック */
+.codeBlockLoading {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border-radius: var(--rounded-lg);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-x: auto;
+  border: 1px dashed var(--color-border);
+}
+
+.codeBlockLoading code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* エラー時のコードブロック */
+.codeBlockError {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border-radius: var(--rounded-lg);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-x: auto;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.codeBlockError code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* インラインコード */
+.inline {
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface-elevated);
+  border-radius: var(--rounded-sm);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--color-accent-primary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* スクロールバーのスタイリング（WebKit系ブラウザ） */
+.codeBlock::-webkit-scrollbar,
+.codeBlockLoading::-webkit-scrollbar,
+.codeBlockError::-webkit-scrollbar {
+  height: 8px;
+}
+
+.codeBlock::-webkit-scrollbar-track,
+.codeBlockLoading::-webkit-scrollbar-track,
+.codeBlockError::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--rounded-lg);
+}
+
+.codeBlock::-webkit-scrollbar-thumb,
+.codeBlockLoading::-webkit-scrollbar-thumb,
+.codeBlockError::-webkit-scrollbar-thumb {
+  background: var(--color-accent-primary);
+  border-radius: var(--rounded-lg);
+}
+
+.codeBlock::-webkit-scrollbar-thumb:hover,
+.codeBlockLoading::-webkit-scrollbar-thumb:hover,
+.codeBlockError::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-secondary);
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+  .codeBlock,
+  .codeBlockLoading,
+  .codeBlockError {
+    font-size: var(--text-xs);
+  }
+
+  .codeBlock pre,
+  .codeBlockLoading,
+  .codeBlockError {
+    padding: var(--space-3) !important;
+  }
+}

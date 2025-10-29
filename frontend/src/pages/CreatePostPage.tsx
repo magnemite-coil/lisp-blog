@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import ReactMarkdown from 'react-markdown';
 import { useAuth } from '../hooks/useAuth';
 import * as postsApi from '../api/posts';
 import type { CreatePostRequest } from '../types/Post';
 import { StatusBadge } from '../components/PostTable/StatusBadge';
+import { MarkdownPreview } from '../components/MarkdownPreview/MarkdownPreview';
 import styles from './CreatePostPage.module.css';
 
 /**
@@ -212,9 +212,7 @@ const code = 'example';
               ) : (
                 // プレビューモード
                 <div className={styles.previewContainer}>
-                  <div className="prose prose-invert max-w-none">
-                    <ReactMarkdown>{content || '*プレビューがありません*'}</ReactMarkdown>
-                  </div>
+                  <MarkdownPreview content={content} />
                 </div>
               )}
 
