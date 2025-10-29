@@ -12,7 +12,6 @@ const BACKGROUND_GIFS = [
   '/assets/backgrounds/Animated-GIF-Photography1.gif',
   '/assets/backgrounds/Animated-GIF-Photography2.gif',
   '/assets/backgrounds/Animated-GIF-Photography3.gif',
-  '/assets/backgrounds/Animated-GIF-Photography4.gif',
   '/assets/backgrounds/Animated-GIF-Photography5.gif',
   '/assets/backgrounds/Animated-GIF-Photography6.gif',
   '/assets/backgrounds/Animated-GIF-Photography7.gif',
@@ -38,6 +37,10 @@ const BACKGROUND_GIFS = [
   '/assets/backgrounds/Animated-GIF-Photography34.gif',
   '/assets/backgrounds/Animated-GIF-Photography39.gif',
   '/assets/backgrounds/Animated-GIF-Photography40.gif',
+  '/assets/backgrounds/Animated-GIF-Photography42.gif',
+  '/assets/backgrounds/Animated-GIF-Photography43.gif',
+  '/assets/backgrounds/Animated-GIF-Photography44.gif',
+  '/assets/backgrounds/Animated-GIF-Photography48.gif',
 ];
 
 /**
