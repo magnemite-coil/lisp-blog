@@ -2,7 +2,12 @@
  * Shared Auth Page Styles (CSS Modules)
  *
  * LoginPage と RegisterPage で共有されるスタイル。
+ * CSS Modules + Design Tokens + ITCSS に従って実装。
  */
+
+/* ===================================
+   Container
+   =================================== */
 
 .container {
   min-height: 100vh;
@@ -13,7 +18,305 @@
   animation: fadeIn 0.5s ease-out forwards;
 }
 
-/* Fade in animation */
+/* ===================================
+   Card Container
+   =================================== */
+
+.cardWrapper {
+  max-width: 28rem;
+  width: 100%;
+}
+
+.card {
+  background: rgba(17, 24, 39, 0.4);
+  backdrop-filter: blur(24px);
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2rem 2.5rem;
+}
+
+/* ===================================
+   Brand Header
+   =================================== */
+
+.brandTitle {
+  font-size: 3rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+}
+
+.brandSubtitle {
+  text-align: center;
+  color: #d1d5db;
+  margin-bottom: 1.5rem;
+}
+
+/* ===================================
+   Form Elements
+   =================================== */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Input Field Base */
+.input {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  border-radius: 0.5rem;
+  color: #ffffff;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.input::placeholder {
+  color: #9ca3af;
+}
+
+.input:focus {
+  outline: none;
+  ring: 2px;
+  ring-color: var(--color-tumblr-blue);
+  ring-offset: 2px;
+  ring-offset-color: #111827;
+  border-color: transparent;
+}
+
+/* Input State Variants */
+.inputError {
+  composes: input;
+  border-color: rgba(254, 68, 80, 0.5);
+}
+
+.inputNormal {
+  composes: input;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Error Message Container */
+.errorContainer {
+  height: 2.75rem;
+  display: flex;
+  align-items: flex-start;
+}
+
+.errorMessage {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-neon-pink);
+}
+
+/* ===================================
+   Server Error Alert
+   =================================== */
+
+.serverError {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: rgba(254, 68, 80, 0.1);
+  border: 1px solid rgba(254, 68, 80, 0.3);
+  border-radius: 0.5rem;
+  color: var(--color-neon-pink);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  animation: slideIn 0.3s ease-out;
+}
+
+.serverErrorIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+
+/* ===================================
+   Buttons
+   =================================== */
+
+.buttonContainer {
+  padding-top: 0.25rem;
+}
+
+.button {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  transition: all 0.2s;
+}
+
+.buttonPrimary {
+  composes: button;
+  background: var(--color-tumblr-blue);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.buttonPrimary:not(:disabled):hover {
+  background: var(--color-tumblr-blue-dark);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.buttonPrimary:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.buttonPrimary:focus {
+  outline: none;
+  ring: 2px;
+  ring-offset: 2px;
+  ring-color: var(--color-tumblr-blue);
+}
+
+.buttonPrimary:disabled {
+  background: rgba(0, 184, 255, 0.5);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.buttonSecondary {
+  composes: button;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(4px);
+  gap: 0.75rem;
+}
+
+.buttonSecondary:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.buttonSecondary:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.buttonSecondary:focus {
+  outline: none;
+  ring: 2px;
+  ring-color: rgba(255, 255, 255, 0.3);
+}
+
+.buttonSecondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.buttonIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.buttonText {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+/* ===================================
+   Divider
+   =================================== */
+
+.divider {
+  position: relative;
+  margin: 2rem 0;
+}
+
+.dividerLine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+
+.dividerBorder {
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dividerText {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.dividerLabel {
+  padding: 0 0.75rem;
+  background: rgba(17, 24, 39, 0.4);
+  color: #9ca3af;
+}
+
+/* ===================================
+   Footer Links
+   =================================== */
+
+.footer {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.footerText {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: #d1d5db;
+}
+
+.footerLink {
+  font-weight: 600;
+  color: var(--color-tumblr-blue);
+  transition: color 0.2s;
+}
+
+.footerLink:hover {
+  color: #ffffff;
+}
+
+/* ===================================
+   Animations
+   =================================== */
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -22,5 +325,34 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===================================
+   Responsive Design
+   =================================== */
+
+@media (min-width: 640px) {
+  .card {
+    padding: 2.5rem;
+  }
+
+  .brandTitle {
+    font-size: 3rem;
+  }
+
+  .input {
+    font-size: 0.875rem;
   }
 }
