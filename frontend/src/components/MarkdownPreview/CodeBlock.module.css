@@ -3,24 +3,25 @@
   margin: var(--space-4) 0;
   border-radius: var(--rounded-lg);
   overflow-x: auto;
-  font-family: var(--font-mono);
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace;
   font-size: var(--text-sm);
   line-height: 1.6;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  background: #0a0a0a;
 }
 
 /* Shikiが生成するpreタグのスタイルを上書き */
 .codeBlock pre {
   margin: 0 !important;
   padding: var(--space-4) !important;
-  background: transparent !important;
+  background: #0a0a0a !important;
   overflow-x: auto;
 }
 
 /* Shikiが生成するcodeタグのスタイル */
 .codeBlock code {
   display: block;
-  font-family: inherit !important;
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace !important;
   font-size: inherit !important;
   line-height: inherit !important;
   background: transparent !important;
@@ -31,9 +32,9 @@
   margin: var(--space-4) 0;
   padding: var(--space-4);
   border-radius: var(--rounded-lg);
-  background: var(--color-surface-elevated);
+  background: #0a0a0a;
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace;
   font-size: var(--text-sm);
   line-height: 1.6;
   overflow-x: auto;
@@ -41,7 +42,7 @@
 }
 
 .codeBlockLoading code {
-  font-family: inherit;
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace;
   font-size: inherit;
 }
 
@@ -50,9 +51,9 @@
   margin: var(--space-4) 0;
   padding: var(--space-4);
   border-radius: var(--rounded-lg);
-  background: rgba(239, 68, 68, 0.1);
+  background: #0a0a0a;
   color: var(--color-text-primary);
-  font-family: var(--font-mono);
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace;
   font-size: var(--text-sm);
   line-height: 1.6;
   overflow-x: auto;
@@ -60,7 +61,7 @@
 }
 
 .codeBlockError code {
-  font-family: inherit;
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace;
   font-size: inherit;
 }
 
@@ -69,7 +70,7 @@
   padding: var(--space-1) var(--space-2);
   background: var(--color-surface-elevated);
   border-radius: var(--rounded-sm);
-  font-family: var(--font-mono);
+  font-family: 'Consolas', 'Monaco', 'Courier New', 'Courier', monospace;
   font-size: 0.9em;
   color: var(--color-accent-primary);
   border: 1px solid rgba(255, 255, 255, 0.1);
