@@ -52,3 +52,16 @@
   font-size: var(--font-size-sm);
   color: #fe4450;
 }
+
+/* ===================================
+   Loading & Empty State
+   =================================== */
+
+.emptyState {
+  text-align: center;
+  padding: 3rem 0;
+}
+
+.emptyStateText {
+  color: var(--text-muted);
+}

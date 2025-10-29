@@ -170,12 +170,12 @@ export function DashboardPage() {
 
           {/* ローディング */}
           {isLoading ? (
-            <div className="text-center py-12">
-              <p style={{ color: 'var(--text-muted)' }}>読み込み中...</p>
+            <div className={styles.emptyState}>
+              <p className={styles.emptyStateText}>読み込み中...</p>
             </div>
           ) : posts.length === 0 ? (
-            <div className="text-center py-12">
-              <p style={{ color: 'var(--text-muted)' }}>投稿がありません。</p>
+            <div className={styles.emptyState}>
+              <p className={styles.emptyStateText}>投稿がありません。</p>
             </div>
           ) : (
             <>

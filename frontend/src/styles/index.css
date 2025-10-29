@@ -7,7 +7,6 @@
  * 1. Design Tokens（変数定義）
  * 2. Global Styles（リセット、基本スタイル、ユーティリティ）
  * 3. Themes（テーマ固有のスタイル）
- * 4. Tailwind CSS（既存のTailwindを維持）
  *
  * 注意: コンポーネント固有のスタイルは CSS Modules で定義します。
  */
@@ -41,19 +40,3 @@
 
 /* Synthwave '84テーマ */
 @import "./themes/synthwave.css";
-
-/* ===================================
-   4. Tailwind CSS（既存）
-   =================================== */
-
-/* Tailwindのベーススタイル、コンポーネント、ユーティリティをインポート */
-@import "tailwindcss";
-
-/* Tailwindのカスタムテーマ設定 */
-@theme {
-  /* Tumblr風カラー（既存のTailwindカスタマイズ） */
-  --color-tumblr-blue: #00b8ff;
-  --color-tumblr-blue-dark: #0090cc;
-  --color-tumblr-navy: #001935;
-  --color-tumblr-navy-light: #003d5c;
-}

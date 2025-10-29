@@ -21,13 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Content persists after page reload
   - Status updates work correctly
   - Consistent behavior with edit page
-- Frontend CSS architecture redesign (in progress)
-  - Migrating from mixed styling approach to CSS Modules + Design Tokens + lightweight ITCSS
-  - Introduced Design Tokens for colors, spacing, typography, effects, and layout
-  - Implementing CSS Modules for component-scoped styles
-  - Organizing global styles with lightweight ITCSS architecture
-  - Eliminating inline styles and JavaScript-controlled hover effects
-  - Centralizing pixel values and design decisions in token files
+- Frontend CSS architecture fully migrated to CSS Modules + Design Tokens + lightweight ITCSS
+  - Completed migration from Tailwind CSS to CSS Modules
+  - All components now use CSS Modules for scoped styling
+  - Design Tokens implemented for colors, spacing, typography, effects, and layout
+  - Global styles organized with lightweight ITCSS architecture
+  - Removed all Tailwind CSS dependencies and configuration files
+  - Eliminated inline styles and JavaScript-controlled hover effects
+  - Centralized all design decisions in token files
+- Login page error display simplified
+  - Removed visual server error message box (pink error banner)
+  - Server errors now display only via toast notifications
+  - Maintained error state management for keyboard shortcut functionality (Esc key)
 
 ### Added
 - Server-side pagination for dashboard post list
