@@ -1,6 +1,6 @@
 # Common Lisp Blog System
 
-Common Lisp (SBCL)、Caveman2、Mito、PostgreSQL、Redis、React 18、TypeScriptを使用したモダンなブログシステムです。
+Common Lisp (SBCL)、Caveman2、Mito、PostgreSQL、Redis、React 18、TypeScript、CSS Modules + Design Tokens + 軽量ITCSSを使用したモダンなブログシステムです。
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Backend CI](https://github.com/magnemite-coil/lisp-blog/actions/workflows/ci-backend.yml/badge.svg)
