@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Shiki syntax highlighting for Markdown code blocks
+  - VS Code-quality syntax highlighting with Shiki v3.14.0
+  - Synthwave '84 theme for neon-style code blocks
+  - Support for 60+ programming languages including Common Lisp
+  - Language aliases (lisp, cl, commonlisp → common-lisp)
+  - Performance optimization with LRU cache (max 1000 entries)
+  - Dark code block background (#0a0a0a) with monospace fonts
+
 ### Changed
+- Post creation workflow now redirects to edit page after save
+  - Content persists after page reload
+  - Status updates work correctly
+  - Consistent behavior with edit page
 - Frontend CSS architecture redesign (in progress)
   - Migrating from mixed styling approach to CSS Modules + Design Tokens + lightweight ITCSS
   - Introduced Design Tokens for colors, spacing, typography, effects, and layout
