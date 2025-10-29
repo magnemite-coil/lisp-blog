@@ -60,14 +60,14 @@ export function CreatePostPage() {
 
       // 投稿作成（title, content, statusのみ送信）
       // TODO Phase 4: tags と featuredImage も送信する
-      await postsApi.createPost({
+      const createdPost = await postsApi.createPost({
         title: data.title,
         content: data.content,
         status: postStatus,
       });
 
-      // 成功したらダッシュボードへリダイレクト
-      navigate('/dashboard');
+      // 作成成功後、編集ページへ遷移（ステータス更新やリロード対応のため）
+      navigate(`/posts/${createdPost.id}/edit`);
     } catch (err: any) {
       console.error('投稿の作成に失敗:', err);
       const message =
