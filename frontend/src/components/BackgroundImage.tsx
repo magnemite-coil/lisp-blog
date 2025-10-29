@@ -46,7 +46,7 @@ export function BackgroundImage() {
       {/* グラデーション背景（フォールバック & オーバーレイ下地） */}
       <div className={styles.gradient} />
 
-      {/* 背景画像 */}
+      {/* アニメーション背景（GIF） */}
       {imageUrl && (
         <div
           className={isLoaded ? styles.imageLoaded : styles.image}

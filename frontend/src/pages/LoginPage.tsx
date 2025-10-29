@@ -108,18 +108,28 @@ export function LoginPage() {
       <div className={styles.container}>
       <div className="max-w-md w-full">
         {/* カード */}
-        <div className="bg-gray-900/40 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 p-8 sm:p-10">
+        <div className="bg-gray-900/20 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/20 p-8 sm:p-10">
           {/* ブランド名 */}
-          <h1 className="text-5xl font-bold text-center mb-2 text-white tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-bold text-center mb-2 text-white tracking-tight">
             MyBlog
           </h1>
           <p className="text-center text-gray-300 mb-6">
             アカウントにログイン
           </p>
 
+          {/* サーバーエラー表示 */}
+          {error && (
+            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-300 text-sm flex items-start gap-2 animate-slideIn">
+              <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+              <p>{error}</p>
+            </div>
+          )}
+
           {/* ログインフォーム */}
           <form
-            className="space-y-4"
+            className="space-y-5"
             onSubmit={handleSubmit(onSubmit)}
             aria-label="ログインフォーム"
           >
@@ -134,7 +144,7 @@ export function LoginPage() {
                 autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
                   errors.username ? 'border-red-500/50' : 'border-white/10'
-                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:ring-offset-2 focus:border-transparent transition-all sm:text-sm`}
+                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:ring-offset-2 focus:ring-offset-gray-900 focus:border-transparent hover:border-white/20 transition-all duration-200 sm:text-sm`}
                 placeholder="ユーザー名"
                 aria-required="true"
                 aria-invalid={errors.username ? 'true' : 'false'}
@@ -167,7 +177,7 @@ export function LoginPage() {
                 autoComplete="off"
                 className={`appearance-none relative block w-full px-4 py-3 border ${
                   errors.password ? 'border-red-500/50' : 'border-white/10'
-                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:ring-offset-2 focus:border-transparent transition-all sm:text-sm`}
+                } placeholder-gray-400 text-white bg-white/10 backdrop-blur-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-tumblr-blue focus:ring-offset-2 focus:ring-offset-gray-900 focus:border-transparent hover:border-white/20 transition-all duration-200 sm:text-sm`}
                 placeholder="パスワード"
                 aria-required="true"
                 aria-invalid={errors.password ? 'true' : 'false'}

@@ -1,37 +1,60 @@
 /**
  * 背景画像のランダム選択ユーティリティ
  *
- * ページロード時にランダムな背景画像を取得します。
- * Unsplash APIが使えない場合は、固定のグラデーション背景にフォールバックします。
+ * ページロード時にランダムなアニメーションGIF背景を取得します。
  */
 
 /**
- * 固定の高品質画像URL（フォールバック用）
- * Unsplash APIが使えない場合にこれらの画像を使用
+ * アニメーションGIF背景画像のパス
+ * public/assets/backgrounds/ に配置されたGIFファイル
  */
-const FALLBACK_IMAGES = [
-  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
-  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&h=1080&fit=crop',
-  'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1920&h=1080&fit=crop',
-  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&h=1080&fit=crop',
-  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&h=1080&fit=crop',
+const BACKGROUND_GIFS = [
+  '/assets/backgrounds/Animated-GIF-Photography1.gif',
+  '/assets/backgrounds/Animated-GIF-Photography2.gif',
+  '/assets/backgrounds/Animated-GIF-Photography3.gif',
+  '/assets/backgrounds/Animated-GIF-Photography4.gif',
+  '/assets/backgrounds/Animated-GIF-Photography5.gif',
+  '/assets/backgrounds/Animated-GIF-Photography6.gif',
+  '/assets/backgrounds/Animated-GIF-Photography7.gif',
+  '/assets/backgrounds/Animated-GIF-Photography8.gif',
+  '/assets/backgrounds/Animated-GIF-Photography9.gif',
+  '/assets/backgrounds/Animated-GIF-Photography11.gif',
+  '/assets/backgrounds/Animated-GIF-Photography12.gif',
+  '/assets/backgrounds/Animated-GIF-Photography13.gif',
+  '/assets/backgrounds/Animated-GIF-Photography14.gif',
+  '/assets/backgrounds/Animated-GIF-Photography15.gif',
+  '/assets/backgrounds/Animated-GIF-Photography16.gif',
+  '/assets/backgrounds/Animated-GIF-Photography17.gif',
+  '/assets/backgrounds/Animated-GIF-Photography18.gif',
+  '/assets/backgrounds/Animated-GIF-Photography19.gif',
+  '/assets/backgrounds/Animated-GIF-Photography20.gif',
+  '/assets/backgrounds/Animated-GIF-Photography21.gif',
+  '/assets/backgrounds/Animated-GIF-Photography22.gif',
+  '/assets/backgrounds/Animated-GIF-Photography23.gif',
+  '/assets/backgrounds/Animated-GIF-Photography24.gif',
+  '/assets/backgrounds/Animated-GIF-Photography25.gif',
+  '/assets/backgrounds/Animated-GIF-Photography27.gif',
+  '/assets/backgrounds/Animated-GIF-Photography28.gif',
+  '/assets/backgrounds/Animated-GIF-Photography34.gif',
+  '/assets/backgrounds/Animated-GIF-Photography39.gif',
+  '/assets/backgrounds/Animated-GIF-Photography40.gif',
 ];
 
 /**
  * ページロード時にランダムな背景画像URLを生成
  *
- * 固定の画像URLから1つをランダムに選択します。
- * ページをリロードするたびに異なる画像が表示されます。
+ * アニメーションGIFから1つをランダムに選択します。
+ * ページをリロードするたびに異なるGIFが表示されます。
  *
  * @returns {string} 背景画像のURL
  *
  * @example
  * const imageUrl = getRandomBackgroundImage();
- * // => "https://images.unsplash.com/photo-..."
+ * // => "/assets/backgrounds/Animated-GIF-Photography1.gif"
  */
 export function getRandomBackgroundImage(): string {
-  const randomIndex = Math.floor(Math.random() * FALLBACK_IMAGES.length);
-  return FALLBACK_IMAGES[randomIndex];
+  const randomIndex = Math.floor(Math.random() * BACKGROUND_GIFS.length);
+  return BACKGROUND_GIFS[randomIndex];
 }
 
 /**
