@@ -98,7 +98,7 @@
                      :username username
                      :email email
                      :google-id google-id
-                     :password nil)))  ; OAuth認証なのでパスワードはnil
+                     :password "")))  ; OAuth認証なのでパスワードは空文字列
 
 (defun process-google-callback (code)
   "Google OAuth認証のコールバックを処理する

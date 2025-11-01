@@ -59,11 +59,11 @@
 (test condition-to-response-business-logic-error-integration
   "Service層のbusiness-logic-errorがHandler層で適切にレスポンスに変換されること"
   (with-test-db
-    (let* ((user (create-test-user "bizuser1" "password123"))
+    (let* ((user (create-test-user :username "bizuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
-                                  "Test Post"
-                                  "Content"
-                                  "published")))
+                                  :title "Test Post"
+                                  :content "Content"
+                                  :status "published")))
       (handler-case
           (lisp-blog.service.post:publish-draft post)
         (lisp-blog.util.conditions:business-logic-error (e)
@@ -283,11 +283,11 @@
 (test hierarchical-error-handling
   "親条件でサブ条件をキャッチし、適切なレスポンスが生成されること"
   (with-test-db
-    (let* ((user (create-test-user "hieruser1" "password123"))
+    (let* ((user (create-test-user :username "hieruser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
-                                  "Test Post"
-                                  "Content"
-                                  "published")))
+                                  :title "Test Post"
+                                  :content "Content"
+                                  :status "published")))
 
       ;; lisp-blog-error（親条件）でbusiness-logic-error（子条件）をキャッチ
       (handler-case
@@ -304,11 +304,11 @@
 (test multiple-error-types-sequence
   "異なるエラータイプを連続して発生させても正しく処理されること"
   (with-test-db
-    (let* ((user (create-test-user "sequser1" "password123"))
+    (let* ((user (create-test-user :username "sequser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
-                                  "Test Post"
-                                  "Content"
-                                  "draft")))
+                                  :title "Test Post"
+                                  :content "Content"
+                                  :status "draft")))
 
       ;; 1. バリデーションエラー
       (handler-case
