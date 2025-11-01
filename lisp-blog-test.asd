@@ -14,7 +14,8 @@
                    (:file "json-test")
                    (:file "conditions-test")
                    (:file "error-test")
-                   (:file "env-test")))
+                   (:file "env-test")
+                   (:file "oauth-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
                   :components
