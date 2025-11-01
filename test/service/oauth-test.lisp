@@ -17,7 +17,7 @@
                                  :username "testuser"
                                  :email "test@example.com"
                                  :google-id "123456789"
-                                 :password nil)))
+                                 :password "")))
       (let ((found (find-user-by-google-id "123456789")))
         (is (not (null found)))
         (is (= (user-id user) (user-id found)))
@@ -49,7 +49,7 @@
     (let ((user (mito:create-dao 'user
                                  :username "emailuser"
                                  :email "email@example.com"
-                                 :password nil)))
+                                 :password "")))
       (let ((found (find-user-by-email "email@example.com")))
         (is (not (null found)))
         (is (= (user-id user) (user-id found)))
@@ -110,26 +110,26 @@
 (test ensure-unique-username-collision-once
   "正常系: ユーザー名が既に存在（1回衝突）"
   (with-test-db
-    (mito:create-dao 'user :username "john" :password nil)
+    (mito:create-dao 'user :username "john" :password "")
     (let ((username (ensure-unique-username "john")))
       (is (string= "john2" username)))))
 
 (test ensure-unique-username-collision-multiple
   "正常系: 複数回衝突"
   (with-test-db
-    (mito:create-dao 'user :username "user" :password nil)
-    (mito:create-dao 'user :username "user2" :password nil)
-    (mito:create-dao 'user :username "user3" :password nil)
+    (mito:create-dao 'user :username "user" :password "")
+    (mito:create-dao 'user :username "user2" :password "")
+    (mito:create-dao 'user :username "user3" :password "")
     (let ((username (ensure-unique-username "user")))
       (is (string= "user4" username)))))
 
 (test ensure-unique-username-counter-increments
   "正常系: カウンターが正しくインクリメントされる"
   (with-test-db
-    (mito:create-dao 'user :username "test" :password nil)
+    (mito:create-dao 'user :username "test" :password "")
     (let ((username1 (ensure-unique-username "test")))
       (is (string= "test2" username1))
-      (mito:create-dao 'user :username username1 :password nil)
+      (mito:create-dao 'user :username username1 :password "")
       (let ((username2 (ensure-unique-username "test")))
         (is (string= "test3" username2))))))
 
@@ -146,7 +146,7 @@
       (is (string= "Test User" (user-username user)))
       (is (string= "test@example.com" (user-email user)))
       (is (string= "123456789" (user-google-id user)))
-      (is (null (slot-value user 'lisp-blog.model.user::password))))))
+      (is (string= "" (slot-value user 'lisp-blog.model.user::password))))))  ; OAuth users have empty string password
 
 (test create-user-from-google-info-no-name
   "正常系: 名前がない場合はメールアドレスから生成"
@@ -170,7 +170,7 @@
 (test create-user-from-google-info-username-collision
   "正常系: ユーザー名が既に存在する場合"
   (with-test-db
-    (mito:create-dao 'user :username "Test User" :password nil)
+    (mito:create-dao 'user :username "Test User" :password "")
     (let* ((google-info (list :|id| "444555666"
                               :|email| "another@example.com"
                               :|name| "Test User"))
@@ -191,7 +191,7 @@
                               :username "existinguser"
                               :email "existing@example.com"
                               :google-id "existing-google-id-123"
-                              :password nil)
+                              :password "")
 
              ;; モック設定
              (setf (symbol-function 'lisp-blog.util.oauth:exchange-code-for-token)
