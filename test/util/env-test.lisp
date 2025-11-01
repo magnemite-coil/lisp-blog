@@ -1,20 +1,9 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.util.env
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.util.env
-                :load-env
-                :get-env
-                :parse-env-line
-                :trim-string
-                :get-google-client-id
-                :get-google-client-secret
-                :get-google-redirect-uri
-                :*env-vars*)
-  (:export :env-util-tests))
-(in-package :lisp-blog-test.util.env)
+(in-package :lisp-blog-test)
+
+;;; 環境変数管理ユーティリティのテストスイート
 
 (def-suite env-util-tests
-  :in lisp-blog-test:lisp-blog-test-suite
+  :in lisp-blog-test-suite
   :description "環境変数管理ユーティリティのテスト")
 
 (in-suite env-util-tests)

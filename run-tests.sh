@@ -28,7 +28,7 @@ done
 TEST_SCRIPT=$(mktemp /tmp/run-lisp-blog-tests.XXXXXX.lisp)
 
 cat > "$TEST_SCRIPT" << 'EOF'
-(ql:quickload :lisp-blog/tests :silent t)
+(ql:quickload :lisp-blog-test :silent t)
 (in-package :lisp-blog-test)
 
 ;; テスト環境セットアップ

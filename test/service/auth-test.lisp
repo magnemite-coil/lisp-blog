@@ -54,7 +54,6 @@
   "正常なユーザー登録"
   (with-empty-db
     (let ((result (lisp-blog.service.auth:register-user "testuser" "password123")))
-      (is (getf result :success))
       (is (not (null (getf result :user))))
       (is (not (null (getf result :session-id))))
       ;; ユーザー情報の確認
@@ -204,7 +203,8 @@
   (with-empty-db
     (let* ((long-username (make-string 50 :initial-element #\a))
            (result (lisp-blog.service.auth:register-user long-username "password123")))
-      (is (getf result :success))
+      (is (not (null (getf result :user))))
+      (is (not (null (getf result :session-id))))
       (is (string= long-username
                    (lisp-blog.model.user:user-username (getf result :user)))))))
 
@@ -212,7 +212,8 @@
   "最小長（3文字）のユーザー名"
   (with-empty-db
     (let ((result (lisp-blog.service.auth:register-user "abc" "password123")))
-      (is (getf result :success))
+      (is (not (null (getf result :user))))
+      (is (not (null (getf result :session-id))))
       (is (string= "abc"
                    (lisp-blog.model.user:user-username (getf result :user)))))))
 
@@ -221,10 +222,12 @@
   (with-empty-db
     (let* ((long-password (make-string 255 :initial-element #\x))
            (result (lisp-blog.service.auth:register-user "longpassuser" long-password)))
-      (is (getf result :success)))))
+      (is (not (null (getf result :user))))
+      (is (not (null (getf result :session-id)))))))
 
 (test register-user-min-length-password
   "最小長（8文字）のパスワード"
   (with-empty-db
     (let ((result (lisp-blog.service.auth:register-user "minpassuser" "12345678")))
-      (is (getf result :success)))))
+      (is (not (null (getf result :user))))
+      (is (not (null (getf result :session-id)))))))

@@ -1,22 +1,9 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.util.oauth
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.util.oauth
-                :generate-oauth-state
-                :make-google-auth-url
-                :exchange-code-for-token
-                :get-google-user-info
-                :*google-auth-url*
-                :*google-token-url*
-                :*google-userinfo-url*)
-  (:import-from :lisp-blog-test
-                :register-mock-response
-                :clear-mock-responses)
-  (:export :oauth-util-tests))
-(in-package :lisp-blog-test.util.oauth)
+(in-package :lisp-blog-test)
+
+;;; OAuth ユーティリティのテストスイート
 
 (def-suite oauth-util-tests
-  :in lisp-blog-test:lisp-blog-test-suite
+  :in lisp-blog-test-suite
   :description "OAuth ユーティリティのテスト")
 
 (in-suite oauth-util-tests)

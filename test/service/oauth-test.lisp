@@ -1,26 +1,9 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.service.oauth
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.service.oauth
-                :process-google-callback
-                :find-user-by-google-id
-                :find-user-by-email
-                :generate-username-from-email
-                :ensure-unique-username
-                :create-user-from-google-info)
-  (:import-from :lisp-blog.model.user
-                :user
-                :user-id
-                :user-username
-                :user-email
-                :user-google-id)
-  (:import-from :lisp-blog-test
-                :with-test-db)
-  (:export :oauth-service-tests))
-(in-package :lisp-blog-test.service.oauth)
+(in-package :lisp-blog-test)
+
+;;; OAuth認証サービスのテストスイート
 
 (def-suite oauth-service-tests
-  :in lisp-blog-test:lisp-blog-test-suite
+  :in lisp-blog-test-suite
   :description "OAuth認証サービスのテスト")
 
 (in-suite oauth-service-tests)
