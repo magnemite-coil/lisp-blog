@@ -30,7 +30,8 @@
                   :components
                   ((:file "auth-test")
                    (:file "post-test")
-                   (:file "post-error-test")))
+                   (:file "post-error-test")
+                   (:file "oauth-test")))
                  (:module "handler"
                   :depends-on ("setup" "fixtures")
                   :components
