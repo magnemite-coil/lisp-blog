@@ -71,7 +71,8 @@
    - 'draft' または 'published' のみ
 
    戻り値: T（有効）または NIL（無効）"
-  (member status '("draft" "published") :test #'string=))
+  (and (stringp status)
+       (member status '("draft" "published") :test #'string=)))
 
 ;;; 投稿作成
 
