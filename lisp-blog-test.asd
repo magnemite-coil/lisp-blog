@@ -13,7 +13,8 @@
                   ((:file "crypto-test")
                    (:file "json-test")
                    (:file "conditions-test")
-                   (:file "error-test")))
+                   (:file "error-test")
+                   (:file "env-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
                   :components
