@@ -17,7 +17,7 @@
   (setf (gethash "GOOGLE_CLIENT_SECRET" lisp-blog.util.env::*env-vars*)
         "test-client-secret-456")
   (setf (gethash "GOOGLE_REDIRECT_URI" lisp-blog.util.env::*env-vars*)
-        "http://localhost:8080/callback"))
+        "http://localhost:8080/api/auth/google/callback"))
 
 (defun clear-test-env ()
   "テスト用環境変数をクリア"
@@ -83,8 +83,8 @@
   (setup-test-env)
   (unwind-protect
        (let ((url (make-google-auth-url "state")))
-         (is (or (search "redirect_uri=http://localhost:8080/callback" url)
-                 (search "redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fcallback" url))))
+         ;; redirect_uriパラメータがエンコードされて含まれていることを確認
+         (is (search "redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fauth%2Fgoogle%2Fcallback" url)))
     (clear-test-env)))
 
 (test make-google-auth-url-with-special-chars

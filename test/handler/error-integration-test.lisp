@@ -383,7 +383,8 @@
            (error-obj (getf parsed :|error|)))
 
       ;; 必須フィールド
-      (is (not (null (getf parsed :|success|))))  ; success フィールド
+      (is (member :|success| parsed))  ; success フィールドが存在する
+      (is (null (getf parsed :|success|)))  ; success は false (= NIL)
       (is (not (null error-obj)))  ; error オブジェクト
       (is (stringp (getf error-obj :|code|)))  ; code
       (is (stringp (getf error-obj :|message|)))  ; message
