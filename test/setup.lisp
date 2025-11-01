@@ -10,10 +10,43 @@
                 :*redis-connection*
                 :connect-redis
                 :disconnect-redis)
+  ;; OAuth utility functions
+  (:import-from :lisp-blog.util.oauth
+                :generate-oauth-state
+                :make-google-auth-url
+                :exchange-code-for-token
+                :get-google-user-info)
+  ;; OAuth service functions
+  (:import-from :lisp-blog.service.oauth
+                :process-google-callback
+                :find-user-by-google-id
+                :find-user-by-email
+                :generate-username-from-email
+                :ensure-unique-username
+                :create-user-from-google-info)
+  ;; User model
+  (:import-from :lisp-blog.model.user
+                :user
+                :user-id
+                :user-username
+                :user-email
+                :user-google-id)
+  ;; Env utility functions
+  (:import-from :lisp-blog.util.env
+                :load-env
+                :get-env
+                :parse-env-line
+                :trim-string
+                :get-google-client-id
+                :get-google-client-secret
+                :get-google-redirect-uri
+                :*env-vars*)
   (:export :run-tests
            :lisp-blog-test-suite
            :setup-test-environment
-           :teardown-test-environment))
+           :teardown-test-environment
+           :setup-redis-for-test
+           :teardown-redis-for-test))
 (in-package :lisp-blog-test)
 
 ;;; テストスイート定義
@@ -88,3 +121,15 @@
   (cleanup-test-redis)
   (disconnect-test-redis)
   (disconnect-test-db))
+
+;;; 個別テスト用のヘルパー関数
+
+(defun setup-redis-for-test ()
+  "個別のテストケース用にRedis接続をセットアップ"
+  (unless *redis-connection*
+    (connect-test-redis))
+  (cleanup-test-redis))
+
+(defun teardown-redis-for-test ()
+  "個別のテストケース用にRedisをクリーンアップ"
+  (cleanup-test-redis))

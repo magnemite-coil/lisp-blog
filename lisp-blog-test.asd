@@ -37,6 +37,7 @@
                   :components
                   ((:file "auth-test")
                    (:file "post-test")
+                   (:file "oauth-test")
                    (:file "error-integration-test"))))))
   :description "Test system for lisp-blog"
   :perform (test-op (op c) (symbol-call :lisp-blog-test :run-tests)))
