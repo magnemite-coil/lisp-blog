@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Enhanced database referential integrity with foreign key constraint
+  - Added foreign key constraint from post.user_id to user.id
+  - Prevents orphaned posts when users are deleted
+  - ON DELETE CASCADE ensures automatic cleanup of related posts
+  - Database-level protection against data inconsistencies
+
 ### Added
 - Shiki syntax highlighting for Markdown code blocks
   - VS Code-quality syntax highlighting with Shiki v3.14.0
