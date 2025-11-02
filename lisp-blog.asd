@@ -29,7 +29,8 @@
                    (:file "env")
                    (:file "http-client" :depends-on ("conditions"))
                    (:file "oauth" :depends-on ("env" "http-client"))
-                   (:file "rate-limiter")))
+                   (:file "rate-limiter")
+                   (:file "auth" :depends-on ("conditions"))))
                  (:file "config" :depends-on ("util"))
                  (:file "db" :depends-on ("config"))
                  (:module "model"

@@ -45,6 +45,12 @@
                 :authorization-error
                 :resource-not-found-error
                 :business-logic-error)
+  (:import-from :lisp-blog.util.auth
+                :require-authentication
+                :get-authenticated-user
+                :require-resource-ownership
+                :check-resource-ownership
+                :*auth-request*)
   (:import-from :jonathan
                 :parse)
   (:import-from :lack.request
@@ -94,14 +100,6 @@
     (when user
       (user-username user))))
 
-(defun get-current-user ()
-  "現在ログイン中のユーザーを取得
-
-   戻り値: user オブジェクトまたは NIL"
-  (let* ((cookies (lack.request:request-cookies *request*))
-         (session-id (get-session-id-from-cookies cookies)))
-    (when session-id
-      (get-user-by-session session-id))))
 
 (defun post-to-json (post &optional username)
   "postオブジェクトをJSON用のplistに変換
@@ -194,38 +192,35 @@
 
    params: リクエストパラメータ"
   (declare (ignore params))
-  (handler-case
-      (progn
-        ;; 認証チェック
-        (let ((user (get-current-user)))
-          (unless user
-            (return-from create-post-handler
-              (multiple-value-bind (json status headers)
-                  (json-error "Authentication required" :status 401)
-                (list status headers (list json)))))
+  (let ((lisp-blog.util.auth:*auth-request* *request*))  ; 認証ヘルパー用に*request*をバインド
+    (handler-case
+        (let* ((user (require-authentication))  ; 簡潔な認証チェック
+               (json-data (lack.request:request-body-parameters *request*))
+               (title (get-json-param json-data "title"))
+               (content (get-json-param json-data "content"))
+               (status (or (get-json-param json-data "status") "draft")))
 
-          ;; リクエストボディ取得
-          (let* ((json-data (lack.request:request-body-parameters *request*))
-                 (title (get-json-param json-data "title"))
-                 (content (get-json-param json-data "content"))
-                 (status (or (get-json-param json-data "status") "draft")))
+          ;; バリデーション
+          (unless (and title content)
+            (error 'validation-error
+                   :message "Title and content are required"
+                   :code :validation-error))
 
-            (unless (and title content)
-              (return-from create-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Title and content are required" :status 400)
-                  (list status headers (list json)))))
-
-            ;; 投稿作成
-            (let ((post (create-post (user-id user) title content status)))
-              (multiple-value-bind (json status headers)
-                  (json-success (post-to-json post) :status 201)
-                (list status headers (list json)))))))
-    (error (e)
-      (format t "Create post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error (format nil "Failed to create post: ~A" e) :status 400)
-        (list status headers (list json))))))
+          ;; 投稿作成
+          (let ((post (create-post (user-id user) title content status)))
+            (multiple-value-bind (json status headers)
+                (json-success (post-to-json post) :status 201)
+              (list status headers (list json)))))
+      ;; 統一されたエラーハンドリング
+      (lisp-blog-error (e)
+        (multiple-value-bind (json status headers)
+            (condition-to-response e)
+          (list status headers (list json))))
+      (error (e)
+        (format t "Create post error: ~A~%" e)
+        (multiple-value-bind (json status headers)
+            (json-error (format nil "Failed to create post: ~A" e) :status 400)
+          (list status headers (list json)))))))
 
 (defun list-posts-handler (params)
   "GET /api/posts - 投稿一覧取得（ページネーション対応）
@@ -253,18 +248,19 @@
           (cond
             ;; 下書き一覧取得（認証必須、ページネーション未対応）
             ((and status (string= status "draft"))
-             (let ((user (get-current-user)))
-               (unless user
-                 (return-from list-posts-handler
+             (let ((lisp-blog.util.auth:*auth-request* *request*))
+               (handler-case
+                   (let* ((user (require-authentication))  ; 認証必須
+                          (posts (get-user-drafts (user-id user))))
+                     (multiple-value-bind (json status headers)
+                         (json-success (mapcar (lambda (post)
+                                                 (post-to-json post (get-username-by-user-id (post-user-id post))))
+                                               posts))
+                       (list status headers (list json))))
+                 (lisp-blog-error (e)
                    (multiple-value-bind (json status headers)
-                       (json-error "Authentication required" :status 401)
-                     (list status headers (list json)))))
-               (let ((posts (get-user-drafts (user-id user))))
-                 (multiple-value-bind (json status headers)
-                     (json-success (mapcar (lambda (post)
-                                             (post-to-json post (get-username-by-user-id (post-user-id post))))
-                                           posts))
-                   (list status headers (list json))))))
+                       (condition-to-response e)
+                     (list status headers (list json)))))))
 
             ;; 公開投稿一覧取得（認証不要、ページネーション未対応）
             ((and status (string= status "published"))
@@ -277,50 +273,50 @@
 
             ;; ユーザーの全投稿（認証必須、ページネーション対応）
             (t
-             (let ((user (get-current-user)))
-               (unless user
-                 (return-from list-posts-handler
-                   (multiple-value-bind (json status headers)
-                       (json-error "Authentication required for listing all posts" :status 401)
-                     (list status headers (list json)))))
+             (let ((lisp-blog.util.auth:*auth-request* *request*))
+               (handler-case
+                   (let ((user (require-authentication)))  ; 認証必須
+                     (if pagination-enabled
+                         ;; ページネーション有効
+                         (let* ((user-id (user-id user))
+                                (total (count-user-posts user-id))
+                                (per-page-actual (or per-page 6)))  ; デフォルト6件
 
-               (if pagination-enabled
-                   ;; ページネーション有効
-                   (let* ((user-id (user-id user))
-                          (total (count-user-posts user-id))
-                          (per-page-actual (or per-page 6)))  ; デフォルト6件
+                           ;; バリデーション
+                           (let ((error-msg (validate-pagination-params page per-page-actual total)))
+                             (when error-msg
+                               (return-from list-posts-handler
+                                 (multiple-value-bind (json status headers)
+                                     (json-error error-msg :status 400)
+                                   (list status headers (list json))))))
 
-                     ;; バリデーション
-                     (let ((error-msg (validate-pagination-params page per-page-actual total)))
-                       (when error-msg
-                         (return-from list-posts-handler
+                           ;; ページネーション付きで取得
+                           (let* ((posts (get-user-posts-paginated user-id page per-page-actual))
+                                  (pagination-meta (build-pagination-meta page per-page-actual total)))
+                             (multiple-value-bind (json status headers)
+                                 (json-success
+                                   (mapcar (lambda (post)
+                                             (post-to-json post (get-username-by-user-id (post-user-id post))))
+                                           posts)
+                                   :pagination pagination-meta)
+                               (list status headers (list json)))))
+
+                         ;; ページネーション無効（既存の動作）
+                         (let ((posts (get-user-posts (user-id user))))
                            (multiple-value-bind (json status headers)
-                               (json-error error-msg :status 400)
+                               (json-success (mapcar (lambda (post)
+                                                       (post-to-json post (get-username-by-user-id (post-user-id post))))
+                                                     posts))
                              (list status headers (list json))))))
-
-                     ;; ページネーション付きで取得
-                     (let* ((posts (get-user-posts-paginated user-id page per-page-actual))
-                            (pagination-meta (build-pagination-meta page per-page-actual total)))
-                       (multiple-value-bind (json status headers)
-                           (json-success
-                             (mapcar (lambda (post)
-                                       (post-to-json post (get-username-by-user-id (post-user-id post))))
-                                     posts)
-                             :pagination pagination-meta)
-                         (list status headers (list json)))))
-
-                   ;; ページネーション無効（既存の動作）
-                   (let ((posts (get-user-posts (user-id user))))
-                     (multiple-value-bind (json status headers)
-                         (json-success (mapcar (lambda (post)
-                                                 (post-to-json post (get-username-by-user-id (post-user-id post))))
-                                               posts))
-                       (list status headers (list json))))))))))
+                 (lisp-blog-error (e)
+                   (multiple-value-bind (json status headers)
+                       (condition-to-response e)
+                     (list status headers (list json)))))))))
     (error (e)
       (format t "List posts error: ~A~%" e)
       (multiple-value-bind (json status headers)
           (json-error "Failed to list posts" :status 400)
-        (list status headers (list json))))))
+        (list status headers (list json)))))))
 
 (defun get-post-handler (params)
   "GET /api/posts/:id - 投稿詳細取得
@@ -385,57 +381,53 @@
    - 失敗 (401): {\"success\": false, \"error\": \"Authentication required\"}
 
    params: リクエストパラメータ"
-  (handler-case
-      (progn
-        ;; 認証チェック
-        (let ((user (get-current-user)))
-          (unless user
-            (return-from update-post-handler
-              (multiple-value-bind (json status headers)
-                  (json-error "Authentication required" :status 401)
-                (list status headers (list json)))))
+  (let ((lisp-blog.util.auth:*auth-request* *request*))
+    (handler-case
+        (let* ((user (require-authentication))  ; 簡潔な認証チェック
+               (post-id (parse-integer (getf params :|id|)))
+               (post (get-post-by-id post-id)))
 
-          ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
-                 (post (get-post-by-id post-id)))
+          ;; 投稿の存在確認
+          (unless post
+            (error 'resource-not-found-error
+                   :message "Post not found"
+                   :resource-type "post"
+                   :resource-id post-id))
 
-            (unless post
-              (return-from update-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Post not found" :status 404)
-                  (list status headers (list json)))))
+          ;; 権限チェック
+          (require-resource-ownership user post
+                                     :resource-type "post"
+                                     :owner-id-fn #'post-user-id)
 
-            ;; 所有権チェック
-            (unless (= (user-id user) (post-user-id post))
-              (return-from update-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Permission denied" :status 403)
-                  (list status headers (list json)))))
+          ;; リクエストボディ取得とバリデーション
+          (let* ((json-data (lack.request:request-body-parameters *request*))
+                 (title (get-json-param json-data "title"))
+                 (content (get-json-param json-data "content"))
+                 (status (get-json-param json-data "status")))
 
-            ;; リクエストボディ取得
-            (let* ((json-data (lack.request:request-body-parameters *request*))
-                   (title (get-json-param json-data "title"))
-                   (content (get-json-param json-data "content"))
-                   (status (get-json-param json-data "status")))
+            (unless (and title content)
+              (error 'validation-error
+                     :message "Title and content are required"
+                     :code :validation-error))
 
-              (unless (and title content)
-                (return-from update-post-handler
-                  (multiple-value-bind (json status headers)
-                      (json-error "Title and content are required" :status 400)
-                    (list status headers (list json)))))
+            ;; 投稿更新（statusがあれば渡す）
+            (if status
+                (update-post post title content status)
+                (update-post post title content))
 
-              ;; 投稿更新（statusがあれば渡す）
-              (if status
-                  (update-post post title content status)
-                  (update-post post title content))
-              (multiple-value-bind (json status headers)
-                  (json-success (post-to-json post))
-                (list status headers (list json)))))))
-    (error (e)
-      (format t "Update post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error (format nil "Failed to update post: ~A" e) :status 400)
-        (list status headers (list json))))))
+            (multiple-value-bind (json status headers)
+                (json-success (post-to-json post))
+              (list status headers (list json)))))
+      ;; 統一されたエラーハンドリング
+      (lisp-blog-error (e)
+        (multiple-value-bind (json status headers)
+            (condition-to-response e)
+          (list status headers (list json))))
+      (error (e)
+        (format t "Update post error: ~A~%" e)
+        (multiple-value-bind (json status headers)
+            (json-error (format nil "Failed to update post: ~A" e) :status 400)
+          (list status headers (list json)))))))
 
 (defun delete-post-handler (params)
   "DELETE /api/posts/:id - 投稿削除
@@ -450,43 +442,39 @@
    - 失敗 (401): {\"success\": false, \"error\": \"Authentication required\"}
 
    params: リクエストパラメータ"
-  (handler-case
-      (progn
-        ;; 認証チェック
-        (let ((user (get-current-user)))
-          (unless user
-            (return-from delete-post-handler
-              (multiple-value-bind (json status headers)
-                  (json-error "Authentication required" :status 401)
-                (list status headers (list json)))))
+  (let ((lisp-blog.util.auth:*auth-request* *request*))
+    (handler-case
+        (let* ((user (require-authentication))  ; 簡潔な認証チェック
+               (post-id (parse-integer (getf params :|id|)))
+               (post (get-post-by-id post-id)))
 
-          ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
-                 (post (get-post-by-id post-id)))
+          ;; 投稿の存在確認
+          (unless post
+            (error 'resource-not-found-error
+                   :message "Post not found"
+                   :resource-type "post"
+                   :resource-id post-id))
 
-            (unless post
-              (return-from delete-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Post not found" :status 404)
-                  (list status headers (list json)))))
+          ;; 権限チェック
+          (require-resource-ownership user post
+                                     :resource-type "post"
+                                     :owner-id-fn #'post-user-id)
 
-            ;; 所有権チェック
-            (unless (= (user-id user) (post-user-id post))
-              (return-from delete-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Permission denied" :status 403)
-                  (list status headers (list json)))))
-
-            ;; 投稿削除
-            (delete-post post)
-            (multiple-value-bind (json status headers)
-                (json-success nil :message "Post deleted successfully")
-              (list status headers (list json))))))
-    (error (e)
-      (format t "Delete post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error "Failed to delete post" :status 400)
-        (list status headers (list json))))))
+          ;; 投稿削除
+          (delete-post post)
+          (multiple-value-bind (json status headers)
+              (json-success nil :message "Post deleted successfully")
+            (list status headers (list json))))
+      ;; 統一されたエラーハンドリング
+      (lisp-blog-error (e)
+        (multiple-value-bind (json status headers)
+            (condition-to-response e)
+          (list status headers (list json))))
+      (error (e)
+        (format t "Delete post error: ~A~%" e)
+        (multiple-value-bind (json status headers)
+            (json-error "Failed to delete post" :status 400)
+          (list status headers (list json)))))))
 
 (defun publish-post-handler (params)
   "PUT /api/posts/:id/publish - 下書き公開
@@ -502,43 +490,39 @@
    - 失敗 (400): {\"success\": false, \"error\": \"Post is already published\"}
 
    params: リクエストパラメータ"
-  (handler-case
-      (progn
-        ;; 認証チェック
-        (let ((user (get-current-user)))
-          (unless user
-            (return-from publish-post-handler
-              (multiple-value-bind (json status headers)
-                  (json-error "Authentication required" :status 401)
-                (list status headers (list json)))))
+  (let ((lisp-blog.util.auth:*auth-request* *request*))
+    (handler-case
+        (let* ((user (require-authentication))  ; 簡潔な認証チェック
+               (post-id (parse-integer (getf params :|id|)))
+               (post (get-post-by-id post-id)))
 
-          ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
-                 (post (get-post-by-id post-id)))
+          ;; 投稿の存在確認
+          (unless post
+            (error 'resource-not-found-error
+                   :message "Post not found"
+                   :resource-type "post"
+                   :resource-id post-id))
 
-            (unless post
-              (return-from publish-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Post not found" :status 404)
-                  (list status headers (list json)))))
+          ;; 権限チェック
+          (require-resource-ownership user post
+                                     :resource-type "post"
+                                     :owner-id-fn #'post-user-id)
 
-            ;; 所有権チェック
-            (unless (= (user-id user) (post-user-id post))
-              (return-from publish-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Permission denied" :status 403)
-                  (list status headers (list json)))))
-
-            ;; 下書き公開
-            (publish-draft post)
-            (multiple-value-bind (json status headers)
-                (json-success (post-to-json post))
-              (list status headers (list json))))))
-    (error (e)
-      (format t "Publish post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error (format nil "~A" e) :status 400)
-        (list status headers (list json))))))
+          ;; 下書き公開
+          (publish-draft post)
+          (multiple-value-bind (json status headers)
+              (json-success (post-to-json post))
+            (list status headers (list json))))
+      ;; 統一されたエラーハンドリング
+      (lisp-blog-error (e)
+        (multiple-value-bind (json status headers)
+            (condition-to-response e)
+          (list status headers (list json))))
+      (error (e)
+        (format t "Publish post error: ~A~%" e)
+        (multiple-value-bind (json status headers)
+            (json-error (format nil "~A" e) :status 400)
+          (list status headers (list json)))))))
 
 (defun unpublish-post-handler (params)
   "PUT /api/posts/:id/unpublish - 公開記事を下書きに戻す
@@ -554,40 +538,36 @@
    - 失敗 (400): {\"success\": false, \"error\": \"Post is already a draft\"}
 
    params: リクエストパラメータ"
-  (handler-case
-      (progn
-        ;; 認証チェック
-        (let ((user (get-current-user)))
-          (unless user
-            (return-from unpublish-post-handler
-              (multiple-value-bind (json status headers)
-                  (json-error "Authentication required" :status 401)
-                (list status headers (list json)))))
+  (let ((lisp-blog.util.auth:*auth-request* *request*))
+    (handler-case
+        (let* ((user (require-authentication))  ; 簡潔な認証チェック
+               (post-id (parse-integer (getf params :|id|)))
+               (post (get-post-by-id post-id)))
 
-          ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
-                 (post (get-post-by-id post-id)))
+          ;; 投稿の存在確認
+          (unless post
+            (error 'resource-not-found-error
+                   :message "Post not found"
+                   :resource-type "post"
+                   :resource-id post-id))
 
-            (unless post
-              (return-from unpublish-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Post not found" :status 404)
-                  (list status headers (list json)))))
+          ;; 権限チェック
+          (require-resource-ownership user post
+                                     :resource-type "post"
+                                     :owner-id-fn #'post-user-id)
 
-            ;; 所有権チェック
-            (unless (= (user-id user) (post-user-id post))
-              (return-from unpublish-post-handler
-                (multiple-value-bind (json status headers)
-                    (json-error "Permission denied" :status 403)
-                  (list status headers (list json)))))
-
-            ;; 公開記事を下書きに戻す
-            (unpublish-post post)
-            (multiple-value-bind (json status headers)
-                (json-success (post-to-json post))
-              (list status headers (list json))))))
-    (error (e)
-      (format t "Unpublish post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error (format nil "~A" e) :status 400)
-        (list status headers (list json))))))
+          ;; 公開記事を下書きに戻す
+          (unpublish-post post)
+          (multiple-value-bind (json status headers)
+              (json-success (post-to-json post))
+            (list status headers (list json))))
+      ;; 統一されたエラーハンドリング
+      (lisp-blog-error (e)
+        (multiple-value-bind (json status headers)
+            (condition-to-response e)
+          (list status headers (list json))))
+      (error (e)
+        (format t "Unpublish post error: ~A~%" e)
+        (multiple-value-bind (json status headers)
+            (json-error (format nil "~A" e) :status 400)
+          (list status headers (list json)))))))
