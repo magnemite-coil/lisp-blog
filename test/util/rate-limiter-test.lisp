@@ -130,14 +130,15 @@
     (check-rate-limit "test:check:details" :limit 1 :window 10)
 
     ;; エラーをキャッチして詳細を確認
-    (handler-case
-        (check-rate-limit "test:check:details" :limit 1 :window 10)
-      (rate-limit-exceeded (e)
-        (is (= 1 (rate-limit-exceeded-limit e)))
-        (is (numberp (rate-limit-exceeded-reset-time e)))
-        (is (> (rate-limit-exceeded-retry-after e) 0))
-        (return-from check-rate-limit-error-details)))
-    (fail "Should have raised rate-limit-exceeded")))
+    (let ((error-caught nil))
+      (handler-case
+          (check-rate-limit "test:check:details" :limit 1 :window 10)
+        (rate-limit-exceeded (e)
+          (setf error-caught t)
+          (is (= 1 (rate-limit-exceeded-limit e)))
+          (is (numberp (rate-limit-exceeded-reset-time e)))
+          (is (> (rate-limit-exceeded-retry-after e) 0))))
+      (is (not (null error-caught)) "Should have raised rate-limit-exceeded"))))
 
 ;;; get-rate-limit-info のテスト
 
@@ -260,6 +261,162 @@
                (lisp-blog.util.rate-limiter::make-rate-limit-key "user:123" 60)))
   (is (string= "rate:ip:192.168.1.1:300"
                (lisp-blog.util.rate-limiter::make-rate-limit-key "ip:192.168.1.1" 300))))
+
+;;; Race Condition テスト（並行処理）
+
+(test test-concurrent-requests-same-identifier
+  "同一識別子への並行リクエスト時のカウント精度を確認"
+  (with-redis-fixture
+    (reset-rate-limit "test:concurrent:1")
+    (let* ((thread-count 10)
+           (limit 5)
+           (results (make-array thread-count :initial-element nil))
+           (threads '()))
+      ;; 10個のスレッドで同時にレート制限をチェック
+      (dotimes (i thread-count)
+        (let ((index i))
+          (push (sb-thread:make-thread
+                 (lambda ()
+                   (handler-case
+                       (progn
+                         (check-rate-limit "test:concurrent:1"
+                                         :limit limit
+                                         :window 60)
+                         (setf (aref results index) t))
+                     (rate-limit-exceeded ()
+                       (setf (aref results index) nil)))))
+                threads)))
+      ;; 全スレッドの完了を待つ
+      (dolist (thread threads)
+        (sb-thread:join-thread thread))
+      ;; 成功したリクエスト数が制限値以下であることを確認
+      (let ((success-count (count t results)))
+        (is (<= success-count limit)
+            (format nil "並行リクエスト: ~A/~A が成功（制限: ~A）"
+                    success-count thread-count limit))))))
+
+(test test-rate-limit-counter-accuracy-under-load
+  "高負荷時のカウンター精度を確認"
+  (with-redis-fixture
+    (reset-rate-limit "test:accuracy:1")
+    (let* ((request-count 20)
+           (limit 10)
+           (success-count 0))
+      ;; 順次リクエストで正確なカウントを確認
+      (dotimes (i request-count)
+        (handler-case
+            (progn
+              (check-rate-limit "test:accuracy:1"
+                              :limit limit
+                              :window 60)
+              (incf success-count))
+          (rate-limit-exceeded () nil)))
+      (is (= success-count limit)
+          (format nil "正確に~A個のリクエストが成功" limit)))))
+
+(test test-window-boundary-race-condition
+  "ウィンドウ境界での競合状態を確認"
+  (with-redis-fixture
+    (reset-rate-limit "test:boundary:1")
+    ;; 短いウィンドウを設定（1秒）
+    (let ((results-before (make-array 5))
+          (results-after (make-array 5)))
+      ;; ウィンドウ内でのリクエスト
+      (dotimes (i 5)
+        (handler-case
+            (progn
+              (check-rate-limit "test:boundary:1" :limit 3 :window 1)
+              (setf (aref results-before i) t))
+          (rate-limit-exceeded ()
+            (setf (aref results-before i) nil))))
+      ;; 1秒待機（ウィンドウリセット）
+      (sleep 1.1)
+      ;; ウィンドウリセット後のリクエスト
+      (dotimes (i 5)
+        (handler-case
+            (progn
+              (check-rate-limit "test:boundary:1" :limit 3 :window 1)
+              (setf (aref results-after i) t))
+          (rate-limit-exceeded ()
+            (setf (aref results-after i) nil))))
+      ;; 両方のウィンドウで制限が正しく適用されることを確認
+      (is (<= (count t results-before) 3) "最初のウィンドウで制限が適用")
+      (is (<= (count t results-after) 3) "リセット後のウィンドウで制限が適用"))))
+
+(test test-multiple-identifiers-isolation
+  "異なる識別子のレート制限が独立していることを確認"
+  (with-redis-fixture
+    (reset-rate-limit "test:isolated:user1")
+    (reset-rate-limit "test:isolated:user2")
+    (let ((user1-success 0)
+          (user2-success 0))
+      ;; user1で5回リクエスト（制限3）
+      (dotimes (i 5)
+        (handler-case
+            (progn
+              (check-rate-limit "test:isolated:user1" :limit 3 :window 60)
+              (incf user1-success))
+          (rate-limit-exceeded () nil)))
+      ;; user2で5回リクエスト（制限3）
+      (dotimes (i 5)
+        (handler-case
+            (progn
+              (check-rate-limit "test:isolated:user2" :limit 3 :window 60)
+              (incf user2-success))
+          (rate-limit-exceeded () nil)))
+      ;; 各ユーザーが独立して制限されることを確認
+      (is (= user1-success 3) "user1は3回まで成功")
+      (is (= user2-success 3) "user2も3回まで成功（独立）"))))
+
+(test test-distributed-rate-limiting
+  "分散環境でのレート制限の一貫性を確認（Redisベース）"
+  (with-redis-fixture
+    (reset-rate-limit "test:distributed:1")
+    ;; 複数の「クライアント」をシミュレート
+    (let ((client-results (make-array 3)))
+      (dotimes (client 3)
+        (let ((success 0))
+          (dotimes (i 5)
+            (handler-case
+                (progn
+                  (check-rate-limit "test:distributed:1" :limit 10 :window 60)
+                  (incf success))
+              (rate-limit-exceeded () nil)))
+          (setf (aref client-results client) success)))
+      ;; 全クライアントの合計が制限値以下
+      (let ((total (reduce #'+ client-results)))
+        (is (<= total 10)
+            (format nil "分散環境での合計: ~A/10" total))))))
+
+(test test-rate-limit-burst-handling
+  "バースト的なトラフィックの処理を確認"
+  (with-redis-fixture
+    (reset-rate-limit "test:burst:1")
+    (let* ((burst-size 20)
+           (limit 10)
+           (threads '())
+           (results (make-array burst-size :initial-element nil)))
+      ;; バースト的に20個のリクエストを同時送信
+      (dotimes (i burst-size)
+        (let ((index i))
+          (push (sb-thread:make-thread
+                 (lambda ()
+                   (handler-case
+                       (progn
+                         (check-rate-limit "test:burst:1"
+                                         :limit limit
+                                         :window 60)
+                         (setf (aref results index) t))
+                     (rate-limit-exceeded ()
+                       (setf (aref results index) nil)))))
+                threads)))
+      ;; 全スレッドの完了を待つ
+      (dolist (thread threads)
+        (sb-thread:join-thread thread))
+      ;; 制限が適切に機能
+      (let ((success-count (count t results)))
+        (is (= success-count limit)
+            (format nil "バースト時も正確に~A個のリクエストのみ成功" limit))))))
 
 ;;; クリーンアップ
 
