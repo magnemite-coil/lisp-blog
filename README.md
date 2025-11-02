@@ -33,7 +33,7 @@ Common Lisp (SBCL)、Caveman2、Mito、PostgreSQL、Redis、React 18、TypeScrip
 
 ### フロントエンド
 - **言語**: TypeScript 5
-- **フレームワーク**: React 18
+- **フレームワーク**: React 19
 - **ビルドツール**: Vite
 - **スタイリング**: CSS Modules + Design Tokens + 軽量ITCSS
 
