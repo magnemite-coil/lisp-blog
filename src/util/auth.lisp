@@ -10,7 +10,8 @@
            :check-resource-ownership
            :with-authentication-check
            ;; 特殊変数
-           :*auth-request*))
+           :*auth-request*
+           :*authenticated-user*))
 (in-package :lisp-blog.util.auth)
 
 ;;; 特殊変数

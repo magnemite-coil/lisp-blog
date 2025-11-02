@@ -18,7 +18,7 @@
                    (:file "http-client-test")
                    (:file "oauth-test")
                    (:file "rate-limiter-test")
-                   (:file "auth-test")))
+                   (:file "auth-helpers-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
                   :components
@@ -41,6 +41,7 @@
                   :components
                   ((:file "auth-test")
                    (:file "post-test")
+                   (:file "post-auth-integration-test")
                    (:file "oauth-test")
                    (:file "error-integration-test"))))))
   :description "Test system for lisp-blog"
