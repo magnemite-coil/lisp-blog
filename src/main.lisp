@@ -2,7 +2,8 @@
 (defpackage lisp-blog
   (:use :cl)
   (:import-from :lisp-blog.config
-                :*database*)
+                :*database*
+                :load-database-config)
   (:import-from :lisp-blog.db
                 :connect-db
                 :disconnect-db)
@@ -11,8 +12,6 @@
                 :disconnect-redis)
   (:import-from :lisp-blog.middleware.cors
                 :cors-middleware)
-  (:import-from :lisp-blog.util.env
-                :load-env)
   (:import-from :lisp-blog.web
                 :*app*)
   (:export :start
@@ -26,9 +25,9 @@
   "サーバーを起動"
   (format t "~%Starting lisp-blog server on port ~A...~%" port)
 
-  ;; 環境変数を読み込み
-  (format t "Loading environment variables...~%")
-  (load-env)
+  ;; データベース設定を読み込み（環境変数から）
+  (format t "Loading database configuration...~%")
+  (load-database-config)
 
   ;; データベース接続
   (format t "Connecting to PostgreSQL...~%")

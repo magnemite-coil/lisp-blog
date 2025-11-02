@@ -20,9 +20,7 @@
                :quri)                  ; URL処理（OAuth用）
   :components ((:module "src"
                 :components
-                ((:file "config")
-                 (:file "db" :depends-on ("config"))
-                 (:module "util"
+                ((:module "util"
                   :components
                   ((:file "conditions")
                    (:file "error" :depends-on ("conditions"))
@@ -30,6 +28,8 @@
                    (:file "json")
                    (:file "env")
                    (:file "oauth" :depends-on ("env"))))
+                 (:file "config" :depends-on ("util"))
+                 (:file "db" :depends-on ("config"))
                  (:module "model"
                   :depends-on ("db")
                   :components
