@@ -27,7 +27,8 @@
                   :depends-on ("setup" "fixtures")
                   :components
                   ((:file "session-test")
-                   (:file "rate-limit-test")))
+                   (:file "rate-limit-test")
+                   (:file "cors-test")))
                  (:module "service"
                   :depends-on ("setup" "fixtures")
                   :components
