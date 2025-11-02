@@ -28,7 +28,8 @@
                    (:file "json")
                    (:file "env")
                    (:file "http-client" :depends-on ("conditions"))
-                   (:file "oauth" :depends-on ("env" "http-client"))))
+                   (:file "oauth" :depends-on ("env" "http-client"))
+                   (:file "rate-limiter")))
                  (:file "config" :depends-on ("util"))
                  (:file "db" :depends-on ("config"))
                  (:module "model"
@@ -39,7 +40,8 @@
                  (:module "middleware"
                   :components
                   ((:file "session")
-                   (:file "cors")))
+                   (:file "cors")
+                   (:file "rate-limit" :depends-on ("session"))))
                  (:module "service"
                   :depends-on ("model" "util" "middleware")
                   :components
