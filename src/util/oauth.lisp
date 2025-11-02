@@ -5,6 +5,11 @@
                 :get-google-client-id
                 :get-google-client-secret
                 :get-google-redirect-uri)
+  (:import-from :lisp-blog.util.http-client
+                :safe-post
+                :safe-get)
+  (:import-from :lisp-blog.util.conditions
+                :system-error)
   (:import-from :ironclad
                 :random-data)
   (:import-from :cl-base64
@@ -89,42 +94,52 @@
 ;;; アクセストークンの取得
 
 (defun exchange-code-for-token (code)
-  "認証コードをアクセストークンに交換する
+  "認証コードをアクセストークンに交換する（エラーハンドリング付き）
 
    引数:
      code - Googleから返された認証コード（文字列）
 
    戻り値:
-     アクセストークン情報を含むハッシュテーブル
+     成功時: アクセストークン情報を含むハッシュテーブル
      - access_token: アクセストークン
      - token_type: トークンタイプ（通常は \"Bearer\"）
      - expires_in: 有効期限（秒）
      - id_token: IDトークン（オプション）
 
    エラー:
-     HTTP通信エラーまたはJSON解析エラーが発生する可能性があります"
+     - validation-error: 無効な認証コード（400エラー）
+     - authentication-error: 認証失敗（401エラー）
+     - system-error: 通信エラー、サーバーエラー、またはJSONパースエラー"
   (let* ((client-id (get-google-client-id))
          (client-secret (get-google-client-secret))
          (redirect-uri (get-google-redirect-uri))
-         (response (dexador:post *google-token-url*
-                                 :content `(("code" . ,code)
-                                           ("client_id" . ,client-id)
-                                           ("client_secret" . ,client-secret)
-                                           ("redirect_uri" . ,redirect-uri)
-                                           ("grant_type" . "authorization_code"))
-                                 :headers '(("Content-Type" . "application/x-www-form-urlencoded")))))
-    (jonathan:parse response)))
+         (response (safe-post *google-token-url*
+                             :content `(("code" . ,code)
+                                       ("client_id" . ,client-id)
+                                       ("client_secret" . ,client-secret)
+                                       ("redirect_uri" . ,redirect-uri)
+                                       ("grant_type" . "authorization_code"))
+                             :headers '(("Content-Type" . "application/x-www-form-urlencoded"))
+                             :timeout 10
+                             :max-retries 1)))
+    ;; JSONパースエラーも適切に処理
+    (handler-case
+        (jonathan:parse response)
+      (error (e)
+        (format *error-output* "~&[ERROR] Failed to parse token response: ~A~%" e)
+        (error 'system-error
+               :message "Invalid response from authentication server")))))
 
 ;;; ユーザー情報の取得
 
 (defun get-google-user-info (access-token)
-  "アクセストークンを使ってGoogleからユーザー情報を取得する
+  "アクセストークンを使ってGoogleからユーザー情報を取得する（エラーハンドリング付き）
 
    引数:
      access-token - アクセストークン（文字列）
 
    戻り値:
-     ユーザー情報を含むハッシュテーブル
+     成功時: ユーザー情報を含むハッシュテーブル
      - id: GoogleユーザーID
      - email: メールアドレス
      - verified_email: メールが認証済みか（t/nil）
@@ -135,10 +150,19 @@
      - locale: ロケール
 
    エラー:
-     HTTP通信エラーまたはJSON解析エラーが発生する可能性があります"
-  (let ((response (dexador:get *google-userinfo-url*
-                                :headers `(("Authorization" . ,(format nil "Bearer ~A" access-token))))))
-    (jonathan:parse response)))
+     - authentication-error: 無効なトークン（401エラー）
+     - system-error: 通信エラー、サーバーエラー、またはJSONパースエラー"
+  (let ((response (safe-get *google-userinfo-url*
+                           :headers `(("Authorization" . ,(format nil "Bearer ~A" access-token)))
+                           :timeout 10
+                           :max-retries 1)))
+    ;; JSONパースエラーも適切に処理
+    (handler-case
+        (jonathan:parse response)
+      (error (e)
+        (format *error-output* "~&[ERROR] Failed to parse user info response: ~A~%" e)
+        (error 'system-error
+               :message "Invalid response from authentication server")))))
 
 ;;; デバッグ用ヘルパー
 

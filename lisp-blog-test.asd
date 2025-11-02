@@ -15,6 +15,7 @@
                    (:file "conditions-test")
                    (:file "error-test")
                    (:file "env-test")
+                   (:file "http-client-test")
                    (:file "oauth-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
