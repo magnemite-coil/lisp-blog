@@ -83,7 +83,7 @@
 
 (test create-post-valid-statuses
   "有効なステータス（draft, published）で成功すること"
-  (with-test-db
+  (with-empty-db
     (let ((user (create-test-user :username "postuser1" :password "password123")))
       ;; draft
       (let ((post1 (lisp-blog.service.post:create-post
@@ -115,7 +115,7 @@
 
 (test update-post-invalid-title
   "更新時の不正なタイトルでバリデーションエラーが発生すること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "updateuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Original Title"
@@ -132,7 +132,7 @@
 
 (test update-post-invalid-content
   "更新時の不正な本文でバリデーションエラーが発生すること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "updateuser2" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Original Title"
@@ -149,7 +149,7 @@
 
 (test update-post-error-does-not-modify-data
   "バリデーションエラー時にデータが変更されないこと"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "updateuser3" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Original Title"
@@ -169,7 +169,7 @@
 
 (test publish-draft-already-published
   "既に公開済みの投稿を公開しようとするとビジネスロジックエラーが発生すること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "publishuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Test Post"
@@ -189,7 +189,7 @@
 
 (test publish-draft-success
   "下書きの公開が成功すること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "publishuser2" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Draft Post"
@@ -206,7 +206,7 @@
 
 (test publish-draft-does-not-modify-on-error
   "エラー時にステータスが変更されないこと"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "publishuser3" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Published Post"
@@ -224,7 +224,7 @@
 
 (test unpublish-post-already-draft
   "既に下書き状態の投稿を下書きに戻そうとするとビジネスロジックエラーが発生すること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "unpublishuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Draft Post"
@@ -244,7 +244,7 @@
 
 (test unpublish-post-success
   "公開記事の下書き化が成功すること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "unpublishuser2" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Published Post"
@@ -261,7 +261,7 @@
 
 (test unpublish-post-does-not-modify-on-error
   "エラー時にステータスが変更されないこと"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "unpublishuser3" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Draft Post"
@@ -334,7 +334,7 @@
 
 (test catch-business-logic-error-as-parent-condition
   "business-logic-errorをlisp-blog-errorとしてキャッチできること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "catchuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Published Post"
@@ -351,7 +351,7 @@
 
 (test multiple-error-types-handling
   "複数のエラータイプを個別にハンドリングできること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "multiuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Test Post"
@@ -386,7 +386,7 @@
 
 (test check-post-ownership-valid-owner
   "投稿の所有者が正しく判定されること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "owneruser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Test Post"
@@ -397,7 +397,7 @@
 
 (test check-post-ownership-invalid-owner
   "投稿の所有者でない場合にNILが返されること"
-  (with-test-db
+  (with-empty-db
     (let* ((user1 (create-test-user :username "owneruser2" :password "password123"))
            (user2 (create-test-user :username "otheruser1" :password "password456"))
            (post (create-test-post (lisp-blog.model.user:user-id user1)

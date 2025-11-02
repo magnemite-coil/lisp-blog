@@ -7,7 +7,9 @@
            :get-env
            :get-google-client-id
            :get-google-client-secret
-           :get-google-redirect-uri))
+           :get-google-redirect-uri
+           :set-env
+           :clear-env))
 (in-package :lisp-blog.util.env)
 
 ;;; 環境変数読み込みユーティリティ
@@ -93,3 +95,20 @@
   "Google OAuthのリダイレクトURIを取得"
   (or (get-env "GOOGLE_REDIRECT_URI")
       "http://localhost:8080/api/auth/google/callback"))
+
+;;; テスト用ヘルパー関数
+
+(defun set-env (key value)
+  "環境変数を設定する（テスト用）
+
+   引数:
+     key - 環境変数名（文字列）
+     value - 設定する値（文字列）"
+  (setf (gethash key *env-vars*) value))
+
+(defun clear-env (key)
+  "環境変数を削除する（テスト用）
+
+   引数:
+     key - 環境変数名（文字列）"
+  (remhash key *env-vars*))
