@@ -8,6 +8,7 @@
            :get-google-client-id
            :get-google-client-secret
            :get-google-redirect-uri
+           :get-database-config
            :set-env
            :clear-env))
 (in-package :lisp-blog.util.env)
@@ -95,6 +96,41 @@
   "Google OAuthのリダイレクトURIを取得"
   (or (get-env "GOOGLE_REDIRECT_URI")
       "http://localhost:8080/api/auth/google/callback"))
+
+;;; データベース設定の取得
+
+(defun get-database-config (&key (test-mode nil))
+  "データベース設定を環境変数から取得する
+
+   引数:
+     test-mode - テスト用データベースの設定を取得するかどうか
+
+   戻り値:
+     Mitoに渡すデータベース接続設定のプロパティリスト
+
+   使用例:
+     (get-database-config)  ; 本番用DB設定
+     (get-database-config :test-mode t)  ; テスト用DB設定"
+  (if test-mode
+      ;; テスト用データベース設定
+      (list :postgres
+            :database-name (get-env "TEST_DB_NAME" "lisp_blog_test")
+            :username (get-env "TEST_DB_USER" "bloguser")
+            :password (get-env "TEST_DB_PASSWORD" "")
+            :host (get-env "TEST_DB_HOST" "localhost")
+            :port (parse-integer (get-env "TEST_DB_PORT" "5432")))
+      ;; 本番用データベース設定
+      (let ((password (get-env "DB_PASSWORD")))
+        ;; パスワードが設定されていない場合は警告を出すが、続行する
+        ;; （開発環境では空パスワードを許可）
+        (when (or (null password) (string= password ""))
+          (warn "DB_PASSWORD が設定されていません。本番環境では必ず設定してください。"))
+        (list :postgres
+              :database-name (get-env "DB_NAME" "blogdb")
+              :username (get-env "DB_USER" "bloguser")
+              :password (or password "")
+              :host (get-env "DB_HOST" "localhost")
+              :port (parse-integer (get-env "DB_PORT" "5432"))))))
 
 ;;; テスト用ヘルパー関数
 

@@ -2,7 +2,8 @@
 (defpackage lisp-blog-test
   (:use :cl :fiveam)
   (:import-from :lisp-blog.config
-                :*test-database*)
+                :*test-database*
+                :load-database-config)
   (:import-from :lisp-blog.db
                 :connect-db
                 :disconnect-db)
@@ -67,6 +68,9 @@
 
 (defun connect-test-db ()
   "テスト用データベースに接続"
+  ;; テスト用データベース設定を読み込む（まだロードされていない場合）
+  (unless *test-database*
+    (load-database-config))
   (apply #'mito:connect-toplevel *test-database*))
 
 (defun disconnect-test-db ()
