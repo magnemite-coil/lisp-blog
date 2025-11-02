@@ -1,18 +1,4 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.middleware.session
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.middleware.session
-                :generate-session-id
-                :create-session
-                :get-session
-                :get-session-user-id
-                :delete-session
-                :*redis-connection*)
-  (:import-from :lisp-blog-test
-                :lisp-blog-test-suite
-                :with-empty-db
-                :create-test-user))
-(in-package :lisp-blog-test.middleware.session)
+(in-package :lisp-blog-test)
 
 (def-suite session-middleware-tests
     :description "ミドルウェア層のセッション管理テスト"

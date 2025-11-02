@@ -12,44 +12,17 @@
 
 (defun setup-test-env ()
   "テスト用環境変数を設定"
-  (setf (gethash "GOOGLE_CLIENT_ID" lisp-blog.util.env::*env-vars*)
-        "test-client-id-123")
-  (setf (gethash "GOOGLE_CLIENT_SECRET" lisp-blog.util.env::*env-vars*)
-        "test-client-secret-456")
-  (setf (gethash "GOOGLE_REDIRECT_URI" lisp-blog.util.env::*env-vars*)
-        "http://localhost:8080/api/auth/google/callback"))
+  (lisp-blog.util.env:set-env "GOOGLE_CLIENT_ID" "test-client-id-123")
+  (lisp-blog.util.env:set-env "GOOGLE_CLIENT_SECRET" "test-client-secret-456")
+  (lisp-blog.util.env:set-env "GOOGLE_REDIRECT_URI" "http://localhost:8080/api/auth/google/callback"))
 
 (defun clear-test-env ()
   "テスト用環境変数をクリア"
-  (remhash "GOOGLE_CLIENT_ID" lisp-blog.util.env::*env-vars*)
-  (remhash "GOOGLE_CLIENT_SECRET" lisp-blog.util.env::*env-vars*)
-  (remhash "GOOGLE_REDIRECT_URI" lisp-blog.util.env::*env-vars*))
+  (lisp-blog.util.env:clear-env "GOOGLE_CLIENT_ID")
+  (lisp-blog.util.env:clear-env "GOOGLE_CLIENT_SECRET")
+  (lisp-blog.util.env:clear-env "GOOGLE_REDIRECT_URI"))
 
-;;; A. get-query-param関数のテスト
-
-(test get-query-param-basic
-  "正常系: クエリパラメータから値を取得"
-  (let ((params '(("code" . "auth-code-123")
-                  ("state" . "state-xyz")
-                  ("error" . "access_denied"))))
-    (is (string= "auth-code-123" (lisp-blog.handler.oauth::get-query-param params "code")))
-    (is (string= "state-xyz" (lisp-blog.handler.oauth::get-query-param params "state")))
-    (is (string= "access_denied" (lisp-blog.handler.oauth::get-query-param params "error")))))
-
-(test get-query-param-nonexistent
-  "正常系: 存在しないキー"
-  (let ((params '(("code" . "auth-code"))))
-    (is (null (lisp-blog.handler.oauth::get-query-param params "nonexistent")))))
-
-(test get-query-param-empty-params
-  "エッジケース: 空のパラメータ"
-  (is (null (lisp-blog.handler.oauth::get-query-param '() "code"))))
-
-(test get-query-param-nil-params
-  "エッジケース: nilパラメータ"
-  (is (null (lisp-blog.handler.oauth::get-query-param nil "code"))))
-
-;;; B. set-oauth-state関数のテスト
+;;; OAuth state管理のテスト
 
 (test set-oauth-state-basic
   "正常系: stateをRedisに保存"

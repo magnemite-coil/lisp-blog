@@ -9,7 +9,12 @@
   (:import-from :lisp-blog.middleware.session
                 :*redis-connection*
                 :connect-redis
-                :disconnect-redis)
+                :disconnect-redis
+                :generate-session-id
+                :create-session
+                :get-session
+                :get-session-user-id
+                :delete-session)
   ;; OAuth utility functions
   (:import-from :lisp-blog.util.oauth
                 :generate-oauth-state

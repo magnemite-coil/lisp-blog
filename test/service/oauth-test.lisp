@@ -12,7 +12,7 @@
 
 (test find-user-by-google-id-exists
   "正常系: GoogleユーザーIDでユーザーが見つかる"
-  (with-test-db
+  (with-empty-db
     (let ((user (mito:create-dao 'user
                                  :username "testuser"
                                  :email "test@example.com"
@@ -25,19 +25,19 @@
 
 (test find-user-by-google-id-not-found
   "正常系: GoogleユーザーIDでユーザーが見つからない"
-  (with-test-db
+  (with-empty-db
     (let ((result (find-user-by-google-id "non-existent-id")))
       (is (null result)))))
 
 (test find-user-by-google-id-nil
   "異常系: google-idがnil"
-  (with-test-db
+  (with-empty-db
     (let ((result (find-user-by-google-id nil)))
       (is (null result)))))
 
 (test find-user-by-google-id-empty-string
   "エッジケース: google-idが空文字列"
-  (with-test-db
+  (with-empty-db
     (let ((result (find-user-by-google-id "")))
       (is (null result)))))
 
@@ -45,7 +45,7 @@
 
 (test find-user-by-email-exists
   "正常系: メールアドレスでユーザーが見つかる"
-  (with-test-db
+  (with-empty-db
     (let ((user (mito:create-dao 'user
                                  :username "emailuser"
                                  :email "email@example.com"
@@ -57,19 +57,19 @@
 
 (test find-user-by-email-not-found
   "正常系: メールアドレスでユーザーが見つからない"
-  (with-test-db
+  (with-empty-db
     (let ((result (find-user-by-email "non-existent@example.com")))
       (is (null result)))))
 
 (test find-user-by-email-nil
   "異常系: emailがnil"
-  (with-test-db
+  (with-empty-db
     (let ((result (find-user-by-email nil)))
       (is (null result)))))
 
 (test find-user-by-email-empty-string
   "エッジケース: emailが空文字列"
-  (with-test-db
+  (with-empty-db
     (let ((result (find-user-by-email "")))
       (is (null result)))))
 
@@ -103,20 +103,20 @@
 
 (test ensure-unique-username-available
   "正常系: ユーザー名が利用可能"
-  (with-test-db
+  (with-empty-db
     (let ((username (ensure-unique-username "newuser")))
       (is (string= "newuser" username)))))
 
 (test ensure-unique-username-collision-once
   "正常系: ユーザー名が既に存在（1回衝突）"
-  (with-test-db
+  (with-empty-db
     (mito:create-dao 'user :username "john" :password "")
     (let ((username (ensure-unique-username "john")))
       (is (string= "john2" username)))))
 
 (test ensure-unique-username-collision-multiple
   "正常系: 複数回衝突"
-  (with-test-db
+  (with-empty-db
     (mito:create-dao 'user :username "user" :password "")
     (mito:create-dao 'user :username "user2" :password "")
     (mito:create-dao 'user :username "user3" :password "")
@@ -125,7 +125,7 @@
 
 (test ensure-unique-username-counter-increments
   "正常系: カウンターが正しくインクリメントされる"
-  (with-test-db
+  (with-empty-db
     (mito:create-dao 'user :username "test" :password "")
     (let ((username1 (ensure-unique-username "test")))
       (is (string= "test2" username1))
@@ -137,7 +137,7 @@
 
 (test create-user-from-google-info-normal
   "正常系: Googleユーザー情報から新規ユーザー作成"
-  (with-test-db
+  (with-empty-db
     (let* ((google-info (list :|id| "123456789"
                               :|email| "test@example.com"
                               :|name| "Test User"))
@@ -150,7 +150,7 @@
 
 (test create-user-from-google-info-no-name
   "正常系: 名前がない場合はメールアドレスから生成"
-  (with-test-db
+  (with-empty-db
     (let* ((google-info (list :|id| "987654321"
                               :|email| "user@example.com"))
            (user (create-user-from-google-info google-info)))
@@ -160,7 +160,7 @@
 
 (test create-user-from-google-info-japanese-name
   "正常系: 日本語の名前"
-  (with-test-db
+  (with-empty-db
     (let* ((google-info (list :|id| "111222333"
                               :|email| "tanaka@example.com"
                               :|name| "田中太郎"))
@@ -169,7 +169,7 @@
 
 (test create-user-from-google-info-username-collision
   "正常系: ユーザー名が既に存在する場合"
-  (with-test-db
+  (with-empty-db
     (mito:create-dao 'user :username "Test User" :password "")
     (let* ((google-info (list :|id| "444555666"
                               :|email| "another@example.com"
@@ -181,7 +181,7 @@
 
 (test process-google-callback-existing-user
   "正常系: 既存ユーザーのログイン（モック使用）"
-  (with-test-db
+  (with-empty-db
     (let ((original-exchange (symbol-function 'lisp-blog.util.oauth:exchange-code-for-token))
           (original-get-info (symbol-function 'lisp-blog.util.oauth:get-google-user-info)))
       (unwind-protect
@@ -223,7 +223,7 @@
 
 (test process-google-callback-new-user
   "正常系: 新規ユーザーの登録（モック使用）"
-  (with-test-db
+  (with-empty-db
     (let ((original-exchange (symbol-function 'lisp-blog.util.oauth:exchange-code-for-token))
           (original-get-info (symbol-function 'lisp-blog.util.oauth:get-google-user-info)))
       (unwind-protect
@@ -257,7 +257,7 @@
 
 (test process-google-callback-link-existing-email
   "正常系: メールアドレスが既存ユーザーと一致する場合はGoogleIDを紐付け"
-  (with-test-db
+  (with-empty-db
     (let ((original-exchange (symbol-function 'lisp-blog.util.oauth:exchange-code-for-token))
           (original-get-info (symbol-function 'lisp-blog.util.oauth:get-google-user-info)))
       (unwind-protect
@@ -296,7 +296,7 @@
 
 (test process-google-callback-token-exchange-error
   "異常系: トークン交換エラー（モック使用）"
-  (with-test-db
+  (with-empty-db
     (let ((original-exchange (symbol-function 'lisp-blog.util.oauth:exchange-code-for-token)))
       (unwind-protect
            (progn
@@ -312,7 +312,7 @@
 
 (test process-google-callback-user-info-error
   "異常系: ユーザー情報取得エラー（モック使用）"
-  (with-test-db
+  (with-empty-db
     (let ((original-exchange (symbol-function 'lisp-blog.util.oauth:exchange-code-for-token))
           (original-get-info (symbol-function 'lisp-blog.util.oauth:get-google-user-info)))
       (unwind-protect

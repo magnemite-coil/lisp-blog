@@ -8,25 +8,7 @@
 
 (in-suite auth-handler-tests)
 
-;;; ヘルパー関数のテスト
-
-(test get-json-param-basic
-  "JSONパラメータから値を取得"
-  (let ((params '(("username" . "testuser")
-                  ("password" . "password123")
-                  ("email" . "test@example.com"))))
-    (is (string= "testuser" (lisp-blog.handler.auth::get-json-param params "username")))
-    (is (string= "password123" (lisp-blog.handler.auth::get-json-param params "password")))
-    (is (string= "test@example.com" (lisp-blog.handler.auth::get-json-param params "email")))))
-
-(test get-json-param-nonexistent
-  "存在しないキー"
-  (let ((params '(("username" . "testuser"))))
-    (is (null (lisp-blog.handler.auth::get-json-param params "nonexistent")))))
-
-(test get-json-param-empty-params
-  "空のパラメータ"
-  (is (null (lisp-blog.handler.auth::get-json-param '() "username"))))
+;;; JSON変換関数のテスト
 
 (test user-to-json-conversion
   "userオブジェクトをJSON用plistに変換"
@@ -177,12 +159,6 @@
     (let ((cookie (lisp-blog.handler.auth::set-session-cookie session-id)))
       (is (search session-id cookie)))))
 
-(test json-param-numeric-value
-  "数値を含むJSONパラメータ"
-  (let ((params '(("age" . 25)
-                  ("count" . 100))))
-    (is (= 25 (lisp-blog.handler.auth::get-json-param params "age")))
-    (is (= 100 (lisp-blog.handler.auth::get-json-param params "count")))))
 
 (test user-to-json-timestamp-format
   "タイムスタンプのフォーマット確認"

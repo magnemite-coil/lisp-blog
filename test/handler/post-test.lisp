@@ -10,29 +10,6 @@
 
 ;;; ヘルパー関数のテスト
 
-(test get-json-param-post-handler
-  "JSONパラメータから値を取得（Post Handler）"
-  (let ((params '(("title" . "Test Post")
-                  ("content" . "Content here")
-                  ("status" . "published"))))
-    (is (string= "Test Post" (lisp-blog.handler.post::get-json-param params "title")))
-    (is (string= "Content here" (lisp-blog.handler.post::get-json-param params "content")))
-    (is (string= "published" (lisp-blog.handler.post::get-json-param params "status")))))
-
-(test get-query-param-basic
-  "クエリパラメータから値を取得"
-  (let ((params '(("status" . "draft")
-                  ("page" . "1")
-                  ("limit" . "20"))))
-    (is (string= "draft" (lisp-blog.handler.post::get-query-param params "status")))
-    (is (string= "1" (lisp-blog.handler.post::get-query-param params "page")))
-    (is (string= "20" (lisp-blog.handler.post::get-query-param params "limit")))))
-
-(test get-query-param-nonexistent
-  "存在しないクエリパラメータ"
-  (let ((params '(("status" . "draft"))))
-    (is (null (lisp-blog.handler.post::get-query-param params "page")))))
-
 (test get-username-by-user-id-success
   "ユーザーIDからユーザー名を取得"
   (with-empty-db
@@ -273,19 +250,6 @@
       (is (string= "日本語タイトル 🎉" (getf json-data :|title|)))
       (is (string= "日本語の本文です" (getf json-data :|content|))))))
 
-(test get-query-param-numeric-value
-  "数値を含むクエリパラメータ"
-  (let ((params '(("page" . 1)
-                  ("limit" . 20))))
-    (is (= 1 (lisp-blog.handler.post::get-query-param params "page")))
-    (is (= 20 (lisp-blog.handler.post::get-query-param params "limit")))))
-
-(test get-json-param-empty-string
-  "空文字列を含むJSONパラメータ"
-  (let ((params '(("title" . "")
-                  ("content" . "Some content"))))
-    (is (string= "" (lisp-blog.handler.post::get-json-param params "title")))
-    (is (string= "Some content" (lisp-blog.handler.post::get-json-param params "content")))))
 
 (test post-to-json-multiple-statuses
   "異なるステータスの投稿のJSON変換"

@@ -58,7 +58,7 @@
 
 (test condition-to-response-business-logic-error-integration
   "Service層のbusiness-logic-errorがHandler層で適切にレスポンスに変換されること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "bizuser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Test Post"
@@ -282,7 +282,7 @@
 
 (test hierarchical-error-handling
   "親条件でサブ条件をキャッチし、適切なレスポンスが生成されること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "hieruser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Test Post"
@@ -303,7 +303,7 @@
 
 (test multiple-error-types-sequence
   "異なるエラータイプを連続して発生させても正しく処理されること"
-  (with-test-db
+  (with-empty-db
     (let* ((user (create-test-user :username "sequser1" :password "password123"))
            (post (create-test-post (lisp-blog.model.user:user-id user)
                                   :title "Test Post"
