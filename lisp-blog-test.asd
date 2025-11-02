@@ -16,7 +16,8 @@
                    (:file "error-test")
                    (:file "env-test")
                    (:file "http-client-test")
-                   (:file "oauth-test")))
+                   (:file "oauth-test")
+                   (:file "rate-limiter-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
                   :components
@@ -25,7 +26,8 @@
                  (:module "middleware"
                   :depends-on ("setup" "fixtures")
                   :components
-                  ((:file "session-test")))
+                  ((:file "session-test")
+                   (:file "rate-limit-test")))
                  (:module "service"
                   :depends-on ("setup" "fixtures")
                   :components
