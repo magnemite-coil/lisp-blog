@@ -114,11 +114,11 @@
   "正常系: 有効なコードでトークン取得（モック）"
   (setup-test-env)
   (unwind-protect
-       (let ((original-post (symbol-function 'dexador:post)))
+       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
          (unwind-protect
               (progn
-                ;; dexador:postをモック
-                (setf (symbol-function 'dexador:post)
+                ;; safe-postをモック
+                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
                       (lambda (url &rest args)
                         (declare (ignore url args))
                         "{\"access_token\": \"mock-access-token-123\", \"token_type\": \"Bearer\", \"expires_in\": 3600}"))
@@ -126,84 +126,84 @@
                   (is (not (null result)))
                   (is (string= "mock-access-token-123" (getf result :|access_token|)))))
            ;; クリーンアップ
-           (setf (symbol-function 'dexador:post) original-post)))
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
     (clear-test-env)))
 
 (test exchange-code-for-token-with-refresh-token
   "正常系: リフレッシュトークンも含む（モック）"
   (setup-test-env)
   (unwind-protect
-       (let ((original-post (symbol-function 'dexador:post)))
+       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
          (unwind-protect
               (progn
-                (setf (symbol-function 'dexador:post)
+                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
                       (lambda (url &rest args)
                         (declare (ignore url args))
                         "{\"access_token\": \"token\", \"refresh_token\": \"refresh\", \"expires_in\": 3600}"))
                 (let ((result (exchange-code-for-token "code")))
                   (is (string= "token" (getf result :|access_token|)))
                   (is (string= "refresh" (getf result :|refresh_token|)))))
-           (setf (symbol-function 'dexador:post) original-post)))
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
     (clear-test-env)))
 
 (test exchange-code-for-token-invalid-code
   "異常系: 無効なコード（モック）"
   (setup-test-env)
   (unwind-protect
-       (let ((original-post (symbol-function 'dexador:post)))
+       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
          (unwind-protect
               (progn
-                (setf (symbol-function 'dexador:post)
+                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
                       (lambda (url &rest args)
                         (declare (ignore url args))
-                        (error 'dexador:http-request-bad-request
-                               :body "{\"error\": \"invalid_grant\"}"
-                               :status 400)))
-                (signals error
+                        (error 'lisp-blog.util.conditions:validation-error
+                               :message "Invalid authorization code")))
+                (signals lisp-blog.util.conditions:validation-error
                   (exchange-code-for-token "invalid-code")))
-           (setf (symbol-function 'dexador:post) original-post)))
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
     (clear-test-env)))
 
 (test exchange-code-for-token-network-error
   "異常系: ネットワークエラー（モック）"
   (setup-test-env)
   (unwind-protect
-       (let ((original-post (symbol-function 'dexador:post)))
+       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
          (unwind-protect
               (progn
-                (setf (symbol-function 'dexador:post)
+                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
                       (lambda (url &rest args)
                         (declare (ignore url args))
-                        (error "Network error")))
-                (signals error
+                        (error 'lisp-blog.util.conditions:system-error
+                               :message "Network error")))
+                (signals lisp-blog.util.conditions:system-error
                   (exchange-code-for-token "code")))
-           (setf (symbol-function 'dexador:post) original-post)))
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
     (clear-test-env)))
 
 (test exchange-code-for-token-invalid-json
   "エッジケース: 不正なJSONレスポンス（モック）"
   (setup-test-env)
   (unwind-protect
-       (let ((original-post (symbol-function 'dexador:post)))
+       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
          (unwind-protect
               (progn
-                (setf (symbol-function 'dexador:post)
+                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
                       (lambda (url &rest args)
                         (declare (ignore url args))
                         "{invalid json"))
-                (signals error
+                (signals lisp-blog.util.conditions:system-error
                   (exchange-code-for-token "code")))
-           (setf (symbol-function 'dexador:post) original-post)))
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
     (clear-test-env)))
 
 (test exchange-code-for-token-empty-response
   "エッジケース: 空レスポンス（モック）"
   (setup-test-env)
   (unwind-protect
-       (let ((original-post (symbol-function 'dexador:post)))
+       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
          (unwind-protect
               (progn
-                (setf (symbol-function 'dexador:post)
+                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
                       (lambda (url &rest args)
                         (declare (ignore url args))
                         "{}"))
@@ -211,17 +211,17 @@
                 (let ((result (exchange-code-for-token "code")))
                   ;; access_tokenがないことを確認
                   (is (null (getf result :|access_token|)))))
-           (setf (symbol-function 'dexador:post) original-post)))
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
     (clear-test-env)))
 
 ;;; D. get-google-user-info関数のテスト（モック使用）
 
 (test get-google-user-info-success
   "正常系: ユーザー情報取得（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
                    "{\"id\": \"123456789\", \"email\": \"test@example.com\", \"verified_email\": true, \"name\": \"Test User\"}"))
@@ -229,14 +229,14 @@
              (is (not (null result)))
              (is (string= "123456789" (getf result :|id|)))
              (is (string= "test@example.com" (getf result :|email|)))))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-email-not-verified
   "正常系: メール未確認ユーザー（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
                    "{\"id\": \"123\", \"email\": \"test@example.com\", \"verified_email\": false}"))
@@ -244,57 +244,56 @@
              (is (not (null result)))
              ;; verified_emailがfalseでも情報取得可能
              (is (not (getf result :|verified_email|)))))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-invalid-token
   "異常系: 無効なトークン（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
-                   (error 'dexador:http-request-unauthorized
-                          :body "{\"error\": \"invalid_token\"}"
-                          :status 401)))
-           (signals error
+                   (error 'lisp-blog.util.conditions:authentication-error
+                          :message "Invalid token")))
+           (signals lisp-blog.util.conditions:authentication-error
              (get-google-user-info "invalid-token")))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-expired-token
   "異常系: トークン期限切れ（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
-                   (error 'dexador:http-request-unauthorized
-                          :body "{\"error\": \"invalid_token\"}"
-                          :status 401)))
-           (signals error
+                   (error 'lisp-blog.util.conditions:authentication-error
+                          :message "Token expired")))
+           (signals lisp-blog.util.conditions:authentication-error
              (get-google-user-info "expired-token")))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-network-error
   "異常系: ネットワークエラー（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
-                   (error "Network error")))
-           (signals error
+                   (error 'lisp-blog.util.conditions:system-error
+                          :message "Network error")))
+           (signals lisp-blog.util.conditions:system-error
              (get-google-user-info "token")))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-partial-info
   "エッジケース: 不完全なユーザー情報（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
                    "{\"id\": \"123\"}"))
@@ -303,30 +302,30 @@
              (is (string= "123" (getf result :|id|)))
              ;; emailがない場合はnil
              (is (null (getf result :|email|)))))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-japanese-name
   "エッジケース: 日本語の名前（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
                    "{\"id\": \"123\", \"name\": \"田中太郎\", \"email\": \"tanaka@example.com\"}"))
            (let ((result (get-google-user-info "token")))
              (is (string= "田中太郎" (getf result :|name|)))))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
 
 (test get-google-user-info-with-picture
   "正常系: プロフィール画像URLを含む（モック）"
-  (let ((original-get (symbol-function 'dexador:get)))
+  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
     (unwind-protect
          (progn
-           (setf (symbol-function 'dexador:get)
+           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
                  (lambda (url &rest args)
                    (declare (ignore url args))
                    "{\"id\": \"123\", \"email\": \"test@example.com\", \"picture\": \"https://example.com/photo.jpg\"}"))
            (let ((result (get-google-user-info "token")))
              (is (string= "https://example.com/photo.jpg" (getf result :|picture|)))))
-      (setf (symbol-function 'dexador:get) original-get))))
+      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
