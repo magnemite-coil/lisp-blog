@@ -27,7 +27,8 @@
                    (:file "crypto")
                    (:file "json")
                    (:file "env")
-                   (:file "oauth" :depends-on ("env"))))
+                   (:file "http-client" :depends-on ("conditions"))
+                   (:file "oauth" :depends-on ("env" "http-client"))))
                  (:file "config" :depends-on ("util"))
                  (:file "db" :depends-on ("config"))
                  (:module "model"
