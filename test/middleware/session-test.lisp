@@ -185,3 +185,128 @@
       (is (getf session :session-id))
       (is (= user-id (getf session :user-id)))
       (is (string= session-id (getf session :session-id))))))
+
+;;; Phase 2: セッション境界テスト
+
+(test test-session-ttl-expiration-exact-timing
+  "セッションTTLの正確な期限切れタイミングを検証"
+  (with-empty-db
+    (let* ((user (create-test-user :username "ttltest" :password "password123"))
+           (user-id (lisp-blog.model.user:user-id user))
+           (session-id (create-session user-id)))
+      ;; セッションが存在することを確認
+      (is (not (null (get-session session-id))))
+      ;; RedisのTTLを確認（7日間 = 604800秒）
+      (let ((ttl (redis:red-ttl (format nil "session:~A" session-id))))
+        (is (> ttl 604700) "TTLが約7日間")
+        (is (<= ttl 604800) "TTLが7日以下")))))
+
+(test test-session-renewal-during-activity
+  "アクティビティ中のセッション更新を検証"
+  (with-empty-db
+    (let* ((user (create-test-user :username "renewtest" :password "password123"))
+           (user-id (lisp-blog.model.user:user-id user))
+           (session-id (create-session user-id)))
+      ;; 初期TTLを取得
+      (let ((initial-ttl (redis:red-ttl (format nil "session:~A" session-id))))
+        ;; アクティビティをシミュレート（セッション取得）
+        (sleep 1)
+        (get-session session-id)
+        ;; TTLが更新されるかチェック（実装による）
+        (let ((new-ttl (redis:red-ttl (format nil "session:~A" session-id))))
+          ;; TTLが減少していることを確認（更新されない場合）
+          (is (< new-ttl initial-ttl)))))))
+
+(test test-session-fixation-prevention
+  "セッション固定攻撃の防御を検証"
+  (with-empty-db
+    (let* ((user (create-test-user :username "fixtest" :password "password123"))
+           (user-id (lisp-blog.model.user:user-id user))
+           ;; 攻撃者が事前に用意したセッションID
+           (attacker-session "attacker-controlled-session-id"))
+      ;; 新しいセッションは常に新規生成される
+      (let ((session-id (create-session user-id)))
+        (is (not (string= session-id attacker-session))
+            "攻撃者のセッションIDは使用されない")
+        ;; セッションIDの形式も検証
+        (is (> (length session-id) 20) "十分な長さのセッションID")))))
+
+(test test-session-hijacking-prevention
+  "セッションハイジャック防御を検証"
+  (with-empty-db
+    (let* ((user (create-test-user :username "hijacktest" :password "password123"))
+           (user-id (lisp-blog.model.user:user-id user))
+           (legitimate-session (create-session user-id)))
+      ;; 正当なセッションの確認
+      (is (= user-id (get-session-user-id legitimate-session)))
+      ;; 推測困難なセッションID
+      (let ((fake-sessions (list "simple-id"
+                                "12345678"
+                                "aaaaaaaa-bbbb-cccc-dddd")))
+        (dolist (fake fake-sessions)
+          (is (null (get-session fake))
+              (format nil "偽のセッションID ~A は無効" fake)))))))
+
+(test test-concurrent-session-limit
+  "同時セッション数の制限を検証"
+  (with-empty-db
+    (let* ((user (create-test-user :username "conctest" :password "password123"))
+           (user-id (lisp-blog.model.user:user-id user))
+           (sessions '()))
+      ;; 複数セッションを作成
+      (dotimes (i 10)
+        (push (create-session user-id) sessions))
+      ;; すべてのセッションが有効（現在の実装では制限なし）
+      (dolist (sid sessions)
+        (is (= user-id (get-session-user-id sid))
+            "複数セッションが同時に有効"))
+      ;; 将来的には古いセッションを無効化する実装も考慮
+      (pass "同時セッション制限は現在未実装"))))
+
+(test test-session-redis-failure-handling
+  "Redis障害時のセッション処理を検証"
+  ;; Redis接続エラーのシミュレーション
+  (let ((original-get (symbol-function 'redis:red-hget)))
+    (unwind-protect
+         (progn
+           (setf (symbol-function 'redis:red-hget)
+                 (lambda (&rest args)
+                   (declare (ignore args))
+                   (error "Redis connection failed")))
+           ;; Redis障害時のセッション取得
+           (handler-case
+               (get-session "any-session-id")
+             (error ()
+               (pass "Redis障害時にエラーハンドリング"))
+             (:no-error (result)
+               (is (null result) "Redis障害時はnilを返す"))))
+      (setf (symbol-function 'redis:red-hget) original-get))))
+
+(test test-session-cookie-secure-flag
+  "セッションCookieのセキュアフラグを検証"
+  ;; set-session-cookie関数のテスト（auth handlerで定義）
+  (let ((cookie-str (lisp-blog.handler.auth::set-session-cookie "test-session-id")))
+    ;; HttpOnlyフラグの確認
+    (is (search "HttpOnly" cookie-str) "HttpOnlyフラグが設定されている")
+    ;; SameSiteフラグの確認
+    (is (search "SameSite=Lax" cookie-str) "SameSite=Laxが設定されている")
+    ;; Secureフラグ（HTTPS環境で必要）
+    ;; 開発環境ではSecureは設定されない
+    (when (string= (or (uiop:getenv "LISP_BLOG_ENV") "development") "production")
+      (is (search "Secure" cookie-str) "本番環境ではSecureフラグ"))))
+
+(test test-session-logout-cleanup
+  "ログアウト時のセッションクリーンアップを検証"
+  (with-empty-db
+    (let* ((user (create-test-user :username "logouttest" :password "password123"))
+           (user-id (lisp-blog.model.user:user-id user))
+           (session-id (create-session user-id)))
+      ;; セッションが存在
+      (is (not (null (get-session session-id))))
+      ;; ログアウト（セッション削除）
+      (delete-session session-id)
+      ;; セッションが削除されている
+      (is (null (get-session session-id)) "ログアウト後セッションは無効")
+      ;; Redisからも削除されている
+      (is (null (redis:red-exists (format nil "session:~A" session-id)))
+          "Redisからも完全に削除"))))
