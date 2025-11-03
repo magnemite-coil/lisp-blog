@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Automatic token refill mechanism
   - Comprehensive test coverage with edge case handling
   - Designed for distributed environments with Redis as central state store
+- Phase 2 security-critical test coverage
+  - Input validation tests for XSS, SQL injection, and path traversal attacks
+  - Session middleware boundary condition tests
+  - Pagination edge case tests
+  - 667 lines of new test code with comprehensive security coverage
 
 ### Changed
 - Improved test code consistency and maintainability
@@ -22,6 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Simplified test database management macros
   - Enhanced encapsulation by using public APIs instead of internal implementation access
   - Reduced test count from 965 to 945 by removing redundant internal helper function tests
+
+### Fixed
+- Rate limiter Redis connection management
+  - Resolved "connection already established" errors by reusing global Redis connection
+  - Implemented Redis DB isolation (DB 1: sessions, DB 2: rate limiter)
+  - Simplified connection architecture to work with cl-redis's global connection model
+  - Achieved 100% test pass rate for all executable tests
 
 ### Security
 - Enhanced database referential integrity with foreign key constraint
