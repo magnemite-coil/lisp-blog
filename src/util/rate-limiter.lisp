@@ -38,7 +38,10 @@
 ;;; グローバル設定
 
 (defparameter *rate-limiter-connection* nil
-  "レート制限用のRedis接続")
+  "レート制限用のRedis接続（グローバルRedis接続を使用）")
+
+(defparameter *rate-limiter-db* 2
+  "Rate Limiter用のRedis DB番号（デフォルト: 2）")
 
 (defparameter *token-refill-rate* 1
   "トークンの補充レート（トークン/秒）")
@@ -102,16 +105,29 @@ return {allowed, remaining, reset_time}
 
 ;;; Redis接続管理
 
-(defun connect-rate-limiter (&key (host "127.0.0.1") (port 6379))
-  "レート制限用のRedis接続を確立"
-  (setf *rate-limiter-connection*
-        (redis:connect :host host :port port)))
+(defun connect-rate-limiter (&key (host "127.0.0.1") (port 6379) (db *rate-limiter-db*))
+  "レート制限用のRedis接続を確立（グローバル接続を使用）"
+  ;; グローバル接続が既に存在する場合はそれを使用
+  (if redis::*connection*
+      (progn
+        (setf *rate-limiter-connection* redis::*connection*)
+        ;; 指定されたDBに切り替え
+        (redis:red-select db)
+        (format t "~&Rate limiter using existing Redis connection (DB ~A)~%" db))
+      ;; グローバル接続がない場合は新規作成
+      (progn
+        (setf *rate-limiter-connection*
+              (redis:connect :host host :port port))
+        (redis:red-select db)
+        (format t "~&Rate limiter created new Redis connection (DB ~A)~%" db))))
 
 (defun disconnect-rate-limiter ()
-  "レート制限用のRedis接続を切断"
-  (when *rate-limiter-connection*
-    (redis:disconnect *rate-limiter-connection*)
-    (setf *rate-limiter-connection* nil)))
+  "レート制限用のRedis接続を切断（グローバル接続は切断しない）"
+  ;; グローバル接続と同じ場合は切断しない
+  (when (and *rate-limiter-connection*
+             (not (eq *rate-limiter-connection* redis::*connection*)))
+    (redis:disconnect *rate-limiter-connection*))
+  (setf *rate-limiter-connection* nil))
 
 (defun ensure-connection ()
   "Redis接続を確認し、必要なら再接続"
@@ -155,8 +171,7 @@ return {allowed, remaining, reset_time}
   (ensure-connection)
   (let* ((key (make-rate-limit-key identifier window))
          (now (timestamp-to-unix (now)))
-         (result (redis:red-eval *rate-limiter-connection*
-                                *lua-consume-tokens*
+         (result (redis:red-eval *lua-consume-tokens*
                                 1  ; number of keys
                                 key
                                 limit
@@ -216,7 +231,7 @@ return {allowed, remaining, reset_time}
   (ensure-connection)
   (let* ((key (make-rate-limit-key identifier window))
          (now (timestamp-to-unix (now)))
-         (bucket (redis:red-hmget *rate-limiter-connection* key "tokens" "last_refill"))
+         (bucket (redis:red-hmget key "tokens" "last_refill"))
          (tokens (or (and (first bucket)
                          (parse-integer (first bucket) :junk-allowed t))
                     limit))
@@ -243,7 +258,7 @@ return {allowed, remaining, reset_time}
      t（成功時）"
   (ensure-connection)
   (let ((key (make-rate-limit-key identifier window)))
-    (redis:red-del *rate-limiter-connection* key))
+    (redis:red-del key))
   t)
 
 ;;; ユーティリティ関数
@@ -253,19 +268,19 @@ return {allowed, remaining, reset_time}
 
    注: RedisのEXPIREで自動削除されるため、通常は不要"
   (ensure-connection)
-  (let ((keys (redis:red-keys *rate-limiter-connection* pattern)))
+  (let ((keys (redis:red-keys pattern)))
     (dolist (key keys)
-      (unless (redis:red-ttl *rate-limiter-connection* key)
-        (redis:red-del *rate-limiter-connection* key)))))
+      (unless (redis:red-ttl key)
+        (redis:red-del key)))))
 
 (defun get-bucket-stats ()
   "現在のバケット統計を取得（デバッグ用）"
   (ensure-connection)
-  (let ((keys (redis:red-keys *rate-limiter-connection* "rate:*")))
+  (let ((keys (redis:red-keys "rate:*")))
     (format t "~&Active rate limit buckets: ~A~%" (length keys))
     (dolist (key (subseq keys 0 (min 10 (length keys))))
-      (let ((ttl (redis:red-ttl *rate-limiter-connection* key))
-            (data (redis:red-hgetall *rate-limiter-connection* key)))
+      (let ((ttl (redis:red-ttl key))
+            (data (redis:red-hgetall key)))
         (format t "  ~A: TTL=~A, Data=~A~%" key ttl data)))))
 
 ;;; テスト用ヘルパー

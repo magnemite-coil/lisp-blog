@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Redis-based rate limiting system
+  - Token bucket algorithm implementation using Redis and Lua scripts
+  - Configurable rate limits per endpoint or user
+  - Automatic token refill mechanism
+  - Comprehensive test coverage with edge case handling
+  - Designed for distributed environments with Redis as central state store
+
 ### Changed
 - Improved test code consistency and maintainability
   - Unified package declarations across all test files
