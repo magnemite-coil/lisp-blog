@@ -29,6 +29,8 @@
   (:import-from :lack.request
                 :request-body-parameters
                 :request-cookies)
+  (:import-from :lisp-blog.util.env
+                :get-env)
   (:export :register-handler
            :login-handler
            :logout-handler
@@ -48,10 +50,19 @@
         :|created_at| (format nil "~A" (user-created-at user))))
 
 (defun set-session-cookie (session-id)
-  "セッションIDをCookieに設定"
-  (format nil "session_id=~A; Path=/; HttpOnly; SameSite=Lax; Max-Age=~A"
-          session-id
-          (* 7 24 60 60))) ; 7日間
+  "セッションIDをCookieに設定
+
+   本番環境（PRODUCTION_MODE=true）では Secure 属性を追加し、
+   HTTPS通信のみでクッキーを送信するようにする。"
+  (let ((base-cookie (format nil "session_id=~A; Path=/; HttpOnly; SameSite=Lax; Max-Age=~A"
+                             session-id
+                             (* 7 24 60 60)))  ; 7日間
+        (production-mode (get-env "PRODUCTION_MODE")))
+    (if (and production-mode
+             (or (string-equal production-mode "true")
+                 (string-equal production-mode "1")))
+        (format nil "~A; Secure" base-cookie)
+        base-cookie)))
 
 (defun get-session-id-from-cookies (cookies)
   "CookieからセッションIDを取得"
