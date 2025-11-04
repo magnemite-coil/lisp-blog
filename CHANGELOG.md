@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Authentication handler validation tests (Phase 2-1)
+  - Username length validation (3-50 characters)
+  - Password length validation (8-255 characters)
+  - Username character validation (alphanumeric and underscore only)
+  - Improved test coverage for input validation edge cases
+  - Added 4 new test cases to auth handler test suite
 - Test coverage measurement infrastructure
   - Created `scripts/run-coverage.lisp` for automated sb-cover execution
   - Created `scripts/run-coverage.sh` for convenient coverage measurement
