@@ -26,6 +26,7 @@
                    (:file "error" :depends-on ("conditions"))
                    (:file "crypto")
                    (:file "json")
+                   (:file "validation" :depends-on ("conditions"))
                    (:file "env")
                    (:file "http-client" :depends-on ("conditions"))
                    (:file "oauth" :depends-on ("env" "http-client"))

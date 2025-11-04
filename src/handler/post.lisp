@@ -45,6 +45,9 @@
                 :authorization-error
                 :resource-not-found-error
                 :business-logic-error)
+  (:import-from :lisp-blog.util.validation
+                :safe-parse-integer
+                :safe-parse-positive-integer)
   (:import-from :jonathan
                 :parse)
   (:import-from :lack.request
@@ -131,12 +134,12 @@
      - pagination-enabled: ページネーションが有効か（boolean）"
   (let* ((page-str (get-query-param params "page"))
          (per-page-str (get-query-param params "per_page"))
-         (page (when page-str
-                 (handler-case (parse-integer page-str)
-                   (error () nil))))
-         (per-page (when per-page-str
-                     (handler-case (parse-integer per-page-str)
-                       (error () nil)))))
+         (page (handler-case
+                   (safe-parse-integer page-str :field "page")
+                 (validation-error () nil)))
+         (per-page (handler-case
+                       (safe-parse-positive-integer per-page-str :field "per_page")
+                     (validation-error () nil))))
     (values
       (or page 1)
       per-page
@@ -158,7 +161,7 @@
      "per_page must be greater than 0")
     ((and per-page (> per-page 100))
      "per_page must be less than or equal to 100")
-    ((and (> page 1) (> total 0))
+    ((and (> page 1) (> total 0) per-page)
      (let ((total-pages (ceiling total per-page)))
        (when (> page total-pages)
          (format nil "Page ~A does not exist (max: ~A)" page total-pages))))
@@ -173,7 +176,7 @@
      total: 総記事数
 
    戻り値: plist形式のメタデータ"
-  (let ((total-pages (ceiling total per-page)))
+  (let ((total-pages (if per-page (ceiling total per-page) 0)))
     (list :|page| page
           :|per_page| per-page
           :|total| total
@@ -336,7 +339,7 @@
 
    params: リクエストパラメータ"
   (handler-case
-      (let* ((post-id (parse-integer (getf params :|id|)))
+      (let* ((post-id (safe-parse-positive-integer (getf params :|id|) :field "id"))
              (post (get-post-by-id post-id)))
 
         (unless post
@@ -396,7 +399,7 @@
                 (list status headers (list json)))))
 
           ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
+          (let* ((post-id (safe-parse-positive-integer (getf params :|id|) :field "id"))
                  (post (get-post-by-id post-id)))
 
             (unless post
@@ -461,7 +464,7 @@
                 (list status headers (list json)))))
 
           ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
+          (let* ((post-id (safe-parse-positive-integer (getf params :|id|) :field "id"))
                  (post (get-post-by-id post-id)))
 
             (unless post
@@ -513,7 +516,7 @@
                 (list status headers (list json)))))
 
           ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
+          (let* ((post-id (safe-parse-positive-integer (getf params :|id|) :field "id"))
                  (post (get-post-by-id post-id)))
 
             (unless post
@@ -565,7 +568,7 @@
                 (list status headers (list json)))))
 
           ;; 投稿取得
-          (let* ((post-id (parse-integer (getf params :|id|)))
+          (let* ((post-id (safe-parse-positive-integer (getf params :|id|) :field "id"))
                  (post (get-post-by-id post-id)))
 
             (unless post
