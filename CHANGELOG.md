@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Test coverage measurement infrastructure
+  - Created `scripts/run-coverage.lisp` for automated sb-cover execution
+  - Created `scripts/run-coverage.sh` for convenient coverage measurement
+  - HTML coverage reports now generated in `/tmp/coverage/`
+  - All 24 test suites now explicitly executed in `test/setup.lisp`
+  - Improved test execution from partial coverage to comprehensive suite execution
 - Redis-based rate limiting system
   - Token bucket algorithm implementation using Redis and Lua scripts
   - Configurable rate limits per endpoint or user
