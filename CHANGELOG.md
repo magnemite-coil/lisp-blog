@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Critical security bug fixes identified through SB-COVER analysis
+  - Fixed rate limit middleware not enforcing limits (DDoS vulnerability)
+  - Fixed middleware chain application in server startup
+  - Fixed Redis disconnect API calls to use correct cl-redis function
+  - Improved connection management to prevent resource leaks
+
 ### Added
 - Authentication handler validation tests (Phase 2-1)
   - Username length validation (3-50 characters)

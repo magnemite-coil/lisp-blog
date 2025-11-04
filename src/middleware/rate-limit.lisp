@@ -196,13 +196,20 @@
                                    :limit limit
                                    :window window
                                    :cost 1)
-                ;; 許可された場合、アプリケーションを実行
-                (let ((response (funcall app env)))
-                  ;; レスポンスにヘッダーを追加
-                  (destructuring-bind (status headers body) response
-                    (list status
-                          (add-rate-limit-headers headers limit remaining reset-time)
-                          body))))
+                ;; allowedフラグをチェック
+                (if allowed
+                    ;; 許可された場合、アプリケーションを実行
+                    (let ((response (funcall app env)))
+                      ;; レスポンスにヘッダーを追加
+                      (destructuring-bind (status headers body) response
+                        (list status
+                              (add-rate-limit-headers headers limit remaining reset-time)
+                              body)))
+                    ;; 拒否された場合、429エラーを返す
+                    (let* ((headers `(("Content-Type" . "application/json")))
+                           (headers-with-limit (add-rate-limit-headers headers limit 0 reset-time))
+                           (body (format nil "{\"error\":\"Too Many Requests\",\"message\":\"Rate limit exceeded\"}")))
+                      (list 429 headers-with-limit (list body)))))
             ;; レート制限超過
             (rate-limit-exceeded (e)
               (make-error-response e))))))))
