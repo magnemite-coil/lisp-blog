@@ -36,6 +36,7 @@
                 :auth-error-response
                 :resource-error-response
                 :business-error-response
+                :system-error-response
                 :condition-to-response
                 :log-error)
   (:import-from :lisp-blog.util.conditions
@@ -225,10 +226,10 @@
                   (json-success (post-to-json post) :status 201)
                 (list status headers (list json)))))))
     (error (e)
-      (format t "Create post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error (format nil "Failed to create post: ~A" e) :status 400)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "create-post-handler")))
+        (multiple-value-bind (json status headers)
+            (system-error-response :internal "Failed to create post. Please try again later.")
+          (list status headers (list json))))))
 
 (defun list-posts-handler (params)
   "GET /api/posts - 投稿一覧取得（ページネーション対応）
@@ -320,10 +321,10 @@
                                                posts))
                        (list status headers (list json))))))))))
     (error (e)
-      (format t "List posts error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error "Failed to list posts" :status 400)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "list-posts-handler")))
+        (multiple-value-bind (json status headers)
+            (system-error-response :internal "Failed to retrieve posts. Please try again later.")
+          (list status headers (list json))))))))
 
 (defun get-post-handler (params)
   "GET /api/posts/:id - 投稿詳細取得
@@ -367,10 +368,10 @@
             (json-success (post-to-json post (get-username-by-user-id (post-user-id post))))
           (list status headers (list json))))
     (error (e)
-      (format t "Get post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error "Failed to get post" :status 400)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "get-post-handler")))
+        (multiple-value-bind (json status headers)
+            (system-error-response :internal "Failed to retrieve post. Please try again later.")
+          (list status headers (list json)))))))
 
 (defun update-post-handler (params)
   "PUT /api/posts/:id - 投稿更新
@@ -435,10 +436,10 @@
                   (json-success (post-to-json post))
                 (list status headers (list json)))))))
     (error (e)
-      (format t "Update post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error (format nil "Failed to update post: ~A" e) :status 400)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "update-post-handler")))
+        (multiple-value-bind (json status headers)
+            (system-error-response :internal "Failed to update post. Please try again later.")
+          (list status headers (list json)))))))
 
 (defun delete-post-handler (params)
   "DELETE /api/posts/:id - 投稿削除
@@ -486,10 +487,10 @@
                 (json-success nil :message "Post deleted successfully")
               (list status headers (list json))))))
     (error (e)
-      (format t "Delete post error: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error "Failed to delete post" :status 400)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "delete-post-handler")))
+        (multiple-value-bind (json status headers)
+            (system-error-response :internal "Failed to delete post. Please try again later.")
+          (list status headers (list json)))))))
 
 (defun publish-post-handler (params)
   "PUT /api/posts/:id/publish - 下書き公開
