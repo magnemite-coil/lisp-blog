@@ -8,10 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- Input validation improvements for pagination and post handlers
-  - Fixed pagination validation to handle nil per_page parameter correctly
-  - Replaced direct parse-integer calls with safe parsing functions
+- Phase 2 High Priority bug fixes (Input validation and edge cases)
+  - Fixed pagination validation to handle nil per_page parameter correctly (Bug #4)
+  - Replaced direct parse-integer calls with safe parsing functions (Bug #5)
+  - Enhanced IP normalization to handle IPv6 localhost variants (Bug #6)
   - Added validation-error condition handling for invalid integer inputs
+  - Created safe-parse-integer and safe-parse-positive-integer utility functions
+  - IP addresses ::1, ::ffff:127.0.0.1, 0:0:0:0:0:0:0:1 now normalized to 127.0.0.1
+  - Nil and empty string IP addresses now normalized to "unknown"
 
 ### Security
 - Improved session cookie security
