@@ -126,7 +126,10 @@ return {allowed, remaining, reset_time}
   ;; グローバル接続と同じ場合は切断しない
   (when (and *rate-limiter-connection*
              (not (eq *rate-limiter-connection* redis::*connection*)))
-    (redis:red-quit))
+    (handler-case
+        (redis:red-quit *rate-limiter-connection*)
+      (error (e)
+        (format t "Warning: Failed to disconnect rate limiter Redis: ~A~%" e))))
   (setf *rate-limiter-connection* nil))
 
 (defun ensure-connection ()
