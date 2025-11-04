@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Input validation improvements for pagination and post handlers
+  - Fixed pagination validation to handle nil per_page parameter correctly
+  - Replaced direct parse-integer calls with safe parsing functions
+  - Added validation-error condition handling for invalid integer inputs
+
 ### Security
 - Improved session cookie security
   - Session cookies now include Secure attribute in production mode
