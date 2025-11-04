@@ -178,6 +178,31 @@
     (signals lisp-blog.util.conditions:validation-error
       (lisp-blog.service.auth:register-user "testuser" ""))))
 
+(test register-handler-username-too-short
+  "register-handler: usernameが3文字未満の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user "ab" "password123"))))
+
+(test register-handler-username-too-long
+  "register-handler: usernameが50文字超の場合はvalidation-error"
+  (with-empty-db
+    (let ((long-username (make-string 51 :initial-element #\a)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.auth:register-user long-username "password123")))))
+
+(test register-handler-password-too-short
+  "register-handler: passwordが8文字未満の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user "testuser" "pass123"))))
+
+(test register-handler-invalid-username-chars
+  "register-handler: usernameに無効な文字が含まれる場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user "test@user" "password123"))))
+
 (test login-handler-empty-username
   "login-handler: usernameが空文字列の場合はauthentication-error"
   (with-empty-db
