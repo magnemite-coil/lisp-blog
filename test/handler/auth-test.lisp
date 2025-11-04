@@ -119,6 +119,42 @@
 
 ;;; エラーハンドリングのテスト
 
+;;; パラメータ検証テスト（Phase 2-1: 優先度1）
+
+(test register-handler-missing-username
+  "register-handler: usernameが未指定の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user nil "password123"))))
+
+(test register-handler-missing-password
+  "register-handler: passwordが未指定の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user "testuser" nil))))
+
+(test register-handler-missing-both
+  "register-handler: usernameとpasswordが両方未指定の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user nil nil))))
+
+(test login-handler-missing-username
+  "login-handler: usernameが未指定の場合はauthentication-error"
+  (with-empty-db
+    ;; usernameなしでログイン試行（nilはfind-daoで見つからずauthentication-error）
+    (signals lisp-blog.util.conditions:authentication-error
+      (lisp-blog.service.auth:authenticate-user nil "password123"))))
+
+(test login-handler-missing-password
+  "login-handler: passwordが未指定の場合は型エラーまたはauthentication-error"
+  (with-empty-db
+    ;; ユーザーを事前に登録
+    (lisp-blog.service.auth:register-user "existing" "password123")
+    ;; passwordなしでログイン試行（verify-passwordでエラー）
+    (signals error
+      (lisp-blog.service.auth:authenticate-user "existing" nil))))
+
 (test register-flow-duplicate-username
   "重複ユーザー名でのエラー"
   (with-empty-db
@@ -128,6 +164,36 @@
     (signals lisp-blog.util.conditions:resource-conflict-error
       (lisp-blog.service.auth:register-user "duplicate" "password456"))))
 
+;;; 入力検証テスト（Phase 2-1: 優先度2）
+
+(test register-handler-empty-username
+  "register-handler: usernameが空文字列の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user "" "password123"))))
+
+(test register-handler-empty-password
+  "register-handler: passwordが空文字列の場合はvalidation-error"
+  (with-empty-db
+    (signals lisp-blog.util.conditions:validation-error
+      (lisp-blog.service.auth:register-user "testuser" ""))))
+
+(test login-handler-empty-username
+  "login-handler: usernameが空文字列の場合はauthentication-error"
+  (with-empty-db
+    ;; 空文字列のusernameはfind-daoで見つからずauthentication-error
+    (signals lisp-blog.util.conditions:authentication-error
+      (lisp-blog.service.auth:authenticate-user "" "password123"))))
+
+(test login-handler-empty-password
+  "login-handler: passwordが空文字列の場合はauthentication-error"
+  (with-empty-db
+    ;; ユーザーを事前に登録
+    (lisp-blog.service.auth:register-user "testuser" "password123")
+    ;; 空文字列のパスワードはverify-passwordで失敗しauthentication-error
+    (signals lisp-blog.util.conditions:authentication-error
+      (lisp-blog.service.auth:authenticate-user "testuser" ""))))
+
 (test login-flow-invalid-credentials
   "無効な認証情報でのエラー"
   (with-empty-db
@@ -136,6 +202,22 @@
     ;; 間違ったパスワードでログイン - Conditionを投げる
     (signals lisp-blog.util.conditions:authentication-error
       (lisp-blog.service.auth:authenticate-user "credtest" "wrongpassword"))))
+
+;;; セッション管理テスト（Phase 2-1: 優先度3）
+
+(test me-handler-no-session-cookie
+  "me-handler: セッションCookieが存在しない場合はnilを返す"
+  (with-empty-db
+    ;; セッションIDなし（Cookieなし）でユーザー取得
+    (let ((user (lisp-blog.service.auth:get-user-by-session nil)))
+      (is (null user)))))
+
+(test logout-handler-invalid-session
+  "logout-handler: 無効なセッションIDでログアウトしてもエラーにならない"
+  (with-empty-db
+    ;; 無効なセッションIDでログアウト（エラーを起こさない）
+    (finishes
+      (lisp-blog.middleware.session:delete-session "nonexistent-session-id"))))
 
 (test me-flow-invalid-session
   "無効なセッションでのエラー"
