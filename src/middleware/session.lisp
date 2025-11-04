@@ -32,7 +32,7 @@
 (defun disconnect-redis ()
   "Redis接続を切断"
   (when *redis-connection*
-    (redis:disconnect *redis-connection*)
+    (redis:red-quit)
     (setf *redis-connection* nil)))
 
 ;;; セッションID生成

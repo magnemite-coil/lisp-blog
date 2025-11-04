@@ -126,7 +126,7 @@ return {allowed, remaining, reset_time}
   ;; グローバル接続と同じ場合は切断しない
   (when (and *rate-limiter-connection*
              (not (eq *rate-limiter-connection* redis::*connection*)))
-    (redis:disconnect *rate-limiter-connection*))
+    (redis:red-quit))
   (setf *rate-limiter-connection* nil))
 
 (defun ensure-connection ()
