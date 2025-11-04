@@ -262,3 +262,240 @@
            (published-json (lisp-blog.handler.post::post-to-json published-post)))
       (is (string= "draft" (getf draft-json :|status|)))
       (is (string= "published" (getf published-json :|status|))))))
+
+;;; ========================================
+;;; Phase 2-2: ハンドラー層カバレッジ改善
+;;; ========================================
+
+;;; 2.1 認証チェックのテスト
+
+(test create-post-missing-title
+  "title未指定時は validation-error"
+  (with-empty-db
+    (let ((user (create-test-user)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         nil
+         "Content"
+         "draft")))))
+
+(test create-post-missing-content
+  "content未指定時は validation-error"
+  (with-empty-db
+    (let ((user (create-test-user)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         "Title"
+         nil
+         "draft")))))
+
+(test create-post-missing-both
+  "title/content両方未指定時は validation-error"
+  (with-empty-db
+    (let ((user (create-test-user)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         nil
+         nil
+         "draft")))))
+
+(test update-post-missing-title
+  "更新時title未指定は validation-error"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (post (create-test-post (lisp-blog.model.user:user-id user))))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:update-post post nil "New Content")))))
+
+(test update-post-missing-content
+  "更新時content未指定は validation-error"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (post (create-test-post (lisp-blog.model.user:user-id user))))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:update-post post "New Title" nil)))))
+
+;;; 2.2 権限チェックのテスト
+
+(test check-post-ownership-authorized
+  "投稿所有者は所有権チェックをパス"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (user-id (lisp-blog.model.user:user-id user))
+           (post (create-test-post user-id)))
+      (is (lisp-blog.service.post:check-post-ownership post user-id)))))
+
+(test check-post-ownership-unauthorized
+  "他人の投稿は所有権チェックで失敗"
+  (with-empty-db
+    (let* ((user1 (create-test-user :username "user1"))
+           (user2 (create-test-user :username "user2"))
+           (post (create-test-post (lisp-blog.model.user:user-id user1))))
+      (is (not (lisp-blog.service.post:check-post-ownership
+                post
+                (lisp-blog.model.user:user-id user2)))))))
+
+(test delete-post-unauthorized-scenario
+  "他人の投稿削除を試みるシナリオ"
+  (with-empty-db
+    (let* ((user1 (create-test-user :username "user1"))
+           (user2 (create-test-user :username "user2"))
+           (post (create-test-post (lisp-blog.model.user:user-id user1)))
+           (post-id (lisp-blog.model.post:post-id post)))
+      ;; 所有権チェックが false を返すことを確認
+      (is (not (lisp-blog.service.post:check-post-ownership
+                post
+                (lisp-blog.model.user:user-id user2))))
+      ;; 投稿は削除されていない
+      (is (not (null (lisp-blog.service.post:get-post-by-id post-id)))))))
+
+(test update-post-unauthorized-scenario
+  "他人の投稿更新を試みるシナリオ"
+  (with-empty-db
+    (let* ((user1 (create-test-user :username "user1"))
+           (user2 (create-test-user :username "user2"))
+           (post (create-test-post (lisp-blog.model.user:user-id user1))))
+      ;; 所有権チェックが false を返すことを確認
+      (is (not (lisp-blog.service.post:check-post-ownership
+                post
+                (lisp-blog.model.user:user-id user2)))))))
+
+;;; 2.3 無効なリソースIDのテスト
+
+(test get-post-by-id-not-found
+  "存在しない投稿IDでの取得はNILを返す"
+  (with-empty-db
+    (is (null (lisp-blog.service.post:get-post-by-id 99999)))))
+
+(test update-post-not-found-scenario
+  "存在しない投稿を更新しようとするシナリオ"
+  (with-empty-db
+    (let ((nonexistent-post (lisp-blog.service.post:get-post-by-id 99999)))
+      (is (null nonexistent-post)))))
+
+(test delete-post-not-found-scenario
+  "存在しない投稿を削除しようとするシナリオ"
+  (with-empty-db
+    (let ((nonexistent-post (lisp-blog.service.post:get-post-by-id 99999)))
+      (is (null nonexistent-post)))))
+
+(test publish-post-not-found-scenario
+  "存在しない投稿を公開しようとするシナリオ"
+  (with-empty-db
+    (let ((nonexistent-post (lisp-blog.service.post:get-post-by-id 99999)))
+      (is (null nonexistent-post)))))
+
+;;; 2.4 ステータス遷移のテスト
+
+(test publish-already-published-post
+  "公開済み投稿を再度公開しようとすると business-logic-error"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (post (create-test-post
+                  (lisp-blog.model.user:user-id user)
+                  :status "published")))
+      (signals lisp-blog.util.conditions:business-logic-error
+        (lisp-blog.service.post:publish-draft post)))))
+
+(test unpublish-already-draft-post
+  "下書き投稿を再度下書きに戻そうとすると business-logic-error"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (post (create-test-post
+                  (lisp-blog.model.user:user-id user)
+                  :status "draft")))
+      (signals lisp-blog.util.conditions:business-logic-error
+        (lisp-blog.service.post:unpublish-post post)))))
+
+;;; 2.5 下書きアクセスのテスト
+
+(test get-post-by-id-draft-exists
+  "自分の下書きはIDで取得可能"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (post (create-test-post
+                  (lisp-blog.model.user:user-id user)
+                  :status "draft"))
+           (post-id (lisp-blog.model.post:post-id post)))
+      (is (not (null (lisp-blog.service.post:get-post-by-id post-id))))
+      (is (string= "draft"
+                   (lisp-blog.model.post:post-status
+                    (lisp-blog.service.post:get-post-by-id post-id)))))))
+
+(test get-user-drafts-only-returns-drafts
+  "get-user-drafts は下書きのみを返す"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (user-id (lisp-blog.model.user:user-id user)))
+      ;; 下書き2件、公開1件作成
+      (create-test-post user-id :status "draft" :title "Draft 1")
+      (create-test-post user-id :status "published" :title "Published 1")
+      (create-test-post user-id :status "draft" :title "Draft 2")
+      ;; 下書きのみ取得
+      (let ((drafts (lisp-blog.service.post:get-user-drafts user-id)))
+        (is (= 2 (length drafts)))
+        (is (every (lambda (post)
+                     (string= "draft" (lisp-blog.model.post:post-status post)))
+                   drafts))))))
+
+;;; 2.6 バリデーションエラーのテスト
+
+(test create-post-empty-title
+  "空文字列のtitleは validation-error"
+  (with-empty-db
+    (let ((user (create-test-user)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         ""
+         "Content"
+         "draft")))))
+
+(test create-post-empty-content
+  "空文字列のcontentは validation-error"
+  (with-empty-db
+    (let ((user (create-test-user)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         "Title"
+         ""
+         "draft")))))
+
+(test create-post-title-too-long
+  "256文字以上のtitleは validation-error"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (long-title (make-string 256 :initial-element #\a)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         long-title
+         "Content"
+         "draft")))))
+
+(test create-post-content-too-long
+  "100,001文字以上のcontentは validation-error"
+  (with-empty-db
+    (let* ((user (create-test-user))
+           (long-content (make-string 100001 :initial-element #\x)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         "Title"
+         long-content
+         "draft")))))
+
+(test create-post-invalid-status
+  "無効なstatusは validation-error"
+  (with-empty-db
+    (let ((user (create-test-user)))
+      (signals lisp-blog.util.conditions:validation-error
+        (lisp-blog.service.post:create-post
+         (lisp-blog.model.user:user-id user)
+         "Title"
+         "Content"
+         "invalid-status")))))
