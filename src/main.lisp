@@ -51,8 +51,9 @@
   (setf *server* (clack:clackup
                   (lack:builder
                    :session
-                   (rate-limit-middleware
-                    (cors-middleware *app*)))
+                   (rate-limit-middleware)
+                   (cors-middleware)
+                   *app*)
                   :port port
                   :server :woo))
 

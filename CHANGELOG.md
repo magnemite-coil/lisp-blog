@@ -7,7 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Improved session cookie security
+  - Session cookies now include Secure attribute in production mode
+  - HTTPS-only cookie transmission when PRODUCTION_MODE environment variable is set
+
 ### Fixed
+- Fixed middleware chain application in server startup
+  - Rate limiting and CORS middleware now correctly applied
+  - Resolved issue preventing middleware functions from being invoked
+- Improved Redis connection management
+  - Fixed cl-redis disconnect API calls to use correct function signature
+  - Added defensive error handling for graceful connection cleanup
+  - Prevents connection leaks on server shutdown
 - Critical security bug fixes identified through SB-COVER analysis
   - Fixed rate limit middleware not enforcing limits (DDoS vulnerability)
   - Fixed middleware chain application in server startup
