@@ -88,11 +88,32 @@
       "unknown"))
 
 (defun normalize-ip (ip)
-  "IPアドレスを正規化（IPv6の省略形を展開など）"
-  ;; 簡易実装（本番環境では適切なライブラリを使用）
+  "IPアドレスを正規化
+
+   IPv6ローカルホスト表記を IPv4 127.0.0.1 に統一
+   nilまたは空文字列の場合は 'unknown' を返す
+
+   引数:
+     ip - IPアドレス文字列（またはnil）
+
+   戻り値:
+     正規化されたIPアドレス文字列"
   (cond
-    ((string= ip "::1") "127.0.0.1")
-    ((string= ip "localhost") "127.0.0.1")
+    ;; nil または空文字列
+    ((or (null ip) (string= ip ""))
+     "unknown")
+
+    ;; IPv6 localhost の各種表記
+    ((or (string= ip "::1")
+         (string= ip "::ffff:127.0.0.1")
+         (string= ip "0:0:0:0:0:0:0:1"))
+     "127.0.0.1")
+
+    ;; localhost
+    ((string= ip "localhost")
+     "127.0.0.1")
+
+    ;; その他のIPアドレスはそのまま
     (t ip)))
 
 (defun ip-whitelisted-p (ip)
