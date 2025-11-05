@@ -57,14 +57,11 @@
       (fail "validation-errorが発生しなかった"))))
 
 (test safe-parse-integer-with-whitespace
-  "前後の空白を含む文字列でエラー"
-  ;; parse-integerの:junk-allowed nilでは空白も不正とみなす
-  (signals lisp-blog.util.conditions:validation-error
-    (lisp-blog.util.validation:safe-parse-integer " 123 " :field "test"))
-  (signals lisp-blog.util.conditions:validation-error
-    (lisp-blog.util.validation:safe-parse-integer "  456" :field "test"))
-  (signals lisp-blog.util.conditions:validation-error
-    (lisp-blog.util.validation:safe-parse-integer "789  " :field "test")))
+  "前後の空白を含む文字列は自動的にトリムされて正常にパースされる"
+  ;; parse-integerは:junk-allowed nilでも前後の空白を自動的にトリムする
+  (is (= 123 (lisp-blog.util.validation:safe-parse-integer " 123 " :field "test")))
+  (is (= 456 (lisp-blog.util.validation:safe-parse-integer "  456" :field "test")))
+  (is (= 789 (lisp-blog.util.validation:safe-parse-integer "789  " :field "test"))))
 
 (test safe-parse-integer-with-special-characters
   "特殊文字を含む文字列でエラー"
