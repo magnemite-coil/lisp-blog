@@ -7,6 +7,12 @@
            :user-password
            :user-email
            :user-google-id
+           :user-display-name
+           :user-bio
+           :user-avatar-url
+           :user-twitter-url
+           :user-github-url
+           :user-website-url
            :user-created-at
            :user-updated-at))
 (in-package :lisp-blog.model.user)
@@ -30,7 +36,37 @@
               :initarg :google-id
               :initform nil
               :accessor user-google-id
-              :documentation "GoogleユーザーID（OAuth認証用）"))
+              :documentation "GoogleユーザーID（OAuth認証用）")
+   (display-name :col-type (or (:varchar 100) :null)
+                 :initarg :display-name
+                 :initform nil
+                 :accessor user-display-name
+                 :documentation "表示名（未設定時はusernameを使用）")
+   (bio :col-type (or :text :null)
+        :initarg :bio
+        :initform nil
+        :accessor user-bio
+        :documentation "ユーザーの自己紹介（最大500文字）")
+   (avatar-url :col-type (or (:varchar 500) :null)
+               :initarg :avatar-url
+               :initform nil
+               :accessor user-avatar-url
+               :documentation "アバター画像のURL（MinIO/S3）")
+   (twitter-url :col-type (or (:varchar 500) :null)
+                :initarg :twitter-url
+                :initform nil
+                :accessor user-twitter-url
+                :documentation "TwitterプロフィールURL")
+   (github-url :col-type (or (:varchar 500) :null)
+               :initarg :github-url
+               :initform nil
+               :accessor user-github-url
+               :documentation "GitHubプロフィールURL")
+   (website-url :col-type (or (:varchar 500) :null)
+                :initarg :website-url
+                :initform nil
+                :accessor user-website-url
+                :documentation "個人ウェブサイトURL"))
   (:unique-keys username)
   (:documentation "システムユーザーモデル"))
 

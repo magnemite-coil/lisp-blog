@@ -17,6 +17,9 @@
   (:import-from :lisp-blog.handler.oauth
                 :google-auth-start
                 :google-auth-callback)
+  (:import-from :lisp-blog.handler.profile
+                :get-profile-handler
+                :update-profile-handler)
   (:export :*app*))
 (in-package :lisp-blog.web)
 
@@ -62,6 +65,16 @@
 (defroute ("/api/auth/google/callback" :method :GET) (&rest params)
   "GET /api/auth/google/callback - Google OAuth認証コールバック"
   (google-auth-callback params))
+
+;; プロフィールAPI
+
+(defroute ("/api/user/profile" :method :GET) (&rest params)
+  "GET /api/user/profile - プロフィール情報取得"
+  (get-profile-handler))
+
+(defroute ("/api/user/profile" :method :PUT) (&rest params)
+  "PUT /api/user/profile - プロフィール情報更新"
+  (update-profile-handler))
 
 ;; 投稿API
 

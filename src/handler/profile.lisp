@@ -1,0 +1,123 @@
+(in-package :cl-user)
+(defpackage lisp-blog.handler.profile
+  (:use :cl :caveman2)
+  (:import-from :lisp-blog.service.profile
+                :get-user-profile
+                :update-user-profile)
+  (:import-from :lisp-blog.service.auth
+                :get-user-by-session)
+  (:import-from :lisp-blog.util.json
+                :json-success)
+  (:import-from :lisp-blog.util.error
+                :validation-error-response
+                :auth-error-response
+                :resource-error-response
+                :condition-to-response
+                :log-error)
+  (:import-from :lisp-blog.util.conditions
+                :lisp-blog-error
+                :validation-error
+                :authentication-error
+                :resource-not-found-error)
+  (:import-from :lisp-blog.model.user
+                :user-id
+                :user-username
+                :user-display-name
+                :user-bio
+                :user-avatar-url
+                :user-twitter-url
+                :user-github-url
+                :user-website-url
+                :user-created-at
+                :user-updated-at)
+  (:import-from :jonathan
+                :parse)
+  (:import-from :lack.request
+                :request-body-parameters
+                :request-cookies)
+  (:export :get-profile-handler
+           :update-profile-handler))
+(in-package :lisp-blog.handler.profile)
+
+;;; ヘルパー関数
+
+(defun get-json-param (params key)
+  "JSONパラメータから値を取得"
+  (cdr (assoc key params :test #'string=)))
+
+(defun get-session-id ()
+  "Cookieからセッション IDを取得"
+  (let* ((cookies (request-cookies *request*))
+         (session-cookie (cdr (assoc "session_id" cookies :test #'string=))))
+    session-cookie))
+
+(defun require-auth ()
+  "認証が必要なエンドポイントで使用。ユーザーIDを返す。"
+  (let ((session-id (get-session-id)))
+    (unless session-id
+      (error 'authentication-error
+             :message "Not authenticated"))
+    (let ((user-id (get-user-by-session session-id)))
+      (unless user-id
+        (error 'authentication-error
+               :message "Invalid session"))
+      user-id)))
+
+(defun user-to-json (user)
+  "userオブジェクトをJSON用のplistに変換"
+  (list :|id| (user-id user)
+        :|username| (user-username user)
+        :|display_name| (user-display-name user)
+        :|bio| (user-bio user)
+        :|avatar_url| (user-avatar-url user)
+        :|twitter_url| (user-twitter-url user)
+        :|github_url| (user-github-url user)
+        :|website_url| (user-website-url user)
+        :|created_at| (format nil "~A" (user-created-at user))
+        :|updated_at| (format nil "~A" (user-updated-at user))))
+
+;;; ハンドラー
+
+(defun get-profile-handler ()
+  "GET /api/user/profile - ログイン中ユーザーのプロフィールを取得"
+  (handler-case
+      (let* ((user-id (require-auth))
+             (user (get-user-profile user-id)))
+        (json-success (user-to-json user)))
+    (lisp-blog-error (e)
+      (condition-to-response e))
+    (error (e)
+      (log-error e)
+      (list 500
+            '(:content-type "application/json")
+            (list (json-success nil :success nil
+                                :message "Internal server error"))))))
+
+(defun update-profile-handler ()
+  "PUT /api/user/profile - ログイン中ユーザーのプロフィールを更新"
+  (handler-case
+      (let* ((user-id (require-auth))
+             (params (parse (request-body-parameters *request*) :as :alist))
+             (display-name (get-json-param params "display_name"))
+             (bio (get-json-param params "bio"))
+             (avatar-url (get-json-param params "avatar_url"))
+             (twitter-url (get-json-param params "twitter_url"))
+             (github-url (get-json-param params "github_url"))
+             (website-url (get-json-param params "website_url")))
+
+        (let ((updated-user (update-user-profile user-id
+                                                  :display-name display-name
+                                                  :bio bio
+                                                  :avatar-url avatar-url
+                                                  :twitter-url twitter-url
+                                                  :github-url github-url
+                                                  :website-url website-url)))
+          (json-success (user-to-json updated-user))))
+    (lisp-blog-error (e)
+      (condition-to-response e))
+    (error (e)
+      (log-error e)
+      (list 500
+            '(:content-type "application/json")
+            (list (json-success nil :success nil
+                                :message "Internal server error"))))))
