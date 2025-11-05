@@ -15,7 +15,7 @@
                  user-id
                  (format nil "Test Post ~A" i)
                  (format nil "Content for post ~A" i)
-                 published)))
+                 (if published "published" "draft"))))
 
 (defun get-paginated-posts (&key (offset 0) (limit 10))
   "ページネーションパラメータ付きで投稿を取得"
@@ -105,7 +105,7 @@
         (is (= 15 total) "全投稿数は15"))
       ;; 公開投稿のみ
       (let ((published (mito:count-dao 'lisp-blog.model.post:post
-                         :published t)))
+                         :status "published")))
         (is (= 10 published) "公開投稿は10件")))))
 
 (test test-pagination-sort-order-consistency
@@ -120,7 +120,7 @@
                  user-id
                  (format nil "Post ~A" i)
                  "Content"
-                 t)
+                 "published")
                 posts)
           (sleep 0.01))) ; 作成時刻に差をつける
       ;; ページごとに取得
