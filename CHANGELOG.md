@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixed string escaping bug in validation test error messages
 
 ### Fixed
+- Corrected validation test expectations for whitespace handling
+  - Fixed safe-parse-integer-with-whitespace test to match Common Lisp behavior
+  - parse-integer automatically trims leading and trailing whitespace per CLHS
+  - Changed test from expecting errors to expecting successful parsing
+  - validation-tests now achieve 100% pass rate (65/65 checks)
 - Improved test suite stability
   - Removed flaky reset-rate-limit-clears-bucket test that failed intermittently in comprehensive test runs
   - Test passed reliably when run in isolation but exhibited timing-dependent failures in full suite execution
