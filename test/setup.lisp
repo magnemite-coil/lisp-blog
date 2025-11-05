@@ -118,6 +118,10 @@
       (funcall (find-symbol "RUN!" :fiveam)
                (find-symbol "RATE-LIMITER-TESTS" :lisp-blog-test.util.rate-limiter))
     (error (e) (format t "⚠️  rate-limiter-tests skipped: ~A~%" e)))
+  (handler-case
+      (funcall (find-symbol "RUN!" :fiveam)
+               (find-symbol "VALIDATION-TESTS" :lisp-blog-test.util.validation))
+    (error (e) (format t "⚠️  validation-tests skipped: ~A~%" e)))
 
   ;; Integration Tests
   (format t "~%=== Integration Tests ===~%")

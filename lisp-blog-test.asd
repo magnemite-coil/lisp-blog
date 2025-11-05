@@ -17,7 +17,8 @@
                    (:file "env-test")
                    (:file "http-client-test")
                    (:file "oauth-test")
-                   (:file "rate-limiter-test")))
+                   (:file "rate-limiter-test")
+                   (:file "validation-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
                   :components
