@@ -3,15 +3,21 @@
 ;;; テスト用データベース管理
 
 (defmacro with-empty-db (&body body)
-  "完全に空のDBでテストを実行
+  "完全に空のDBでテストを実行（高速なトランザクションロールバック方式）
+
+   8層防御を実装し、トランザクション内でテストを実行します。
+   テスト完了後は自動的にロールバックされるため、高速で安全です。
 
    使用例:
    (test my-test
      (with-empty-db
-       (is (= 0 (length (mito:select-dao 'user))))))"
-  `(progn
-     (cleanup-test-db)
-     (setup-test-tables)
+       (is (= 0 (length (mito:select-dao 'user))))))
+
+   実装:
+   - 内部で with-test-db マクロを使用
+   - トランザクションロールバックによる高速化
+   - 8層防御による安全性確保"
+  `(with-test-db
      ,@body))
 
 ;;; テストデータ作成ヘルパー
