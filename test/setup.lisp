@@ -52,7 +52,14 @@
            :setup-test-environment
            :teardown-test-environment
            :setup-redis-for-test
-           :teardown-redis-for-test))
+           :teardown-redis-for-test
+           ;; 8層防御関連
+           :with-test-db
+           :verify-connected-database
+           :ensure-test-tables-exist
+           :assert-test-database-connection
+           :*allowed-test-db-names*
+           :*forbidden-db-names*))
 (in-package :lisp-blog-test)
 
 ;;; テストスイート定義
@@ -158,10 +165,110 @@
     (redis:red-quit)
     (setf *redis-connection* nil)))
 
+;;; 8層防御: パラメータ定義
+
+(defparameter *allowed-test-db-names* '("lisp_blog_test")
+  "テスト実行で許可されるデータベース名（ホワイトリスト）")
+
+(defparameter *forbidden-db-names* '("blogdb" "lisp_blog" "postgres" "template1" "template0")
+  "テスト実行で絶対に許可されないデータベース名（ブラックリスト）")
+
+;;; 8層防御: 接続検証関数
+
+(defun verify-connected-database ()
+  "現在接続中のデータベース名を検証する（層4: ブラックリスト検証 + 層3: ホワイトリスト検証）
+
+   戻り値:
+     - T: 検証成功
+     - NIL: 検証失敗（エラーをシグナル）
+
+   エラー:
+     - 本番DBに接続している場合はエラーをシグナル"
+  (let* ((conn mito:*connection*)
+         (db-name (dbi:connection-database-name conn)))
+
+    ;; 層4: ブラックリスト検証（最優先）
+    (when (member db-name *forbidden-db-names* :test #'string=)
+      (error "🚨 [8層防御] 本番データベース '~A' への接続を検出しました！テストを中断します。" db-name))
+
+    ;; 層3: ホワイトリスト検証
+    (unless (member db-name *allowed-test-db-names* :test #'string=)
+      (error "🚨 [8層防御] 許可されていないデータベース '~A' に接続しています。許可リスト: ~A"
+             db-name *allowed-test-db-names*))
+
+    ;; 検証成功
+    (format t "✓ [8層防御] データベース接続検証: ~A~%" db-name)
+    t))
+
+(defun ensure-test-tables-exist ()
+  "テスト用テーブルの存在を確認する（層6: テーブル存在確認）
+
+   戻り値:
+     - T: テーブルが存在する
+     - NIL: テーブルが存在しない（エラーをシグナル）"
+  (handler-case
+      (progn
+        ;; userテーブルの存在確認
+        (mito:find-dao 'lisp-blog.model.user:user :id -999)
+        ;; postテーブルの存在確認
+        (mito:find-dao 'lisp-blog.model.post:post :id -999)
+
+        (format t "✓ [8層防御] テーブル存在確認: user, post~%")
+        t)
+    (error (e)
+      (error "🚨 [8層防御] テスト用テーブルが存在しません: ~A" e))))
+
+(defun assert-test-database-connection ()
+  "テスト用データベースへの接続を確認する（複数の層での検証を実行）
+
+   検証内容:
+     - 層3: ホワイトリスト検証
+     - 層4: ブラックリスト検証
+     - 層6: テーブル存在確認"
+  (verify-connected-database)
+  (ensure-test-tables-exist))
+
+;;; 8層防御: トランザクションベースのテスト実行マクロ
+
+(defmacro with-test-db (&body body)
+  "トランザクション内でテストを実行し、完了後に必ずロールバックする
+
+   8層防御の実装:
+     - 層5: 接続後再検証
+     - 層7: トランザクション開始時の再検証
+     - 層8: 保証されたロールバック実行
+
+   使用例:
+     (with-test-db
+       (let ((user (create-test-user)))
+         (is (not (null user)))))
+
+   利点:
+     - トランザクションロールバックによる高速化（DROP TABLE不要）
+     - データの完全な分離（他のテストに影響しない）
+     - 本番DB破壊の防止（複数層での検証）"
+  `(progn
+     ;; 層5: 接続後再検証
+     (verify-connected-database)
+
+     ;; 層7 & 8: トランザクション内で実行 + 保証されたロールバック
+     (dbi:with-transaction mito:*connection*
+       (unwind-protect
+           (progn
+             ;; 層7: トランザクション開始時の再検証
+             (verify-connected-database)
+
+             ;; テスト本体を実行
+             ,@body)
+         ;; 層8: 保証されたロールバック（エラー時でも必ず実行）
+         (dbi:rollback mito:*connection*)))))
+
 ;;; クリーンアップ
 
 (defun cleanup-test-db ()
-  "テスト用DBの全テーブルを削除"
+  "テスト用DBの全テーブルを削除
+
+   注意: この関数は遅いため、個別テストでは with-test-db マクロの使用を推奨"
   (handler-case
       (progn
         (mito:execute-sql "DROP TABLE IF EXISTS \"post\" CASCADE")
@@ -184,12 +291,43 @@
 ;;; テスト初期化・終了処理
 
 (defun setup-test-environment ()
-  "テスト環境全体を初期化"
+  "テスト環境全体を初期化（8層防御を実装）
+
+   8層防御の実装:
+     - 層1: 環境変数の強制設定
+     - 層2: DB名の明示的ハードコード
+     - 層5: 接続後の再検証
+     - 層6: テーブル存在確認"
+  ;; 層1: 環境変数を強制的にテスト用に設定
+  (lisp-blog.util.env:set-env "TEST_DB_NAME" "lisp_blog_test")
+  (lisp-blog.util.env:set-env "TEST_DB_USER" "lisp_blog_test_user")
+  (lisp-blog.util.env:set-env "TEST_DB_PASSWORD" "")
+
+  ;; 層2: DB名を明示的にハードコード（設定ファイルに依存しない）
+  (setf lisp-blog.config:*test-database*
+        (list :postgres
+              :database-name "lisp_blog_test"  ;; ハードコード
+              :username "lisp_blog_test_user"  ;; 専用ユーザー
+              :password ""
+              :host "localhost"
+              :port 5432))
+
+  ;; データベースとRedisに接続
   (connect-test-db)
   (connect-test-redis)
+
+  ;; 層5: 接続後の再検証
+  (verify-connected-database)
+
+  ;; テーブルのクリーンアップと作成
   (cleanup-test-db)
   (cleanup-test-redis)
-  (setup-test-tables))
+  (setup-test-tables)
+
+  ;; 層6: テーブル存在確認
+  (ensure-test-tables-exist)
+
+  (format t "~%✅ [8層防御] テスト環境のセットアップが完了しました~%~%"))
 
 (defun teardown-test-environment ()
   "テスト環境全体をクリーンアップ"
