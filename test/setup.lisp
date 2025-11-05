@@ -299,18 +299,23 @@
      - 層5: 接続後の再検証
      - 層6: テーブル存在確認"
   ;; 層1: 環境変数を強制的にテスト用に設定
-  (lisp-blog.util.env:set-env "TEST_DB_NAME" "lisp_blog_test")
-  (lisp-blog.util.env:set-env "TEST_DB_USER" "lisp_blog_test_user")
-  (lisp-blog.util.env:set-env "TEST_DB_PASSWORD" "")
+  (setf (uiop:getenv "APP_ENV") "test")
+  (setf (uiop:getenv "TEST_MODE") "true")
 
   ;; 層2: DB名を明示的にハードコード（設定ファイルに依存しない）
-  (setf lisp-blog.config:*test-database*
-        (list :postgres
-              :database-name "lisp_blog_test"  ;; ハードコード
-              :username "lisp_blog_test_user"  ;; 専用ユーザー
-              :password ""
-              :host "localhost"
-              :port 5432))
+  (let ((db-name "lisp_blog_test")
+        (username "lisp_blog_test_user")
+        (password "test_password")
+        (host "localhost")
+        (port 5432))
+
+    (setf lisp-blog.config:*test-database*
+          (list :postgres
+                :database-name db-name
+                :username username
+                :password password
+                :host host
+                :port port)))
 
   ;; データベースとRedisに接続
   (connect-test-db)
