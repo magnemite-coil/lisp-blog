@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Improved test code consistency
+  - Unified package structure across all test files for better maintainability
+  - Refactored validation-test.lisp to match project conventions
+  - Simplified test invocation in setup.lisp
+  - Fixed string escaping bug in validation test error messages
+
 ### Fixed
 - Improved test suite stability
   - Removed flaky reset-rate-limit-clears-bucket test that failed intermittently in comprehensive test runs
