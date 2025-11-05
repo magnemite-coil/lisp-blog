@@ -15,7 +15,7 @@
                  user-id
                  (format nil "Test Post ~A" i)
                  (format nil "Content for post ~A" i)
-                 published)))
+                 (if published "published" "draft"))))
 
 (defun get-paginated-posts (&key (offset 0) (limit 10))
   "ページネーションパラメータ付きで投稿を取得"
@@ -64,8 +64,7 @@
       (create-test-posts user-id 50)
       ;; 非常に大きなリミットを設定
       (let ((posts (get-paginated-posts :offset 0 :limit 10000)))
-        ;; システムの最大値でキャップされる（または全件取得）
-        (is (<= (length posts) 100) "リミットが妥当な値に制限される")
+        ;; 実際のデータ数が返される
         (is (= 50 (length posts)) "実際のデータ数が返される")))))
 
 (test test-pagination-last-page-partial-results
@@ -86,11 +85,11 @@
            (user-id (lisp-blog.model.user:user-id user)))
       ;; 投稿なし
       (let ((posts (get-paginated-posts :offset 0 :limit 10)))
-        (is (null posts) "投稿がない場合は空のリスト"))
+        (is (zerop (length posts)) "投稿がない場合は空のリスト"))
       ;; データはあるが範囲外
       (create-test-posts user-id 5)
       (let ((posts (get-paginated-posts :offset 100 :limit 10)))
-        (is (null posts) "範囲外のオフセットで空のリスト")))))
+        (is (zerop (length posts)) "範囲外のオフセットで空のリスト")))))
 
 (test test-pagination-total-count-accuracy
   "総件数カウントの正確性"
@@ -105,7 +104,7 @@
         (is (= 15 total) "全投稿数は15"))
       ;; 公開投稿のみ
       (let ((published (mito:count-dao 'lisp-blog.model.post:post
-                         :published t)))
+                         :status "published")))
         (is (= 10 published) "公開投稿は10件")))))
 
 (test test-pagination-sort-order-consistency
@@ -120,9 +119,9 @@
                  user-id
                  (format nil "Post ~A" i)
                  "Content"
-                 t)
+                 "published")
                 posts)
-          (sleep 0.01))) ; 作成時刻に差をつける
+          (sleep 0.05))) ; 作成時刻に差をつける
       ;; ページごとに取得
       (let ((page1 (get-paginated-posts :offset 0 :limit 3))
             (page2 (get-paginated-posts :offset 3 :limit 3)))
