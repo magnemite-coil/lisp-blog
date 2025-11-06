@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Pagination query sort order consistency
+  - Added secondary sort by ID to ensure deterministic ordering
+  - Fixed issue where posts with same timestamp could appear in random order
+  - Improved user experience by maintaining consistent order across page reloads
+  - Applied to all post listing functions: get-published-posts, get-user-posts, get-user-drafts, get-user-posts-paginated
+  - Enhanced test validation logic to verify both timestamp and ID ordering
+
 ### Added
 - Test database protection with 8-layer defense architecture
   - Layer 1: Environment variable enforcement (APP_ENV=test, TEST_MODE=true)

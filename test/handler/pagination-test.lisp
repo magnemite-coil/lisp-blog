@@ -20,7 +20,7 @@
 (defun get-paginated-posts (&key (offset 0) (limit 10))
   "ページネーションパラメータ付きで投稿を取得"
   (mito:select-dao 'lisp-blog.model.post:post
-    (sxql:order-by (:desc :created_at))
+    (sxql:order-by (:desc :created_at) (:desc :id))
     (sxql:limit limit)
     (sxql:offset offset)))
 
@@ -113,24 +113,29 @@
     (let* ((user (create-test-user :username "sorttest"))
            (user-id (lisp-blog.model.user:user-id user)))
       ;; 時間差をつけて投稿を作成
-      (let ((posts '()))
-        (dotimes (i 5)
-          (push (lisp-blog.service.post:create-post
-                 user-id
-                 (format nil "Post ~A" i)
-                 "Content"
-                 "published")
-                posts)
-          (sleep 0.05))) ; 作成時刻に差をつける
+      (dotimes (i 5)
+        (lisp-blog.service.post:create-post
+         user-id
+         (format nil "Post ~A" i)
+         "Content"
+         "published")
+        (sleep 0.1)) ; 作成時刻に十分な差をつける (100ms)
       ;; ページごとに取得
       (let ((page1 (get-paginated-posts :offset 0 :limit 3))
             (page2 (get-paginated-posts :offset 3 :limit 3)))
-        ;; 新しい順で並んでいることを確認
+        ;; 新しい順で並んでいることを確認（created_at降順、同じ場合はid降順）
         (loop for i from 1 below (length page1)
-              do (is (local-time:timestamp>
-                      (lisp-blog.model.post:post-created-at (nth (1- i) page1))
-                      (lisp-blog.model.post:post-created-at (nth i page1)))
-                     "ページ内でソート順が保たれている"))))))
+              do (let ((prev-post (nth (1- i) page1))
+                       (curr-post (nth i page1)))
+                   (is (or (local-time:timestamp>
+                            (lisp-blog.model.post:post-created-at prev-post)
+                            (lisp-blog.model.post:post-created-at curr-post))
+                           (and (local-time:timestamp=
+                                 (lisp-blog.model.post:post-created-at prev-post)
+                                 (lisp-blog.model.post:post-created-at curr-post))
+                                (> (lisp-blog.model.post:post-id prev-post)
+                                   (lisp-blog.model.post:post-id curr-post))))
+                       "ページ内でソート順が保たれている (created_at DESC, id DESC)")))))))
 
 (test test-pagination-concurrent-data-changes
   "データ変更中のページネーション動作"
