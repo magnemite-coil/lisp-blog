@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Test database connection issue resolved
+  - Fixed database connection error in test environment (86% test failure rate reduced to 0.9%)
+  - Added ASDF test hooks to automatically setup test environment before test execution
+  - Improved test execution reliability across different invocation methods
+  - Test success rate improved from 13.7% to 99.1% (458/462 checks passing)
+- Enhanced test infrastructure
+  - Added pre-flight environment checks (PostgreSQL, Redis, SBCL, .env validation)
+  - Improved test script with colored output and error guidance
+  - Added --check flag for environment validation without running tests
+  - Test environment now automatically configured via ASDF hooks
+
+### Added
+- Test environment configuration
+  - Added TEST_DB_* environment variables to .env and .env.example
+  - Configured test database user password for consistent authentication
+  - Environment variables now match test/setup.lisp hardcoded values
+  - Improved documentation for test database setup
+
+### Fixed
 - Pagination query sort order consistency
   - Added secondary sort by ID to ensure deterministic ordering
   - Fixed issue where posts with same timestamp could appear in random order

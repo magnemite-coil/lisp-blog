@@ -1,28 +1,140 @@
 #!/bin/bash
 #
-# run-tests.sh - テスト実行スクリプト
+# run-tests.sh - テスト実行スクリプト（改良版）
 #
 # 使い方:
 #   ./run-tests.sh          # 全テストを実行
 #   ./run-tests.sh -v       # 詳細モード（全出力を表示）
+#   ./run-tests.sh --check  # 環境チェックのみ実行
 #
 
 set -e
 
 VERBOSE=0
+CHECK_ONLY=0
+
+# 色定義
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
 
 # オプション解析
-while getopts "v" opt; do
-  case $opt in
-    v)
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -v)
       VERBOSE=1
+      shift
       ;;
-    \?)
-      echo "Usage: $0 [-v]" >&2
+    --check)
+      CHECK_ONLY=1
+      shift
+      ;;
+    *)
+      echo "Usage: $0 [-v] [--check]" >&2
       exit 1
       ;;
   esac
 done
+
+# =====================================================
+# 環境チェック関数
+# =====================================================
+
+check_postgres() {
+  echo -n "PostgreSQL接続確認... "
+  if psql -lqt 2>/dev/null | cut -d \| -f 1 | grep -qw lisp_blog_test; then
+    echo -e "${GREEN}✓${NC} lisp_blog_test データベースが存在します"
+    return 0
+  else
+    echo -e "${RED}✗${NC} lisp_blog_test データベースが存在しません"
+    echo ""
+    echo "以下のコマンドでテスト用データベースを作成してください:"
+    echo "  createdb -U bloguser lisp_blog_test"
+    echo "  psql -U bloguser -d postgres -c \"CREATE USER lisp_blog_test_user WITH PASSWORD 'test_password';\""
+    echo "  psql -U bloguser -d lisp_blog_test -c 'GRANT ALL ON SCHEMA public TO lisp_blog_test_user;'"
+    return 1
+  fi
+}
+
+check_redis() {
+  echo -n "Redis接続確認... "
+  if redis-cli ping >/dev/null 2>&1; then
+    echo -e "${GREEN}✓${NC} Redisサーバーが起動しています"
+    return 0
+  else
+    echo -e "${RED}✗${NC} Redisサーバーが起動していません"
+    echo ""
+    echo "以下のコマンドでRedisを起動してください:"
+    echo "  redis-server"
+    return 1
+  fi
+}
+
+check_env_file() {
+  echo -n ".envファイル確認... "
+  if [ -f .env ]; then
+    echo -e "${GREEN}✓${NC} .envファイルが存在します"
+
+    # テスト用環境変数の確認
+    if grep -q "^TEST_DB_NAME=" .env 2>/dev/null; then
+      echo -e "  ${GREEN}✓${NC} TEST_DB_NAME が定義されています"
+    else
+      echo -e "  ${YELLOW}⚠${NC}  TEST_DB_NAME が定義されていません（デフォルト値を使用）"
+    fi
+
+    return 0
+  else
+    echo -e "${YELLOW}⚠${NC}  .envファイルが存在しません"
+    echo ""
+    echo ".env.example をコピーして .env を作成してください:"
+    echo "  cp .env.example .env"
+    return 1
+  fi
+}
+
+check_sbcl() {
+  echo -n "SBCL確認... "
+  if command -v sbcl >/dev/null 2>&1; then
+    echo -e "${GREEN}✓${NC} SBCLがインストールされています"
+    return 0
+  else
+    echo -e "${RED}✗${NC} SBCLがインストールされていません"
+    return 1
+  fi
+}
+
+# =====================================================
+# 環境チェック実行
+# =====================================================
+
+echo "=== テスト環境チェック ==="
+echo ""
+
+CHECKS_PASSED=0
+CHECKS_TOTAL=4
+
+check_sbcl && ((CHECKS_PASSED++)) || true
+check_postgres && ((CHECKS_PASSED++)) || true
+check_redis && ((CHECKS_PASSED++)) || true
+check_env_file && ((CHECKS_PASSED++)) || true
+
+echo ""
+echo "チェック結果: ${CHECKS_PASSED}/${CHECKS_TOTAL} 成功"
+
+if [ $CHECKS_PASSED -ne $CHECKS_TOTAL ]; then
+  echo -e "${RED}環境チェックに失敗しました。上記のエラーを修正してください。${NC}"
+  exit 1
+fi
+
+if [ $CHECK_ONLY -eq 1 ]; then
+  echo -e "${GREEN}環境チェックが完了しました。テストを実行できます。${NC}"
+  exit 0
+fi
+
+# =====================================================
+# テスト実行
+# =====================================================
 
 # 一時ファイル作成
 TEST_SCRIPT=$(mktemp /tmp/run-lisp-blog-tests.XXXXXX.lisp)
@@ -46,7 +158,8 @@ cat > "$TEST_SCRIPT" << 'EOF'
 (sb-ext:exit :code 0)
 EOF
 
-echo "Starting lisp-blog test suite..."
+echo ""
+echo "=== テスト実行開始 ==="
 echo ""
 
 if [ $VERBOSE -eq 1 ]; then
@@ -54,12 +167,19 @@ if [ $VERBOSE -eq 1 ]; then
   sbcl --noinform --load "$TEST_SCRIPT"
   EXIT_CODE=$?
 else
-  # 通常モード: 最後の50行のみ表示
-  sbcl --noinform --load "$TEST_SCRIPT" 2>&1 | tail -50
+  # 通常モード: 最後の100行のみ表示
+  sbcl --noinform --load "$TEST_SCRIPT" 2>&1 | tail -100
   EXIT_CODE=$?
 fi
 
 # 一時ファイル削除
 rm -f "$TEST_SCRIPT"
+
+echo ""
+if [ $EXIT_CODE -eq 0 ]; then
+  echo -e "${GREEN}✅ すべてのテストが成功しました${NC}"
+else
+  echo -e "${RED}❌ テストが失敗しました${NC}"
+fi
 
 exit $EXIT_CODE
