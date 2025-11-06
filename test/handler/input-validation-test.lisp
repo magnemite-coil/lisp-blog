@@ -43,14 +43,17 @@
     (let ((xss-inputs (list
                        (make-malicious-input :xss-basic)
                        (make-malicious-input :xss-img)
-                       (make-malicious-input :xss-svg))))
+                       (make-malicious-input :xss-svg)))
+          (counter 0))
       (dolist (input xss-inputs)
         ;; ユーザー名にXSS
         (signals lisp-blog.util.conditions:validation-error
           (lisp-blog.service.auth:register-user input "password123"))
         ;; パスワードにXSSは許可（ハッシュ化されるため）が、長さ制限はある
         (when (< (length input) 256)
-          (let ((result (lisp-blog.service.auth:register-user "testuser" input)))
+          (let ((result (lisp-blog.service.auth:register-user
+                         (format nil "testuser~A" (incf counter))
+                         input)))
             (is (not (null result)))))))))
 
 (test test-register-sql-special-characters
@@ -82,12 +85,10 @@
   (with-empty-db
     (let ((oversized (make-malicious-input :oversized)))
       ;; 過大なユーザー名は拒否
-      (signals (or lisp-blog.util.conditions:validation-error
-                   error) ; データベースレベルでも制限
+      (signals error ; データベースレベルでも制限
         (lisp-blog.service.auth:register-user oversized "password123"))
       ;; 過大なパスワードも拒否（実装による）
-      (signals (or lisp-blog.util.conditions:validation-error
-                   error)
+      (signals error
         (lisp-blog.service.auth:register-user "testuser" oversized)))))
 
 (test test-register-unicode-normalization
@@ -122,7 +123,7 @@
                    (lisp-blog.model.user:user-id user)
                    "Test Title"
                    xss-content
-                   t)))
+                   "published")))
         ;; コンテンツは保存されるが、表示時にエスケープされるべき
         (is (not (null post)))
         ;; データベースには生のまま保存（表示時にエスケープ）
@@ -140,7 +141,7 @@
                        (lisp-blog.model.user:user-id user)
                        sql-title
                        "Normal content"
-                       t)))
+                       "published")))
             ;; MitoがエスケープするのでSQLは実行されない
             (is (not (null post)))
             (is (string= sql-title
@@ -159,7 +160,7 @@
                    (lisp-blog.model.user:user-id user)
                    path-input
                    "Content"
-                   t)))
+                   "published")))
         ;; 文字列として扱われ、ファイルシステムにはアクセスしない
         (is (not (null post)))))))
 
