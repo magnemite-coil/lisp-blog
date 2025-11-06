@@ -47,6 +47,33 @@
                 :get-google-client-secret
                 :get-google-redirect-uri
                 :*env-vars*)
+  ;; Rate-limit middleware functions
+  (:import-from :lisp-blog.middleware.rate-limit
+                :rate-limit-middleware
+                :make-rate-limit-middleware
+                :*endpoint-limits*)
+  ;; HTTP client utility functions
+  (:import-from :lisp-blog.util.http-client
+                :safe-request
+                :safe-get
+                :safe-post
+                :http-error
+                :http-error-status
+                :http-error-body
+                :http-error-url
+                :http-error-method)
+  ;; Rate-limiter utility functions
+  (:import-from :lisp-blog.util.rate-limiter
+                :consume-tokens
+                :check-rate-limit
+                :get-rate-limit-info
+                :reset-rate-limit
+                :connect-rate-limiter
+                :disconnect-rate-limiter
+                :rate-limit-exceeded
+                :rate-limit-exceeded-limit
+                :rate-limit-exceeded-reset-time
+                :rate-limit-exceeded-retry-after)
   (:export :run-tests
            :lisp-blog-test-suite
            :setup-test-environment
@@ -121,9 +148,7 @@
     (error (e) (format t "⚠️  http-client-tests skipped: ~A~%" e)))
   (handler-case (run! 'oauth-util-tests)
     (error (e) (format t "⚠️  oauth-util-tests skipped: ~A~%" e)))
-  (handler-case
-      (funcall (find-symbol "RUN!" :fiveam)
-               (find-symbol "RATE-LIMITER-TESTS" :lisp-blog-test.util.rate-limiter))
+  (handler-case (run! 'rate-limiter-tests)
     (error (e) (format t "⚠️  rate-limiter-tests skipped: ~A~%" e)))
   (handler-case (run! 'validation-tests)
     (error (e) (format t "⚠️  validation-tests skipped: ~A~%" e)))
