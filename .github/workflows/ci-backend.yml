@@ -146,6 +146,12 @@ jobs:
           done
           echo "PostgreSQL is ready!"
 
+      - name: Setup test database user
+        run: |
+          PGPASSWORD=testpassword psql -h localhost -p 5432 -U bloguser -d postgres -c "CREATE USER lisp_blog_test_user WITH PASSWORD 'test_password';" || echo "User already exists"
+          PGPASSWORD=testpassword psql -h localhost -p 5432 -U bloguser -d lisp_blog_test -c "GRANT ALL ON SCHEMA public TO lisp_blog_test_user;"
+          echo "Test database user created and permissions granted"
+
       - name: Wait for Redis to be ready
         run: |
           until redis-cli -h localhost -p 6379 ping; do
