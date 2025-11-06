@@ -11,7 +11,8 @@
                 :rate-limit-exceeded
                 :rate-limit-exceeded-limit
                 :rate-limit-exceeded-reset-time
-                :rate-limit-exceeded-retry-after))
+                :rate-limit-exceeded-retry-after)
+  (:export :rate-limiter-tests))
 (in-package :lisp-blog-test.util.rate-limiter)
 
 ;;; テストスイート定義

@@ -123,7 +123,7 @@
    戻り値: post オブジェクトのリスト（新しい順）"
   (mito:select-dao 'post
     (sxql:where (:= :status "published"))
-    (sxql:order-by (:desc :created-at))))
+    (sxql:order-by (:desc :created-at) (:desc :id))))
 
 (defun get-user-posts (user-id)
   "ユーザーの全投稿を取得（下書き含む）
@@ -132,7 +132,7 @@
    戻り値: post オブジェクトのリスト（新しい順）"
   (mito:select-dao 'post
     (sxql:where (:= :user-id user-id))
-    (sxql:order-by (:desc :created-at))))
+    (sxql:order-by (:desc :created-at) (:desc :id))))
 
 (defun get-user-drafts (user-id)
   "ユーザーの下書き一覧を取得
@@ -142,7 +142,7 @@
   (mito:select-dao 'post
     (sxql:where (:and (:= :user-id user-id)
                       (:= :status "draft")))
-    (sxql:order-by (:desc :created-at))))
+    (sxql:order-by (:desc :created-at) (:desc :id))))
 
 (defun count-user-posts (user-id)
   "ユーザーの投稿総数を取得
@@ -162,7 +162,7 @@
   (let ((offset (* (- page 1) per-page)))
     (mito:select-dao 'post
       (sxql:where (:= :user-id user-id))
-      (sxql:order-by (:desc :created-at))
+      (sxql:order-by (:desc :created-at) (:desc :id))
       (sxql:limit per-page)
       (sxql:offset offset))))
 
