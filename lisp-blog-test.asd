@@ -47,4 +47,17 @@
                    (:file "input-validation-test")
                    (:file "pagination-test"))))))
   :description "Test system for lisp-blog"
-  :perform (test-op (op c) (symbol-call :lisp-blog-test :run-tests)))
+
+  ;; テスト実行前のフック: 環境セットアップ
+  :perform (test-op :before (op c)
+             (format t "~%=== テスト環境のセットアップを開始 ===~%")
+             (symbol-call :lisp-blog-test :setup-test-environment))
+
+  ;; テスト実行本体
+  :perform (test-op (op c)
+             (symbol-call :lisp-blog-test :run-tests))
+
+  ;; テスト実行後のフック: 環境クリーンアップ
+  :perform (test-op :after (op c)
+             (format t "~%=== テスト環境のクリーンアップを開始 ===~%")
+             (symbol-call :lisp-blog-test :teardown-test-environment)))
