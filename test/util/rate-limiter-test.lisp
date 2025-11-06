@@ -1,19 +1,4 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.util.rate-limiter
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.util.rate-limiter
-                :consume-tokens
-                :check-rate-limit
-                :get-rate-limit-info
-                :reset-rate-limit
-                :connect-rate-limiter
-                :disconnect-rate-limiter
-                :rate-limit-exceeded
-                :rate-limit-exceeded-limit
-                :rate-limit-exceeded-reset-time
-                :rate-limit-exceeded-retry-after)
-  (:export :rate-limiter-tests))
-(in-package :lisp-blog-test.util.rate-limiter)
+(in-package :lisp-blog-test)
 
 ;;; テストスイート定義
 

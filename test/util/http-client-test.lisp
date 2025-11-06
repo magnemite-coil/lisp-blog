@@ -1,20 +1,4 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.util.http-client
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.util.http-client
-                :safe-request
-                :safe-get
-                :safe-post
-                :http-error
-                :http-error-status
-                :http-error-body
-                :http-error-url
-                :http-error-method)
-  (:import-from :lisp-blog.util.conditions
-                :validation-error
-                :authentication-error
-                :system-error))
-(in-package :lisp-blog-test.util.http-client)
+(in-package :lisp-blog-test)
 
 ;;; テストスイート定義
 

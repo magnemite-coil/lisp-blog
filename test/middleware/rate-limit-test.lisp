@@ -1,15 +1,4 @@
-(in-package :cl-user)
-(defpackage lisp-blog-test.middleware.rate-limit
-  (:use :cl :fiveam)
-  (:import-from :lisp-blog.middleware.rate-limit
-                :rate-limit-middleware
-                :make-rate-limit-middleware
-                :*endpoint-limits*)
-  (:import-from :lisp-blog.util.rate-limiter
-                :connect-rate-limiter
-                :disconnect-rate-limiter
-                :reset-rate-limit))
-(in-package :lisp-blog-test.middleware.rate-limit)
+(in-package :lisp-blog-test)
 
 ;;; テストスイート定義
 
