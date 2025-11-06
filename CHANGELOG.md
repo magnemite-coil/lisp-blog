@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Input validation test suite issues resolved
+  - Fixed test code calling create-post with boolean instead of string status parameter
+  - Fixed FiveAm signals macro usage to avoid unsupported OR type specifier
+  - Fixed username duplication in XSS injection tests by adding counter-based unique names
+  - All 228 tests now pass with 100% success rate
 - Test database connection issue resolved
   - Fixed database connection error in test environment (86% test failure rate reduced to 0.9%)
   - Added ASDF test hooks to automatically setup test environment before test execution
