@@ -131,7 +131,7 @@
   "複数のリクエストで一貫してCORSヘッダーが設定される"
   (let ((app (make-test-app)))
     (dotimes (i 3)
-      (let* ((env (make-cors-test-env:path (format nil "/test~A" i)))
+      (let* ((env (make-cors-test-env :path (format nil "/test~A" i)))
              (response (apply-cors-middleware app env)))
         (destructuring-bind (status headers body) response
           (declare (ignore status body))
@@ -190,7 +190,7 @@
   (let ((app (make-test-app))
         (paths '("/api/users" "/api/posts" "/auth/login" "/")))
     (dolist (path paths)
-      (let* ((env (make-cors-test-env:path path))
+      (let* ((env (make-cors-test-env :path path))
              (response (apply-cors-middleware app env)))
         (destructuring-bind (status headers body) response
           (declare (ignore status body))
@@ -204,7 +204,7 @@
   (let ((app (make-test-app))
         (methods '(:get :post :put :delete :options :head)))
     (dolist (method methods)
-      (let* ((env (make-cors-test-env:method method))
+      (let* ((env (make-cors-test-env :method method))
              (response (apply-cors-middleware app env)))
         (destructuring-bind (status headers body) response
           (declare (ignore status body))
