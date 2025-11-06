@@ -10,12 +10,12 @@
 
 ;;; ヘルパー関数
 
-(defun make-test-env (&key
-                      (path "/api/test")
-                      (method :get)
-                      (remote-addr "192.168.1.100")
-                      (session nil)
-                      (headers nil))
+(defun make-rate-limit-test-env (&key
+                                 (path "/api/test")
+                                 (method :get)
+                                 (remote-addr "192.168.1.100")
+                                 (session nil)
+                                 (headers nil))
   "テスト用の環境を作成"
   `(:path-info ,path
     :request-method ,method
@@ -62,27 +62,27 @@
 
 (test identifier-generation-by-ip
   "IP基準の識別子生成を確認"
-  (let ((env (make-test-env :remote-addr "10.0.0.1"))
+  (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.1"))
         (config '(:by :ip)))
     (is (string= "ip:10.0.0.1"
                 (lisp-blog.middleware.rate-limit::get-identifier env config)))))
 
 (test identifier-generation-by-user
   "ユーザー基準の識別子生成を確認"
-  (let ((env (make-test-env :session '(:user-id 42)))
+  (let ((env (make-rate-limit-test-env :session '(:user-id 42)))
         (config '(:by :user)))
     (is (string= "user:42"
                 (lisp-blog.middleware.rate-limit::get-identifier env config))))
 
   ;; 未認証の場合はIPにフォールバック
-  (let ((env (make-test-env :remote-addr "10.0.0.2"))
+  (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.2"))
         (config '(:by :user)))
     (is (string= "ip:10.0.0.2"
                 (lisp-blog.middleware.rate-limit::get-identifier env config)))))
 
 (test identifier-generation-combined
   "複合識別子の生成を確認"
-  (let ((env (make-test-env :remote-addr "10.0.0.3" :session '(:user-id 99)))
+  (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.3" :session '(:user-id 99)))
         (config '(:by :combined)))
     (is (string= "user:99:ip:10.0.0.3"
                 (lisp-blog.middleware.rate-limit::get-identifier env config)))))
@@ -91,7 +91,7 @@
 
 (test get-client-ip-direct
   "直接接続のIPアドレス取得を確認"
-  (let ((env (make-test-env :remote-addr "192.168.1.1")))
+  (let ((env (make-rate-limit-test-env :remote-addr "192.168.1.1")))
     (is (string= "192.168.1.1"
                 (lisp-blog.middleware.rate-limit::get-client-ip env)))))
 
@@ -99,7 +99,7 @@
   "X-Forwarded-For経由のIPアドレス取得を確認"
   (let ((headers (make-hash-table :test 'equal)))
     (setf (gethash "x-forwarded-for" headers) "203.0.113.1, 198.51.100.2")
-    (let ((env (make-test-env :remote-addr "10.0.0.1" :headers headers)))
+    (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.1" :headers headers)))
       (is (string= "203.0.113.1"
                   (lisp-blog.middleware.rate-limit::get-client-ip env))))))
 
@@ -124,7 +124,7 @@
   (unwind-protect
        (let* ((app (make-test-app))
               (middleware (rate-limit-middleware app))
-              (env (make-test-env :path "/api/posts" :method :get)))
+              (env (make-rate-limit-test-env :path "/api/posts" :method :get)))
          ;; リセット
          (reset-rate-limit "ip:192.168.1.100")
 
@@ -142,7 +142,7 @@
   (unwind-protect
        (let* ((app (make-test-app))
               (middleware (rate-limit-middleware app))
-              (env (make-test-env :remote-addr "127.0.0.1")))
+              (env (make-rate-limit-test-env :remote-addr "127.0.0.1")))
          ;; ローカルホストからのリクエスト
          (let ((response (funcall middleware env)))
            (is (= 200 (first response)))
@@ -159,7 +159,7 @@
               (custom-limits '(((:get "/api/test") . (:limit 1 :window 10 :by :ip))))
               (middleware (make-rate-limit-middleware :custom-limits custom-limits))
               (wrapped (funcall middleware app))
-              (env (make-test-env :path "/api/test" :method :get)))
+              (env (make-rate-limit-test-env :path "/api/test" :method :get)))
          ;; リセット
          (reset-rate-limit "ip:192.168.1.100")
 
@@ -207,7 +207,7 @@
               (custom-limits '(((:get "/special") . (:limit 2 :window 5 :by :ip))))
               (middleware (make-rate-limit-middleware :custom-limits custom-limits))
               (wrapped (funcall middleware app))
-              (env (make-test-env :path "/special" :method :get)))
+              (env (make-rate-limit-test-env :path "/special" :method :get)))
          ;; リセット
          (reset-rate-limit "ip:192.168.1.100")
 
