@@ -14,7 +14,7 @@
     (declare (ignore env))
     response))
 
-(defun make-test-env (&key (method :get) (path "/test") headers)
+(defun make-cors-test-env (&key (method :get) (path "/test") headers)
   "テスト用の環境を作成"
   `(:request-method ,method
     :path-info ,path
@@ -30,7 +30,7 @@
 (test test-cors-origin-header-present
   "Access-Control-Allow-Originヘッダーが設定される"
   (let* ((app (make-test-app))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -41,7 +41,7 @@
 (test test-cors-credentials-header-present
   "Access-Control-Allow-Credentialsヘッダーが設定される"
   (let* ((app (make-test-app))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -52,7 +52,7 @@
 (test test-cors-methods-header-present
   "Access-Control-Allow-Methodsヘッダーが設定される"
   (let* ((app (make-test-app))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -67,7 +67,7 @@
 (test test-cors-headers-header-present
   "Access-Control-Allow-Headersヘッダーが設定される"
   (let* ((app (make-test-app))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -82,7 +82,7 @@
 (test test-cors-options-request-handling
   "OPTIONSリクエストでもCORSヘッダーが設定される"
   (let* ((app (make-test-app '(200 nil ("OK"))))
-         (env (make-test-env :method :options))
+         (env (make-cors-test-env :method :options))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore body))
@@ -101,7 +101,7 @@
                               (:access-control-allow-origin ,existing-origin
                                :content-type "application/json")
                               ("OK"))))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -117,7 +117,7 @@
 (test test-cors-on-error-response
   "エラーレスポンスでもCORSヘッダーが設定される"
   (let* ((app (make-test-app '(404 nil ("Not Found"))))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore body))
@@ -131,7 +131,7 @@
   "複数のリクエストで一貫してCORSヘッダーが設定される"
   (let ((app (make-test-app)))
     (dotimes (i 3)
-      (let* ((env (make-test-env :path (format nil "/test~A" i)))
+      (let* ((env (make-cors-test-env:path (format nil "/test~A" i)))
              (response (apply-cors-middleware app env)))
         (destructuring-bind (status headers body) response
           (declare (ignore status body))
@@ -144,7 +144,7 @@
   "ハードコードされたOriginについての警告テスト"
   ;; 現在の実装はハードコードされているため、これは設計上の問題として記録
   (let* ((app (make-test-app))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -156,7 +156,7 @@
   "Credentialsとワイルドカードの組み合わせをチェック"
   ;; credentials: true と origin: * の組み合わせは禁止されるべき
   (let* ((app (make-test-app))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -173,7 +173,7 @@
   (let* ((original-headers '(:content-type "text/html"
                             :cache-control "no-cache"))
          (app (make-test-app `(200 ,original-headers ("OK"))))
-         (env (make-test-env))
+         (env (make-cors-test-env))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
@@ -190,7 +190,7 @@
   (let ((app (make-test-app))
         (paths '("/api/users" "/api/posts" "/auth/login" "/")))
     (dolist (path paths)
-      (let* ((env (make-test-env :path path))
+      (let* ((env (make-cors-test-env:path path))
              (response (apply-cors-middleware app env)))
         (destructuring-bind (status headers body) response
           (declare (ignore status body))
@@ -204,7 +204,7 @@
   (let ((app (make-test-app))
         (methods '(:get :post :put :delete :options :head)))
     (dolist (method methods)
-      (let* ((env (make-test-env :method method))
+      (let* ((env (make-cors-test-env:method method))
              (response (apply-cors-middleware app env)))
         (destructuring-bind (status headers body) response
           (declare (ignore status body))
@@ -216,7 +216,7 @@
 (test test-cors-max-age-header-missing
   "Access-Control-Max-Ageヘッダーの設定確認（現在は未実装）"
   (let* ((app (make-test-app))
-         (env (make-test-env :method :options))
+         (env (make-cors-test-env :method :options))
          (response (apply-cors-middleware app env)))
     (destructuring-bind (status headers body) response
       (declare (ignore status body))
