@@ -139,8 +139,17 @@
    - :user - ユーザーID（未認証の場合はIPを使用）
    - :any - ユーザーIDがあればそれを、なければIP
    - :combined - user:ip の組み合わせ"
-  (let ((ip (get-client-ip env))
-        (user-id (get-session-user-id (getf env :lack.session))))
+  (let* ((ip (get-client-ip env))
+         (session (getf env :lack.session))
+         (user-id (cond
+                    ;; セッションID文字列の場合（本番）
+                    ((stringp session)
+                     (get-session-user-id session))
+                    ;; plistの場合（テスト用）
+                    ((and (listp session) session)
+                     (getf session :user-id))
+                    ;; その他（nil等）
+                    (t nil))))
     (case (getf config :by :ip)
       (:ip
        (format nil "ip:~A" ip))
