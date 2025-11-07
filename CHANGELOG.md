@@ -10,12 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Test summary output feature
   - Test execution now displays comprehensive summary at completion
-  - Shows total suite count (24 suites) and check count (1285 checks)
+  - Shows total suite count (24 suites) and check count (1290 checks)
   - Success/failure/skip breakdown for quick status overview
   - Designed for AI-friendly operation with minimal token consumption
   - Summary appears in last 100 lines of output (works with `tail -100`)
 
 ### Fixed
+- Test summary consistency issue resolved
+  - Fixed test result classification to accurately distinguish between failures and skips
+  - FiveAm result types now correctly categorized: test-passed, test-failure, and unexpected-test-failure
+  - Test runner now returns proper exit codes (0 for success, 1 for failures)
+  - Shell script properly captures exit code from test runner using PIPESTATUS
+  - Final message now consistently matches test summary results
+  - Ensures CI/CD systems can correctly detect test failures
 - Test helper function name collision in middleware tests
   - Renamed `make-test-env` to `make-cors-test-env` in CORS middleware tests
   - Renamed `make-test-env` to `make-rate-limit-test-env` in rate limit middleware tests
