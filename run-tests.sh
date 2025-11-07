@@ -149,13 +149,14 @@ cat > "$TEST_SCRIPT" << 'EOF'
 
 ;; 全テスト実行
 (format t "~%=== Running all tests ===~%")
-(run-tests)
+(let ((exit-code (run-tests)))
 
-;; クリーンアップ
-(format t "~%=== Cleanup ===~%")
-(teardown-test-environment)
+  ;; クリーンアップ
+  (format t "~%=== Cleanup ===~%")
+  (teardown-test-environment)
 
-(sb-ext:exit :code 0)
+  ;; 終了コードで終了
+  (sb-ext:exit :code exit-code))
 EOF
 
 echo ""
@@ -168,8 +169,9 @@ if [ $VERBOSE -eq 1 ]; then
   EXIT_CODE=$?
 else
   # 通常モード: 最後の100行のみ表示
+  # PIPESTATUS[0]でパイプの最初のコマンドの終了コードを取得
   sbcl --noinform --load "$TEST_SCRIPT" 2>&1 | tail -100
-  EXIT_CODE=$?
+  EXIT_CODE=${PIPESTATUS[0]}
 fi
 
 # 一時ファイル削除
@@ -179,7 +181,7 @@ echo ""
 if [ $EXIT_CODE -eq 0 ]; then
   echo -e "${GREEN}✅ すべてのテストが成功しました${NC}"
 else
-  echo -e "${RED}❌ テストが失敗しました${NC}"
+  echo -e "${RED}❌ テストが失敗しました (終了コード: $EXIT_CODE)${NC}"
 fi
 
 exit $EXIT_CODE

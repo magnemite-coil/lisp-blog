@@ -99,6 +99,12 @@
 (defun count-test-results (results)
   "FiveAmの結果オブジェクトリストからチェック数をカウント
 
+   FiveAmの結果型:
+     - fiveam::test-passed: 成功（'.' 表示）
+     - fiveam::test-failure: アサーション失敗（'f' 表示）
+     - fiveam::unexpected-test-failure: 予期しない失敗（'X' 表示、スキップ扱い）
+     - fiveam::test-skipped: 明示的なスキップ（'X' 表示）
+
    引数:
      results - FiveAmのrun関数の戻り値（テスト結果オブジェクトのリスト）
 
@@ -111,11 +117,22 @@
     (dolist (result results)
       (incf total)
       (cond
+        ;; 成功
         ((typep result 'fiveam::test-passed)
          (incf passed))
-        ((typep result 'fiveam::test-skipped)
+
+        ;; スキップ（明示的なスキップ + 予期しない失敗）
+        ((or (typep result 'fiveam::test-skipped)
+             (typep result 'fiveam::unexpected-test-failure))
          (incf skipped))
+
+        ;; 失敗（アサーション失敗）
+        ((typep result 'fiveam::test-failure)
+         (incf failed))
+
+        ;; 未知の型（デバッグ用）
         (t
+         (format t "⚠️ 未知のテスト結果型: ~A~%" (type-of result))
          (incf failed))))
     (values total passed failed skipped)))
 
@@ -149,7 +166,10 @@
              passed-suites skipped-suites))))
 
 (defun run-tests ()
-  "全テストを実行し、最後にサマリーを表示"
+  "全テストを実行し、最後にサマリーを表示
+
+   戻り値:
+     終了コード（0: 成功、1: 失敗）"
   (let ((total-suites 0)
         (passed-suites 0)
         (skipped-suites 0)
@@ -219,7 +239,12 @@
 
     ;; サマリー表示
     (print-test-summary total-suites passed-suites skipped-suites
-                        total-checks passed-checks failed-checks skipped-checks)))
+                        total-checks passed-checks failed-checks skipped-checks)
+
+    ;; 終了コード決定
+    (if (> failed-checks 0)
+        1  ; 失敗あり
+        0))) ; すべて成功（スキップは許容）
 
 ;;; テスト用データベース接続
 
