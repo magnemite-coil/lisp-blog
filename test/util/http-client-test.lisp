@@ -151,14 +151,16 @@
 (test error-messages-are-user-friendly
   "エラーメッセージがユーザーフレンドリーであることを確認"
   (handler-case
-      (error 'authentication-error :message "Test auth error")
-    (authentication-error (e)
+      (error (make-condition 'lisp-blog.util.conditions:authentication-error
+                             :message "Test auth error"))
+    (lisp-blog.util.conditions:authentication-error (e)
       (is (stringp (lisp-blog.util.conditions:error-message e)))
       (is-false (search "stack trace" (lisp-blog.util.conditions:error-message e)))))
 
   (handler-case
-      (error 'system-error :message "Test system error")
-    (system-error (e)
+      (error (make-condition 'lisp-blog.util.conditions:system-error
+                             :message "Test system error"))
+    (lisp-blog.util.conditions:system-error (e)
       (is (stringp (lisp-blog.util.conditions:error-message e)))
       (is-false (search "internal" (string-downcase
                                     (lisp-blog.util.conditions:error-message e)))))))
