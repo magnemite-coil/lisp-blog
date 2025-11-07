@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Custom condition signaling in HTTP client tests
+  - Fixed error-messages-are-user-friendly test using incorrect condition instantiation
+  - Changed from `(error 'authentication-error ...)` to `(error (make-condition 'lisp-blog.util.conditions:authentication-error ...))`
+  - Applied fully qualified condition names to prevent namespace conflicts
+  - Resolved "unknown type specifier" error in test execution
+
+### Security
+- Enhanced test database security with proper user permissions
+  - Changed test table ownership from bloguser to lisp_blog_test_user
+  - Granted necessary schema and table permissions for test operations
+  - Maintained privilege separation between test and production databases
+  - Verified 8-layer defense architecture functioning correctly
+
 ### Added
 - Test summary output feature
   - Test execution now displays comprehensive summary at completion
