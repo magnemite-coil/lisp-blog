@@ -14,7 +14,12 @@
                    (:file "json-test")
                    (:file "env-test")
                    (:file "error-test")
-                   (:file "conditions-test"))))))
+                   (:file "conditions-test")))
+                 (:module "model"
+                  :depends-on ("setup" "fixtures")
+                  :components
+                  ((:file "user-test")
+                   (:file "post-test"))))))
   :description "Test system for lisp-blog (Rove)"
 
   ;; Roveのテストはrove:runで実行する
