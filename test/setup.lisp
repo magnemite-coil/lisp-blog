@@ -1,6 +1,6 @@
 (in-package :cl-user)
 (defpackage lisp-blog-test
-  (:use :cl :fiveam)
+  (:use :cl :rove)
   (:import-from :lisp-blog.config
                 :*test-database*
                 :load-database-config)
@@ -74,14 +74,13 @@
                 :rate-limit-exceeded-limit
                 :rate-limit-exceeded-reset-time
                 :rate-limit-exceeded-retry-after)
-  (:export :run-tests
-           :lisp-blog-test-suite
-           :setup-test-environment
+  (:export :setup-test-environment
            :teardown-test-environment
            :setup-redis-for-test
            :teardown-redis-for-test
            ;; 8層防御関連
            :with-test-db
+           :with-empty-db
            :verify-connected-database
            :ensure-test-tables-exist
            :assert-test-database-connection
@@ -89,168 +88,10 @@
            :*forbidden-db-names*))
 (in-package :lisp-blog-test)
 
-;;; テストスイート定義
-
-(def-suite lisp-blog-test-suite
-  :description "lisp-blogの全テストスイート")
-
-;;; テスト結果集計ヘルパー関数
-
-(defun count-test-results (results)
-  "FiveAmの結果オブジェクトリストからチェック数をカウント
-
-   FiveAmの結果型:
-     - fiveam::test-passed: 成功（'.' 表示）
-     - fiveam::test-failure: アサーション失敗（'f' 表示）
-     - fiveam::unexpected-test-failure: 予期しない失敗（'X' 表示、スキップ扱い）
-     - fiveam::test-skipped: 明示的なスキップ（'X' 表示）
-
-   引数:
-     results - FiveAmのrun関数の戻り値（テスト結果オブジェクトのリスト）
-
-   戻り値:
-     (values total-checks passed-checks failed-checks skipped-checks)"
-  (let ((total 0)
-        (passed 0)
-        (failed 0)
-        (skipped 0))
-    (dolist (result results)
-      (incf total)
-      (cond
-        ;; 成功
-        ((typep result 'fiveam::test-passed)
-         (incf passed))
-
-        ;; スキップ（明示的なスキップ + 予期しない失敗）
-        ((or (typep result 'fiveam::test-skipped)
-             (typep result 'fiveam::unexpected-test-failure))
-         (incf skipped))
-
-        ;; 失敗（アサーション失敗）
-        ((typep result 'fiveam::test-failure)
-         (incf failed))
-
-        ;; 未知の型（デバッグ用）
-        (t
-         (format t "⚠️ 未知のテスト結果型: ~A~%" (type-of result))
-         (incf failed))))
-    (values total passed failed skipped)))
-
-(defun print-test-summary (total-suites passed-suites skipped-suites
-                           total-checks passed-checks failed-checks skipped-checks)
-  "テスト実行結果のサマリーを表示"
-  (format t "~%~%=== テスト実行サマリー ===~%~%")
-
-  (cond
-    ;; すべて成功
-    ((and (= passed-suites total-suites)
-          (= failed-checks 0))
-     (format t "📊 実行結果: ~Dスイート / ~Dチェック / すべてパス ✅~%"
-             total-suites total-checks))
-
-    ;; 一部スキップ
-    ((and (> skipped-suites 0)
-          (= failed-checks 0))
-     (format t "📊 実行結果: ~Dスイート / ~Dチェック / ~Dスキップ ⚠️~%"
-             total-suites total-checks skipped-suites)
-     (format t "   成功: ~D / スキップ: ~D~%"
-             passed-suites skipped-suites))
-
-    ;; 失敗あり
-    (t
-     (format t "📊 実行結果: ~Dスイート / ~Dチェック / 失敗あり ❌~%"
-             total-suites total-checks)
-     (format t "   成功: ~D / 失敗: ~D / スキップ: ~D~%"
-             passed-checks failed-checks skipped-checks)
-     (format t "   スイート成功: ~D / スキップ: ~D~%"
-             passed-suites skipped-suites))))
-
-(defun run-tests ()
-  "全テストを実行し、最後にサマリーを表示
-
-   戻り値:
-     終了コード（0: 成功、1: 失敗）"
-  (let ((total-suites 0)
-        (passed-suites 0)
-        (skipped-suites 0)
-        (total-checks 0)
-        (passed-checks 0)
-        (failed-checks 0)
-        (skipped-checks 0))
-
-    ;; マクロでスイート実行を共通化
-    (macrolet ((run-suite (name)
-                 `(progn
-                    (incf total-suites)
-                    (handler-case
-                        (let ((results (run ',name)))
-                          (multiple-value-bind (total pass fail skip)
-                              (count-test-results results)
-                            (incf passed-suites)
-                            (incf total-checks total)
-                            (incf passed-checks pass)
-                            (incf failed-checks fail)
-                            (incf skipped-checks skip)))
-                      (error (e)
-                        (incf skipped-suites)
-                        (format t "⚠️  ~A skipped: ~A~%" ',name e))))))
-
-      ;; Handler Tests
-      (format t "~%=== Handler Tests ===~%")
-      (run-suite auth-handler-tests)
-      (run-suite post-handler-tests)
-      (run-suite oauth-handler-tests)
-
-      ;; Service Tests
-      (format t "~%=== Service Tests ===~%")
-      (run-suite auth-service-tests)
-      (run-suite post-service-tests)
-      (run-suite post-service-error-tests)
-      (run-suite oauth-service-tests)
-
-      ;; Model Tests
-      (format t "~%=== Model Tests ===~%")
-      (run-suite user-model-tests)
-      (run-suite post-model-tests)
-
-      ;; Middleware Tests
-      (format t "~%=== Middleware Tests ===~%")
-      (run-suite cors-middleware-tests)
-      (run-suite session-middleware-tests)
-      (run-suite rate-limit-middleware-tests)
-
-      ;; Utility Tests
-      (format t "~%=== Utility Tests ===~%")
-      (run-suite crypto-tests)
-      (run-suite json-tests)
-      (run-suite env-util-tests)
-      (run-suite error-tests)
-      (run-suite conditions-tests)
-      (run-suite http-client-tests)
-      (run-suite oauth-util-tests)
-      (run-suite rate-limiter-tests)
-      (run-suite validation-tests)
-
-      ;; Integration Tests
-      (format t "~%=== Integration Tests ===~%")
-      (run-suite input-validation-tests)
-      (run-suite pagination-tests)
-      (run-suite handler-error-integration-tests))
-
-    ;; サマリー表示
-    (print-test-summary total-suites passed-suites skipped-suites
-                        total-checks passed-checks failed-checks skipped-checks)
-
-    ;; 終了コード決定
-    (if (> failed-checks 0)
-        1  ; 失敗あり
-        0))) ; すべて成功（スキップは許容）
-
 ;;; テスト用データベース接続
 
 (defun connect-test-db ()
   "テスト用データベースに接続"
-  ;; テスト用データベース設定を読み込む（まだロードされていない場合）
   (unless *test-database*
     (load-database-config))
   (apply #'mito:connect-toplevel *test-database*))
@@ -265,7 +106,6 @@
   "テスト用Redis DB 1に接続"
   (setf *redis-connection*
         (redis:connect :host "localhost" :port 6379))
-  ;; DB 1を選択（本番はDB 0、テストはDB 1）
   (redis:red-select 1))
 
 (defun disconnect-test-redis ()
@@ -350,7 +190,7 @@
    使用例:
      (with-test-db
        (let ((user (create-test-user)))
-         (is (not (null user)))))
+         (ok (not (null user)))))
 
    利点:
      - トランザクションロールバックによる高速化（DROP TABLE不要）
@@ -371,6 +211,13 @@
              ,@body)
          ;; 層8: 保証されたロールバック（エラー時でも必ず実行）
          (dbi:rollback mito:*connection*)))))
+
+(defmacro with-empty-db (&body body)
+  "完全に空のDBでテストを実行（トランザクションロールバック方式）
+
+   内部でwith-test-dbを使用（8層防御を継続）"
+  `(with-test-db
+     ,@body))
 
 ;;; クリーンアップ
 

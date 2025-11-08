@@ -147,20 +147,20 @@ cat > "$TEST_SCRIPT" << 'EOF'
 (format t "~%=== Setting up test environment ===~%")
 (setup-test-environment)
 
-;; 全テスト実行
-(format t "~%=== Running all tests ===~%")
-(let ((exit-code (run-tests)))
-
+;; Roveでテスト実行
+(format t "~%=== Running all tests (Rove) ===~%")
+(let ((result (rove:run :lisp-blog-test :style :spec)))
   ;; クリーンアップ
   (format t "~%=== Cleanup ===~%")
   (teardown-test-environment)
 
-  ;; 終了コードで終了
-  (sb-ext:exit :code exit-code))
+  ;; Roveの結果に応じて終了コードを決定
+  ;; resultがnilなら失敗、tなら成功
+  (sb-ext:exit :code (if result 0 1)))
 EOF
 
 echo ""
-echo "=== テスト実行開始 ==="
+echo "=== テスト実行開始 (Rove) ==="
 echo ""
 
 if [ $VERBOSE -eq 1 ]; then
@@ -168,10 +168,9 @@ if [ $VERBOSE -eq 1 ]; then
   sbcl --noinform --load "$TEST_SCRIPT"
   EXIT_CODE=$?
 else
-  # 通常モード: 最後の100行のみ表示
-  # PIPESTATUS[0]でパイプの最初のコマンドの終了コードを取得
-  sbcl --noinform --load "$TEST_SCRIPT" 2>&1 | tail -100
-  EXIT_CODE=${PIPESTATUS[0]}
+  # 通常モード: 全出力を表示（Roveの出力は簡潔なため）
+  sbcl --noinform --load "$TEST_SCRIPT"
+  EXIT_CODE=$?
 fi
 
 # 一時ファイル削除

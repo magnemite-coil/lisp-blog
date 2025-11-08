@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Migrated test framework from FiveAm to Rove (pilot)
+  - Implemented pilot migration for crypto-test.lisp (26 assertions)
+  - Improved test output visibility with hierarchical display and detailed assertions
+  - Test execution time now displayed per assertion for performance monitoring
+  - Maintained 8-layer database defense mechanism in new framework
+  - Created old_test/ directory for FiveAm test archive (reference only)
+
 ### Fixed
 - Custom condition signaling in HTTP client tests
   - Fixed error-messages-are-user-friendly test using incorrect condition instantiation
