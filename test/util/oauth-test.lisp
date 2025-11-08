@@ -2,12 +2,6 @@
 
 ;;; OAuth ユーティリティのテストスイート
 
-(def-suite oauth-util-tests
-  :in lisp-blog-test-suite
-  :description "OAuth ユーティリティのテスト")
-
-(in-suite oauth-util-tests)
-
 ;;; ヘルパー関数
 
 (defun setup-test-env ()
@@ -27,305 +21,310 @@
 
 ;;; A. generate-oauth-state関数のテスト
 
-(test generate-oauth-state-basic
-  "正常系: state生成"
-  (let ((state (generate-oauth-state)))
-    (is (stringp state))
-    (is (>= (length state) 24))))
+(deftest oauth-util-tests
+  (testing "generate-oauth-state-basic"
+    (let ((state (lisp-blog.util.oauth:generate-oauth-state)))
+      (ok (stringp state)
+          "stateが文字列")
+      (ok (>= (length state) 24)
+          "十分な長さ")))
 
-(test generate-oauth-state-unique
-  "正常系: 毎回異なる値を生成"
-  (let ((states (loop repeat 10 collect (generate-oauth-state))))
-    (is (= 10 (length (remove-duplicates states :test #'string=))))))
+  (testing "generate-oauth-state-unique"
+    (let ((states (loop repeat 10 collect (lisp-blog.util.oauth:generate-oauth-state))))
+      (ok (= 10 (length (remove-duplicates states :test #'string=)))
+          "毎回異なる値を生成")))
 
-(test generate-oauth-state-base64-format
-  "正常系: Base64形式の文字列"
-  (let ((state (generate-oauth-state)))
-    ;; Base64文字列は英数字と+/=のみ
-    (is (every (lambda (c)
-                 (or (alphanumericp c)
-                     (char= c #\+)
-                     (char= c #\/)
-                     (char= c #\=)))
-               state))))
+  (testing "generate-oauth-state-base64-format"
+    (let ((state (lisp-blog.util.oauth:generate-oauth-state)))
+      (ok (every (lambda (c)
+                   (or (alphanumericp c)
+                       (char= c #\+)
+                       (char= c #\/)
+                       (char= c #\=)))
+                 state)
+          "Base64形式の文字列")))
 
-(test generate-oauth-state-entropy
-  "セキュリティ: 十分なエントロピー（重複なし）"
-  (let ((states (loop repeat 100 collect (generate-oauth-state))))
-    (is (= 100 (length (remove-duplicates states :test #'string=))))))
+  (testing "generate-oauth-state-entropy"
+    (let ((states (loop repeat 100 collect (lisp-blog.util.oauth:generate-oauth-state))))
+      (ok (= 100 (length (remove-duplicates states :test #'string=)))
+          "十分なエントロピー（重複なし）")))
 
-;;; B. make-google-auth-url関数のテスト
+  ;;; B. make-google-auth-url関数のテスト
 
-(test make-google-auth-url-basic
-  "正常系: 正しいURL生成"
-  (setup-test-env)
-  (unwind-protect
-       (let ((url (make-google-auth-url "test-state-123")))
-         (is (stringp url))
-         (is (search "https://accounts.google.com/o/oauth2/v2/auth" url))
-         (is (search "client_id=test-client-id-123" url))
-         (is (search "state=test-state-123" url)))
-    (clear-test-env)))
-
-(test make-google-auth-url-contains-required-params
-  "正常系: 必須パラメータを含む"
-  (setup-test-env)
-  (unwind-protect
-       (let ((url (make-google-auth-url "state")))
-         (is (search "response_type=code" url))
-         (is (search "scope=" url))
-         (is (or (search "scope=openid" url)
-                 (search "scope=openid%20" url))))
-    (clear-test-env)))
-
-(test make-google-auth-url-redirect-uri
-  "正常系: redirect_uriを含む"
-  (setup-test-env)
-  (unwind-protect
-       (let ((url (make-google-auth-url "state")))
-         ;; redirect_uriパラメータがエンコードされて含まれていることを確認
-         (is (search "redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fauth%2Fgoogle%2Fcallback" url)))
-    (clear-test-env)))
-
-(test make-google-auth-url-with-special-chars
-  "エッジケース: 特殊文字を含むstate"
-  (setup-test-env)
-  (unwind-protect
-       (let ((url (make-google-auth-url "state+with/special=chars")))
-         (is (stringp url))
-         ;; URLエンコードされているはず
-         (is (search "state=" url)))
-    (clear-test-env)))
-
-(test make-google-auth-url-scopes
-  "正常系: scopeパラメータを確認"
-  (setup-test-env)
-  (unwind-protect
-       (let ((url (make-google-auth-url "state")))
-         ;; openid, profile, emailのいずれかを含む
-         (is (or (search "openid" url)
-                 (search "profile" url)
-                 (search "email" url))))
-    (clear-test-env)))
-
-;;; C. exchange-code-for-token関数のテスト（モック使用）
-
-(test exchange-code-for-token-success
-  "正常系: 有効なコードでトークン取得（モック）"
-  (setup-test-env)
-  (unwind-protect
-       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
-         (unwind-protect
-              (progn
-                ;; safe-postをモック
-                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
-                      (lambda (url &rest args)
-                        (declare (ignore url args))
-                        "{\"access_token\": \"mock-access-token-123\", \"token_type\": \"Bearer\", \"expires_in\": 3600}"))
-                (let ((result (exchange-code-for-token "valid-code")))
-                  (is (not (null result)))
-                  (is (string= "mock-access-token-123" (getf result :|access_token|)))))
-           ;; クリーンアップ
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
-    (clear-test-env)))
-
-(test exchange-code-for-token-with-refresh-token
-  "正常系: リフレッシュトークンも含む（モック）"
-  (setup-test-env)
-  (unwind-protect
-       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
-         (unwind-protect
-              (progn
-                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
-                      (lambda (url &rest args)
-                        (declare (ignore url args))
-                        "{\"access_token\": \"token\", \"refresh_token\": \"refresh\", \"expires_in\": 3600}"))
-                (let ((result (exchange-code-for-token "code")))
-                  (is (string= "token" (getf result :|access_token|)))
-                  (is (string= "refresh" (getf result :|refresh_token|)))))
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
-    (clear-test-env)))
-
-(test exchange-code-for-token-invalid-code
-  "異常系: 無効なコード（モック）"
-  (setup-test-env)
-  (unwind-protect
-       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
-         (unwind-protect
-              (progn
-                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
-                      (lambda (url &rest args)
-                        (declare (ignore url args))
-                        (error 'lisp-blog.util.conditions:validation-error
-                               :message "Invalid authorization code")))
-                (signals lisp-blog.util.conditions:validation-error
-                  (exchange-code-for-token "invalid-code")))
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
-    (clear-test-env)))
-
-(test exchange-code-for-token-network-error
-  "異常系: ネットワークエラー（モック）"
-  (setup-test-env)
-  (unwind-protect
-       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
-         (unwind-protect
-              (progn
-                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
-                      (lambda (url &rest args)
-                        (declare (ignore url args))
-                        (error 'lisp-blog.util.conditions:system-error
-                               :message "Network error")))
-                (signals lisp-blog.util.conditions:system-error
-                  (exchange-code-for-token "code")))
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
-    (clear-test-env)))
-
-(test exchange-code-for-token-invalid-json
-  "エッジケース: 不正なJSONレスポンス（モック）"
-  (setup-test-env)
-  (unwind-protect
-       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
-         (unwind-protect
-              (progn
-                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
-                      (lambda (url &rest args)
-                        (declare (ignore url args))
-                        "{invalid json"))
-                (signals lisp-blog.util.conditions:system-error
-                  (exchange-code-for-token "code")))
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
-    (clear-test-env)))
-
-(test exchange-code-for-token-empty-response
-  "エッジケース: 空レスポンス（モック）"
-  (setup-test-env)
-  (unwind-protect
-       (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
-         (unwind-protect
-              (progn
-                (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
-                      (lambda (url &rest args)
-                        (declare (ignore url args))
-                        "{}"))
-                ;; 空のJSONオブジェクトはNILを返す（Jonathanの仕様）
-                (let ((result (exchange-code-for-token "code")))
-                  ;; access_tokenがないことを確認
-                  (is (null (getf result :|access_token|)))))
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
-    (clear-test-env)))
-
-;;; D. get-google-user-info関数のテスト（モック使用）
-
-(test get-google-user-info-success
-  "正常系: ユーザー情報取得（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "make-google-auth-url-basic"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   "{\"id\": \"123456789\", \"email\": \"test@example.com\", \"verified_email\": true, \"name\": \"Test User\"}"))
-           (let ((result (get-google-user-info "mock-token")))
-             (is (not (null result)))
-             (is (string= "123456789" (getf result :|id|)))
-             (is (string= "test@example.com" (getf result :|email|)))))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((url (lisp-blog.util.oauth:make-google-auth-url "test-state-123")))
+           (ok (stringp url)
+               "URLが文字列")
+           (ok (search "https://accounts.google.com/o/oauth2/v2/auth" url)
+               "正しいエンドポイント")
+           (ok (search "client_id=test-client-id-123" url)
+               "client_idを含む")
+           (ok (search "state=test-state-123" url)
+               "stateを含む"))
+      (clear-test-env)))
 
-(test get-google-user-info-email-not-verified
-  "正常系: メール未確認ユーザー（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "make-google-auth-url-contains-required-params"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   "{\"id\": \"123\", \"email\": \"test@example.com\", \"verified_email\": false}"))
-           (let ((result (get-google-user-info "token")))
-             (is (not (null result)))
-             ;; verified_emailがfalseでも情報取得可能
-             (is (not (getf result :|verified_email|)))))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((url (lisp-blog.util.oauth:make-google-auth-url "state")))
+           (ok (search "response_type=code" url)
+               "response_typeを含む")
+           (ok (search "scope=" url)
+               "scopeを含む")
+           (ok (or (search "scope=openid" url)
+                   (search "scope=openid%20" url))
+               "openid scopeを含む"))
+      (clear-test-env)))
 
-(test get-google-user-info-invalid-token
-  "異常系: 無効なトークン（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "make-google-auth-url-redirect-uri"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   (error 'lisp-blog.util.conditions:authentication-error
-                          :message "Invalid token")))
-           (signals lisp-blog.util.conditions:authentication-error
-             (get-google-user-info "invalid-token")))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((url (lisp-blog.util.oauth:make-google-auth-url "state")))
+           (ok (search "redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fauth%2Fgoogle%2Fcallback" url)
+               "redirect_uriがエンコードされて含まれる"))
+      (clear-test-env)))
 
-(test get-google-user-info-expired-token
-  "異常系: トークン期限切れ（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "make-google-auth-url-with-special-chars"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   (error 'lisp-blog.util.conditions:authentication-error
-                          :message "Token expired")))
-           (signals lisp-blog.util.conditions:authentication-error
-             (get-google-user-info "expired-token")))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((url (lisp-blog.util.oauth:make-google-auth-url "state+with/special=chars")))
+           (ok (stringp url)
+               "特殊文字を含むstate")
+           (ok (search "state=" url)
+               "URLエンコードされている"))
+      (clear-test-env)))
 
-(test get-google-user-info-network-error
-  "異常系: ネットワークエラー（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "make-google-auth-url-scopes"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   (error 'lisp-blog.util.conditions:system-error
-                          :message "Network error")))
-           (signals lisp-blog.util.conditions:system-error
-             (get-google-user-info "token")))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((url (lisp-blog.util.oauth:make-google-auth-url "state")))
+           (ok (or (search "openid" url)
+                   (search "profile" url)
+                   (search "email" url))
+               "必要なscopeを含む"))
+      (clear-test-env)))
 
-(test get-google-user-info-partial-info
-  "エッジケース: 不完全なユーザー情報（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
-    (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   "{\"id\": \"123\"}"))
-           (let ((result (get-google-user-info "token")))
-             (is (not (null result)))
-             (is (string= "123" (getf result :|id|)))
-             ;; emailがない場合はnil
-             (is (null (getf result :|email|)))))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+  ;;; C. exchange-code-for-token関数のテスト（モック使用）
 
-(test get-google-user-info-japanese-name
-  "エッジケース: 日本語の名前（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "exchange-code-for-token-success"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   "{\"id\": \"123\", \"name\": \"田中太郎\", \"email\": \"tanaka@example.com\"}"))
-           (let ((result (get-google-user-info "token")))
-             (is (string= "田中太郎" (getf result :|name|)))))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
+           (unwind-protect
+                (progn
+                  (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
+                        (lambda (url &rest args)
+                          (declare (ignore url args))
+                          "{\"access_token\": \"mock-access-token-123\", \"token_type\": \"Bearer\", \"expires_in\": 3600}"))
+                  (let ((result (lisp-blog.util.oauth:exchange-code-for-token "valid-code")))
+                    (ok (not (null result))
+                        "結果を取得")
+                    (ok (string= "mock-access-token-123" (getf result :|access_token|))
+                        "access_tokenが正しい")))
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
+      (clear-test-env)))
 
-(test get-google-user-info-with-picture
-  "正常系: プロフィール画像URLを含む（モック）"
-  (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+  (testing "exchange-code-for-token-with-refresh-token"
+    (setup-test-env)
     (unwind-protect
-         (progn
-           (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
-                 (lambda (url &rest args)
-                   (declare (ignore url args))
-                   "{\"id\": \"123\", \"email\": \"test@example.com\", \"picture\": \"https://example.com/photo.jpg\"}"))
-           (let ((result (get-google-user-info "token")))
-             (is (string= "https://example.com/photo.jpg" (getf result :|picture|)))))
-      (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+         (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
+           (unwind-protect
+                (progn
+                  (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
+                        (lambda (url &rest args)
+                          (declare (ignore url args))
+                          "{\"access_token\": \"token\", \"refresh_token\": \"refresh\", \"expires_in\": 3600}"))
+                  (let ((result (lisp-blog.util.oauth:exchange-code-for-token "code")))
+                    (ok (string= "token" (getf result :|access_token|))
+                        "access_tokenが正しい")
+                    (ok (string= "refresh" (getf result :|refresh_token|))
+                        "refresh_tokenが正しい")))
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
+      (clear-test-env)))
+
+  (testing "exchange-code-for-token-invalid-code"
+    (setup-test-env)
+    (unwind-protect
+         (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
+           (unwind-protect
+                (progn
+                  (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
+                        (lambda (url &rest args)
+                          (declare (ignore url args))
+                          (error 'lisp-blog.util.conditions:validation-error
+                                 :message "Invalid authorization code")))
+                  (ok (signals lisp-blog.util.conditions:validation-error
+                        (lisp-blog.util.oauth:exchange-code-for-token "invalid-code"))
+                      "無効なコードでエラー"))
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
+      (clear-test-env)))
+
+  (testing "exchange-code-for-token-network-error"
+    (setup-test-env)
+    (unwind-protect
+         (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
+           (unwind-protect
+                (progn
+                  (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
+                        (lambda (url &rest args)
+                          (declare (ignore url args))
+                          (error 'lisp-blog.util.conditions:system-error
+                                 :message "Network error")))
+                  (ok (signals lisp-blog.util.conditions:system-error
+                        (lisp-blog.util.oauth:exchange-code-for-token "code"))
+                      "ネットワークエラー"))
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
+      (clear-test-env)))
+
+  (testing "exchange-code-for-token-invalid-json"
+    (setup-test-env)
+    (unwind-protect
+         (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
+           (unwind-protect
+                (progn
+                  (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
+                        (lambda (url &rest args)
+                          (declare (ignore url args))
+                          "{invalid json"))
+                  (ok (signals lisp-blog.util.conditions:system-error
+                        (lisp-blog.util.oauth:exchange-code-for-token "code"))
+                      "不正なJSONでエラー"))
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
+      (clear-test-env)))
+
+  (testing "exchange-code-for-token-empty-response"
+    (setup-test-env)
+    (unwind-protect
+         (let ((original-safe-post (symbol-function 'lisp-blog.util.http-client:safe-post)))
+           (unwind-protect
+                (progn
+                  (setf (symbol-function 'lisp-blog.util.http-client:safe-post)
+                        (lambda (url &rest args)
+                          (declare (ignore url args))
+                          "{}"))
+                  (let ((result (lisp-blog.util.oauth:exchange-code-for-token "code")))
+                    (ok (null (getf result :|access_token|))
+                        "空のJSONではaccess_tokenがない")))
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-post) original-safe-post)))
+      (clear-test-env)))
+
+  ;;; D. get-google-user-info関数のテスト（モック使用）
+
+  (testing "get-google-user-info-success"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     "{\"id\": \"123456789\", \"email\": \"test@example.com\", \"verified_email\": true, \"name\": \"Test User\"}"))
+             (let ((result (lisp-blog.util.oauth:get-google-user-info "mock-token")))
+               (ok (not (null result))
+                   "結果を取得")
+               (ok (string= "123456789" (getf result :|id|))
+                   "IDが正しい")
+               (ok (string= "test@example.com" (getf result :|email|))
+                   "emailが正しい")))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-email-not-verified"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     "{\"id\": \"123\", \"email\": \"test@example.com\", \"verified_email\": false}"))
+             (let ((result (lisp-blog.util.oauth:get-google-user-info "token")))
+               (ok (not (null result))
+                   "結果を取得")
+               (ok (not (getf result :|verified_email|))
+                   "verified_emailがfalse")))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-invalid-token"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     (error 'lisp-blog.util.conditions:authentication-error
+                            :message "Invalid token")))
+             (ok (signals lisp-blog.util.conditions:authentication-error
+                   (lisp-blog.util.oauth:get-google-user-info "invalid-token"))
+                 "無効なトークンでエラー"))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-expired-token"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     (error 'lisp-blog.util.conditions:authentication-error
+                            :message "Token expired")))
+             (ok (signals lisp-blog.util.conditions:authentication-error
+                   (lisp-blog.util.oauth:get-google-user-info "expired-token"))
+                 "期限切れトークンでエラー"))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-network-error"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     (error 'lisp-blog.util.conditions:system-error
+                            :message "Network error")))
+             (ok (signals lisp-blog.util.conditions:system-error
+                   (lisp-blog.util.oauth:get-google-user-info "token"))
+                 "ネットワークエラー"))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-partial-info"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     "{\"id\": \"123\"}"))
+             (let ((result (lisp-blog.util.oauth:get-google-user-info "token")))
+               (ok (not (null result))
+                   "結果を取得")
+               (ok (string= "123" (getf result :|id|))
+                   "IDが正しい")
+               (ok (null (getf result :|email|))
+                   "emailがない場合はnil")))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-japanese-name"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     "{\"id\": \"123\", \"name\": \"田中太郎\", \"email\": \"tanaka@example.com\"}"))
+             (let ((result (lisp-blog.util.oauth:get-google-user-info "token")))
+               (ok (string= "田中太郎" (getf result :|name|))
+                   "日本語の名前")))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get))))
+
+  (testing "get-google-user-info-with-picture"
+    (let ((original-safe-get (symbol-function 'lisp-blog.util.http-client:safe-get)))
+      (unwind-protect
+           (progn
+             (setf (symbol-function 'lisp-blog.util.http-client:safe-get)
+                   (lambda (url &rest args)
+                     (declare (ignore url args))
+                     "{\"id\": \"123\", \"email\": \"test@example.com\", \"picture\": \"https://example.com/photo.jpg\"}"))
+             (let ((result (lisp-blog.util.oauth:get-google-user-info "token")))
+               (ok (string= "https://example.com/photo.jpg" (getf result :|picture|))
+                   "プロフィール画像URLを含む")))
+        (setf (symbol-function 'lisp-blog.util.http-client:safe-get) original-safe-get)))))
