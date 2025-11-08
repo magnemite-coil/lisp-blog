@@ -10,7 +10,10 @@
                  (:module "util"
                   :depends-on ("setup" "fixtures")
                   :components
-                  ((:file "crypto-test"))))))
+                  ((:file "crypto-test")
+                   (:file "json-test")
+                   (:file "env-test")
+                   (:file "error-test"))))))
   :description "Test system for lisp-blog (Rove)"
 
   ;; Roveのテストはrove:runで実行する
