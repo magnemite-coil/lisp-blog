@@ -28,7 +28,8 @@
                  (:module "handler"
                   :depends-on ("setup" "fixtures")
                   :components
-                  ((:file "input-validation-test")
+                  ((:file "auth-test")
+                   (:file "input-validation-test")
                    (:file "pagination-test")
                    (:file "oauth-test")
                    (:file "error-integration-test"))))))

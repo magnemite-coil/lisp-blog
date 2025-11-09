@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files, service/ tests: 4/4 files, handler/ tests: 3/6 files completed)
+- Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files, service/ tests: 4/4 files, handler/ tests: 5/6 files completed)
   - **Phase 1 - util/ directory (9 files, ~232 test cases):**
     - Pilot migration: crypto-test.lisp (26 assertions) - Session 12
     - Additional migrations: json-test, env-test, error-test, conditions-test (123 assertions) - Session 13
@@ -28,11 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Verified Condition-based error handling (validation-error, business-logic-error, authentication-error)
     - Confirmed mock function pattern (setf symbol-function) works correctly with Rove
     - Validated Redis-dependent session management tests
-  - **Phase 4 - handler/ directory (4/6 files, 55 test cases):**
+  - **Phase 4 - handler/ directory (5/6 files, 85 test cases):**
     - input-validation-test.lisp (14 test cases) - Security validation tests - Session 17
     - pagination-test.lisp (12 test cases) - Pagination boundary and edge case tests - Session 18
     - oauth-test.lisp (13 test cases) - OAuth state management tests - Session 19
     - error-integration-test.lisp (16 test cases) - Error handling integration tests - Session 18
+    - auth-test.lisp (30 test cases) - Authentication handler comprehensive tests - Session 20
     - Established handler-case pattern for security test error handling
     - Verified comprehensive attack vector coverage (XSS, SQL injection, timing attacks, etc.)
     - Confirmed service layer integration works correctly with Rove
@@ -41,7 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Established finishes macro conversion pattern using handler-case for error-free execution verification
     - Verified error response format validation and Condition-based error propagation from service to handler layer
     - Confirmed helper function assertion conversion pattern (is → ok within helper functions)
-    - Migration progress: 19/24 files (79.2%) completed
+    - Discovered Rove signals macro incompatibility: (ok (signals ...)) pattern does not work
+    - Established handler-case pattern for condition testing: (ok (handler-case (progn ... nil) (condition () t)))
+    - Fixed missing ASD file entry for auth-test.lisp that prevented test execution
+    - Migration progress: 20/24 files (83.3%) completed
   - Established signals macro conversion pattern using handler-case
   - Improved test output visibility with hierarchical display and detailed assertions
   - Test execution time now displayed per assertion for performance monitoring
