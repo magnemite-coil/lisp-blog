@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files completed)
+- Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files, service/ tests: 4/4 files completed)
   - **Phase 1 - util/ directory (9 files, ~232 test cases):**
     - Pilot migration: crypto-test.lisp (26 assertions) - Session 12
     - Additional migrations: json-test, env-test, error-test, conditions-test (123 assertions) - Session 13
@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Confirmed transaction rollback isolation for database-dependent tests
     - Established database constraint error handling pattern using handler-case
     - Verified fixtures (create-test-user, create-test-post) work seamlessly with Rove
+  - **Phase 3 - service/ directory (4 files, ~95 test cases) - Session 16:**
+    - post-error-test.lisp (24 test cases) - Condition-based error handling tests
+    - auth-test.lisp (26 test cases) - Authentication service (DB + Redis dependent)
+    - oauth-test.lisp (23 test cases) - OAuth service with mock functions
+    - post-test.lisp (already migrated in previous session)
+    - Verified Condition-based error handling (validation-error, business-logic-error, authentication-error)
+    - Confirmed mock function pattern (setf symbol-function) works correctly with Rove
+    - Validated Redis-dependent session management tests
   - Established signals macro conversion pattern using handler-case
   - Improved test output visibility with hierarchical display and detailed assertions
   - Test execution time now displayed per assertion for performance monitoring
