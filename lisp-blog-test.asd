@@ -24,7 +24,11 @@
                  (:module "service"
                   :depends-on ("setup" "fixtures")
                   :components
-                  ((:file "post-test"))))))
+                  ((:file "post-test")))
+                 (:module "handler"
+                  :depends-on ("setup" "fixtures")
+                  :components
+                  ((:file "input-validation-test"))))))
   :description "Test system for lisp-blog (Rove)"
 
   ;; Roveのテストはrove:runで実行する
