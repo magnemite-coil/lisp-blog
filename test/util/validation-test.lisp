@@ -20,24 +20,31 @@
     (ok (= 0 (lisp-blog.util.validation:safe-parse-integer "0" :field "test"))))
 
   (testing "safe-parse-integer-with-invalid-string"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "abc" :field "test"))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "abc" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "不正な文字列でvalidation-errorを発生")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "12.34" :field "test")))
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "12 34" :field "test")))
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "" :field "test"))))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "12.34" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t)))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "12 34" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t)))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "safe-parse-integer-with-non-string-non-integer"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer 12.5 :field "test"))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer 12.5 :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "文字列でも整数でもない型でvalidation-errorを発生")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer :symbol :field "test")))
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer '(1 2 3) :field "test"))))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer :symbol :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t)))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer '(1 2 3) :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "safe-parse-integer-error-message-includes-field"
     (handler-case
@@ -55,13 +62,16 @@
     (ok (= 789 (lisp-blog.util.validation:safe-parse-integer "789  " :field "test"))))
 
   (testing "safe-parse-integer-with-special-characters"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "12<script>" :field "test"))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "12<script>" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "特殊文字を含む文字列でエラー")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "34'; DROP TABLE" :field "test")))
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-integer "../etc/passwd" :field "test"))))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "34'; DROP TABLE" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t)))
+    (ok (handler-case
+            (progn (lisp-blog.util.validation:safe-parse-integer "../etc/passwd" :field "test") nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "safe-parse-positive-integer-with-nil"
     (ok (null (lisp-blog.util.validation:safe-parse-positive-integer nil :field "test"))
@@ -74,16 +84,25 @@
     (ok (= 9999 (lisp-blog.util.validation:safe-parse-positive-integer 9999 :field "test"))))
 
   (testing "safe-parse-positive-integer-with-zero"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer 0 :field "test"))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer 0 :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "0でvalidation-errorを発生"))
 
   (testing "safe-parse-positive-integer-with-negative"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer -1 :field "test"))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer -1 :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "負の数でvalidation-errorを発生")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer -100 :field "test"))))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer -100 :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "safe-parse-positive-integer-with-valid-string"
     (ok (= 123 (lisp-blog.util.validation:safe-parse-positive-integer "123" :field "test"))
@@ -91,23 +110,38 @@
     (ok (= 1 (lisp-blog.util.validation:safe-parse-positive-integer "1" :field "test"))))
 
   (testing "safe-parse-positive-integer-with-zero-string"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "0" :field "test"))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "0" :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "文字列'0'でvalidation-errorを発生"))
 
   (testing "safe-parse-positive-integer-with-negative-string"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "-1" :field "test"))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "-1" :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "負の数値文字列でvalidation-errorを発生")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "-999" :field "test"))))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "-999" :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "safe-parse-positive-integer-with-invalid-string"
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "abc" :field "test"))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "abc" :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "不正な文字列でvalidation-errorを発生")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "12.34" :field "test"))))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "12.34" :field "test")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "safe-parse-positive-integer-error-message"
     (handler-case
@@ -171,11 +205,17 @@
         "nilは許容される（デフォルト値を使用）")
     (ok (null (lisp-blog.util.validation:safe-parse-positive-integer nil :field "per_page")))
 
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "0" :field "page"))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "0" :field "page")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
         "不正な値はvalidation-errorを発生")
-    (ok (signals lisp-blog.util.conditions:validation-error
-          (lisp-blog.util.validation:safe-parse-positive-integer "-1" :field "per_page"))))
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:safe-parse-positive-integer "-1" :field "per_page")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))))
 
   (testing "bug5-consistent-error-type"
     (let ((invalid-inputs '("abc" "12.34" "" " " :symbol)))
