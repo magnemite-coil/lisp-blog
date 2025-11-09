@@ -28,7 +28,8 @@
                  (:module "handler"
                   :depends-on ("setup" "fixtures")
                   :components
-                  ((:file "input-validation-test"))))))
+                  ((:file "input-validation-test")
+                   (:file "pagination-test"))))))
   :description "Test system for lisp-blog (Rove)"
 
   ;; Roveのテストはrove:runで実行する
