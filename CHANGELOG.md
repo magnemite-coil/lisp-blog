@@ -28,17 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Verified Condition-based error handling (validation-error, business-logic-error, authentication-error)
     - Confirmed mock function pattern (setf symbol-function) works correctly with Rove
     - Validated Redis-dependent session management tests
-  - **Phase 4 - handler/ directory (3/6 files, 39 test cases):**
+  - **Phase 4 - handler/ directory (4/6 files, 55 test cases):**
     - input-validation-test.lisp (14 test cases) - Security validation tests - Session 17
     - pagination-test.lisp (12 test cases) - Pagination boundary and edge case tests - Session 18
     - oauth-test.lisp (13 test cases) - OAuth state management tests - Session 19
+    - error-integration-test.lisp (16 test cases) - Error handling integration tests - Session 18
     - Established handler-case pattern for security test error handling
     - Verified comprehensive attack vector coverage (XSS, SQL injection, timing attacks, etc.)
     - Confirmed service layer integration works correctly with Rove
     - Validated pagination behavior under various conditions (empty results, deletions, concurrent changes)
     - Confirmed Redis-dependent OAuth state management tests (TTL, expiration, multiple states)
     - Established finishes macro conversion pattern using handler-case for error-free execution verification
-    - Migration progress: 18/24 files (75.0%) completed
+    - Verified error response format validation and Condition-based error propagation from service to handler layer
+    - Confirmed helper function assertion conversion pattern (is → ok within helper functions)
+    - Migration progress: 19/24 files (79.2%) completed
   - Established signals macro conversion pattern using handler-case
   - Improved test output visibility with hierarchical display and detailed assertions
   - Test execution time now displayed per assertion for performance monitoring
