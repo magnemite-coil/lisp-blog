@@ -30,7 +30,8 @@
                   :components
                   ((:file "input-validation-test")
                    (:file "pagination-test")
-                   (:file "oauth-test"))))))
+                   (:file "oauth-test")
+                   (:file "error-integration-test"))))))
   :description "Test system for lisp-blog (Rove)"
 
   ;; Roveのテストはrove:runで実行する
