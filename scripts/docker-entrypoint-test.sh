@@ -11,12 +11,16 @@ echo ""
 
 # lisp-blog-testシステムのロード
 echo "=== Loading lisp-blog-test ==="
-sbcl --noinform --eval '(ql:quickload :lisp-blog-test :silent t)' --quit
+sbcl --noinform --non-interactive \
+     --eval '(push #P"/app/" asdf:*central-registry*)' \
+     --eval '(ql:quickload :lisp-blog-test :silent t)' \
+     --quit
 
 # Roveでテスト実行
 echo ""
 echo "=== Running Rove Tests ==="
-sbcl --noinform \
+sbcl --noinform --non-interactive \
+     --eval '(push #P"/app/" asdf:*central-registry*)' \
      --eval '(ql:quickload :lisp-blog-test :silent t)' \
      --eval '(in-package :lisp-blog-test)' \
      --eval '(format t "~%=== Setting up test environment ===~%")' \

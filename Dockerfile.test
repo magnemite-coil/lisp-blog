@@ -1,18 +1,22 @@
-FROM clfoundation/sbcl:2.5.9
+FROM clfoundation/sbcl:latest
 
 # 必要なパッケージのインストール
 RUN apt-get update && apt-get install -y \
     curl \
     git \
     ca-certificates \
+    libev-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Quicklispのインストール
 RUN curl -O https://beta.quicklisp.org/quicklisp.lisp && \
-    sbcl --load quicklisp.lisp \
+    sbcl --non-interactive --load quicklisp.lisp \
          --eval '(quicklisp-quickstart:install :path "/root/quicklisp")' \
-         --eval '(ql:add-to-init-file)' \
          --quit && \
+    echo '#-quicklisp' >> /root/.sbclrc && \
+    echo '(let ((quicklisp-init (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname))))' >> /root/.sbclrc && \
+    echo '  (when (probe-file quicklisp-init)' >> /root/.sbclrc && \
+    echo '    (load quicklisp-init)))' >> /root/.sbclrc && \
     rm quicklisp.lisp
 
 # 作業ディレクトリ
@@ -33,7 +37,7 @@ RUN mkdir -p src/util src/model src/service src/handler src/middleware && \
           src/handler/auth.lisp src/handler/post.lisp src/handler/oauth.lisp src/handler/profile.lisp
 
 # 依存ライブラリをプリロード（ビルド時にキャッシュ）
-RUN sbcl --eval '(ql:quickload :lisp-blog-test)' --quit || true
+RUN sbcl --non-interactive --eval '(ql:quickload :lisp-blog-test)' --quit || true
 
 # 実際のソースコードは実行時にマウント
 # （volumes指定により /app/src /app/test が上書きされる）
