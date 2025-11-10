@@ -1,0 +1,72 @@
+version: '3.9'
+
+services:
+  # テスト用PostgreSQL
+  test-db:
+    image: postgres:15-alpine
+    container_name: lisp-blog-test-db
+    environment:
+      POSTGRES_DB: lisp_blog_test
+      POSTGRES_USER: lisp_blog_test_user
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - ./db/init-test-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lisp_blog_test_user -d lisp_blog_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # テスト用Redis
+  test-redis:
+    image: redis:7-alpine
+    container_name: lisp-blog-test-redis
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # テスト実行コンテナ
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: lisp-blog-test-runner
+    depends_on:
+      test-db:
+        condition: service_healthy
+      test-redis:
+        condition: service_healthy
+    environment:
+      TEST_DB_HOST: test-db
+      TEST_DB_PORT: 5432
+      TEST_DB_NAME: lisp_blog_test
+      TEST_DB_USER: lisp_blog_test_user
+      TEST_DB_PASSWORD: test_password
+      TEST_REDIS_HOST: test-redis
+      TEST_REDIS_PORT: 6379
+      APP_ENV: test
+      TEST_MODE: "true"
+    volumes:
+      - ./src:/app/src:ro
+      - ./test:/app/test:ro
+      - ./lisp-blog.asd:/app/lisp-blog.asd:ro
+      - ./lisp-blog-test.asd:/app/lisp-blog-test.asd:ro
+      - test-cache:/root/.cache/common-lisp
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge
+
+volumes:
+  test-cache:

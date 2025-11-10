@@ -103,10 +103,26 @@
 ;;; テスト用Redis接続
 
 (defun connect-test-redis ()
-  "テスト用Redis DB 1に接続"
+  "テスト用Redis DB 1に接続（従来のローカル環境用）"
   (setf *redis-connection*
         (redis:connect :host "localhost" :port 6379))
   (redis:red-select 1))
+
+(defun connect-test-redis-with-env ()
+  "テスト用Redisに接続（環境変数対応）
+
+   Docker環境では TEST_REDIS_HOST, TEST_REDIS_PORT が設定される
+   ローカル環境ではデフォルト値（localhost:6379）を使用"
+  (let ((host (or (uiop:getenv "TEST_REDIS_HOST") "localhost"))
+        (port (parse-integer (or (uiop:getenv "TEST_REDIS_PORT") "6379"))))
+    (format t "  Redis接続先: ~A:~A~%" host port)
+    (setf *redis-connection*
+          (redis:connect :host host :port port))
+    ;; DockerではデフォルトでDB 0を使用（専用インスタンスのため）
+    ;; ローカル環境では従来通りDB 1を使用
+    (let ((db (if (uiop:getenv "TEST_REDIS_HOST") 0 1)))
+      (redis:red-select db)
+      (format t "  Redis DB: ~A~%" db))))
 
 (defun disconnect-test-redis ()
   "テスト用Redis接続を切断"
@@ -247,23 +263,30 @@
 ;;; テスト初期化・終了処理
 
 (defun setup-test-environment ()
-  "テスト環境全体を初期化（8層防御を実装）
+  "テスト環境全体を初期化（Docker対応・8層防御を維持）
 
    8層防御の実装:
      - 層1: 環境変数の強制設定
-     - 層2: DB名の明示的ハードコード
+     - 層2: DB名の明示的指定（環境変数があれば使用）
+     - 層3: ホワイトリスト検証（環境変数でも必須）
      - 層5: 接続後の再検証
      - 層6: テーブル存在確認"
   ;; 層1: 環境変数を強制的にテスト用に設定
   (setf (uiop:getenv "APP_ENV") "test")
   (setf (uiop:getenv "TEST_MODE") "true")
 
-  ;; 層2: DB名を明示的にハードコード（設定ファイルに依存しない）
-  (let ((db-name "lisp_blog_test")
-        (username "lisp_blog_test_user")
-        (password "test_password")
-        (host "localhost")
-        (port 5432))
+  ;; 層2: DB設定（環境変数があれば使用、なければデフォルト値）
+  ;; Docker環境では環境変数が設定される、ローカル環境ではデフォルト値
+  (let ((db-name (or (uiop:getenv "TEST_DB_NAME") "lisp_blog_test"))
+        (username (or (uiop:getenv "TEST_DB_USER") "lisp_blog_test_user"))
+        (password (or (uiop:getenv "TEST_DB_PASSWORD") "test_password"))
+        (host (or (uiop:getenv "TEST_DB_HOST") "localhost"))
+        (port (parse-integer (or (uiop:getenv "TEST_DB_PORT") "5432"))))
+
+    ;; 層3: ホワイトリスト検証（環境変数でも必須）
+    (unless (member db-name *allowed-test-db-names* :test #'string=)
+      (error "🚨 [8層防御] 許可されていないデータベース '~A' への接続を試みました。~%許可リスト: ~A"
+             db-name *allowed-test-db-names*))
 
     (setf lisp-blog.config:*test-database*
           (list :postgres
@@ -275,7 +298,7 @@
 
   ;; データベースとRedisに接続
   (connect-test-db)
-  (connect-test-redis)
+  (connect-test-redis-with-env)
 
   ;; 層5: 接続後の再検証
   (verify-connected-database)
