@@ -138,6 +138,7 @@ fi
 
 # 一時ファイル作成
 TEST_SCRIPT=$(mktemp /tmp/run-lisp-blog-tests.XXXXXX.lisp)
+TEST_OUTPUT=$(mktemp /tmp/test-output.XXXXXX.txt)
 
 cat > "$TEST_SCRIPT" << 'EOF'
 (ql:quickload :lisp-blog-test :silent t)
@@ -164,17 +165,54 @@ echo "=== テスト実行開始 (Rove) ==="
 echo ""
 
 if [ $VERBOSE -eq 1 ]; then
-  # 詳細モード: 全出力を表示
-  sbcl --noinform --load "$TEST_SCRIPT"
-  EXIT_CODE=$?
+  # 詳細モード: 全出力を表示（統計情報収集のため、出力をファイルにも保存）
+  sbcl --noinform --load "$TEST_SCRIPT" 2>&1 | tee "$TEST_OUTPUT"
+  EXIT_CODE=${PIPESTATUS[0]}
 else
-  # 通常モード: 全出力を表示（Roveの出力は簡潔なため）
-  sbcl --noinform --load "$TEST_SCRIPT"
-  EXIT_CODE=$?
+  # 通常モード: 出力をファイルとコンソールの両方に表示
+  sbcl --noinform --load "$TEST_SCRIPT" 2>&1 | tee "$TEST_OUTPUT"
+  EXIT_CODE=${PIPESTATUS[0]}
 fi
+
+# =====================================================
+# 統計情報の収集・サマリー表示
+# =====================================================
+
+echo ""
+echo "=== テスト実行サマリー ==="
+echo ""
+
+# テストスイート数を取得（静的カウント）
+SUITE_COUNT=$(find test -name "*-test.lisp" -exec grep -c "^(deftest" {} \; 2>/dev/null | awk '{s+=$1} END {print s}')
+
+# テストケース数を取得（Rove出力をパース）
+# ANSIカラーコードを含む"✓"をカウント
+if [ -f "$TEST_OUTPUT" ]; then
+  # カラーコード付きの✓マーク: ESC[32m✓ESC[0m
+  CHECK_COUNT=$(grep -o $'\e\[32m✓\e\[0m' "$TEST_OUTPUT" 2>/dev/null | wc -l | tr -d ' ')
+
+  # カウントが0または空の場合、別のパターンも試す
+  if [ -z "$CHECK_COUNT" ] || [ "$CHECK_COUNT" = "0" ]; then
+    # 単純な✓マークもカウント（カラーコードなし）
+    CHECK_COUNT=$(grep -o "✓" "$TEST_OUTPUT" 2>/dev/null | wc -l | tr -d ' ')
+  fi
+
+  # それでも取得できない場合
+  if [ -z "$CHECK_COUNT" ] || [ "$CHECK_COUNT" = "0" ]; then
+    CHECK_COUNT="(集計不可)"
+  fi
+else
+  CHECK_COUNT="(集計不可)"
+fi
+
+# サマリー表示
+echo "📊 実行結果:"
+echo "  - テストスイート: ${SUITE_COUNT}件"
+echo "  - テストケース: ${CHECK_COUNT}件"
 
 # 一時ファイル削除
 rm -f "$TEST_SCRIPT"
+rm -f "$TEST_OUTPUT"
 
 echo ""
 if [ $EXIT_CODE -eq 0 ]; then
