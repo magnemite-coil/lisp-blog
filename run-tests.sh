@@ -182,6 +182,15 @@ echo ""
 echo "=== テスト実行サマリー ==="
 echo ""
 
+# タイムスタンプを表示
+echo "⏰ 実行日時: $(date '+%Y-%m-%d %H:%M:%S')"
+
+# 最新のコミットメッセージを表示（エラー時は "(Git情報なし)" を表示）
+COMMIT_MSG=$(git log -1 --pretty=format:'%s' 2>/dev/null || echo "(Git情報なし)")
+echo "📝 最新コミット: ${COMMIT_MSG}"
+
+echo ""
+
 # テストスイート数を取得（静的カウント）
 SUITE_COUNT=$(find test -name "*-test.lisp" -exec grep -c "^(deftest" {} \; 2>/dev/null | awk '{s+=$1} END {print s}')
 
