@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Test summary now displays execution timestamp and latest commit message
 - Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files, service/ tests: 4/4 files, handler/ tests: 5/6 files completed)
   - **Phase 1 - util/ directory (9 files, ~232 test cases):**
     - Pilot migration: crypto-test.lisp (26 assertions) - Session 12
