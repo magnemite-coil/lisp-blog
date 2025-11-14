@@ -7,7 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Avatar v2.0 foundation with AWS S3 integration
+  - CSRF protection middleware (Double Submit Cookie pattern)
+  - Request size limit middleware (5MB default)
+  - AWS profile credential loader
+  - AWS S3 presigned URL generator (GET/PUT operations)
+  - Database migration for avatar_url to avatar_s3_key transition
+
 ### Changed
+- User model: Replace avatar_url with avatar_s3_key and avatar_updated_at fields
+- Database migrations: Reorganize numbering (003 duplicate resolved)
+- System version: Upgrade to 0.4.0
+
+### Security
+- Enhanced CSRF protection for state-changing requests
+- Improved request validation with size limits
+- Presigned URLs with time-based expiration (15 minutes)
+
+### Changed (continued)
 - Test summary now displays execution timestamp and latest commit message
 - Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files, service/ tests: 4/4 files, handler/ tests: 5/6 files completed)
   - **Phase 1 - util/ directory (9 files, ~232 test cases):**
