@@ -54,14 +54,16 @@
                   ((:file "auth")
                    (:file "post")
                    (:file "oauth")
-                   (:file "profile")))
+                   (:file "profile")
+                   (:file "avatar" :depends-on ("auth"))))
                  (:module "handler"
                   :depends-on ("service" "util" "model" "middleware")
                   :components
                   ((:file "auth")
                    (:file "post")
                    (:file "oauth")
-                   (:file "profile")))
+                   (:file "profile")
+                   (:file "avatar")))
                  (:file "web" :depends-on ("db" "model" "middleware" "service" "handler"))
                  (:file "main" :depends-on ("config" "db" "web")))))
   :description "A blog system with Caveman2 + Mito + S3 Presigned URLs"

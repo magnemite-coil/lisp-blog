@@ -50,6 +50,14 @@
     ((:put "/api/posts/\\d+")       . (:limit 20 :window 60 :by :user))
     ((:delete "/api/posts/\\d+")    . (:limit 10 :window 60 :by :user))
 
+    ;; アバターアップロード（厳しく制限）
+    ((:post "/api/user/avatar")     . (:limit 10 :window 3600 :by :user))  ; 10回/時間
+    ((:delete "/api/user/avatar")   . (:limit 5 :window 3600 :by :user))   ; 5回/時間
+
+    ;; プロフィール設定（中程度）
+    ((:get "/api/user/profile")     . (:limit 30 :window 60 :by :any))     ; 30回/分
+    ((:put "/api/user/profile")     . (:limit 5 :window 60 :by :user))     ; 5回/分
+
     ;; デフォルト（その他のAPIエンドポイント）
     ((:any "/api/.*")               . (:limit 1000 :window 300 :by :ip))
 

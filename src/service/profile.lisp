@@ -10,7 +10,6 @@
                 :user-username
                 :user-display-name
                 :user-bio
-                :user-avatar-url
                 :user-twitter-url
                 :user-github-url
                 :user-website-url
@@ -53,9 +52,11 @@
     (error 'validation-error
            :message "Website URL is too long")))
 
-(defun update-user-profile (user-id &key display-name bio avatar-url
+(defun update-user-profile (user-id &key display-name bio
                                          twitter-url github-url website-url)
-  "ユーザープロフィールを更新"
+  "ユーザープロフィールを更新
+
+   注意: v2.0以降、アバター画像は専用サービス（lisp-blog.service.avatar）で更新します"
   (validate-profile-update display-name bio twitter-url github-url website-url)
 
   (let ((user (find-dao 'user :id user-id)))
@@ -68,8 +69,6 @@
       (setf (user-display-name user) display-name))
     (when bio
       (setf (user-bio user) bio))
-    (when avatar-url
-      (setf (user-avatar-url user) avatar-url))
     (when twitter-url
       (setf (user-twitter-url user) twitter-url))
     (when github-url

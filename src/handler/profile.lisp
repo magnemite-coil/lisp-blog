@@ -6,6 +6,8 @@
                 :update-user-profile)
   (:import-from :lisp-blog.service.auth
                 :get-user-by-session)
+  (:import-from :lisp-blog.service.avatar
+                :get-avatar-presigned-url)
   (:import-from :lisp-blog.util.json
                 :json-success)
   (:import-from :lisp-blog.util.error
@@ -24,7 +26,8 @@
                 :user-username
                 :user-display-name
                 :user-bio
-                :user-avatar-url
+                :user-avatar-s3-key
+                :user-avatar-updated-at
                 :user-twitter-url
                 :user-github-url
                 :user-website-url
@@ -64,12 +67,14 @@
       user-id)))
 
 (defun user-to-json (user)
-  "userオブジェクトをJSON用のplistに変換"
+  "userオブジェクトをJSON用のplistに変換（v2.0: 署名付きURL動的生成）"
   (list :|id| (user-id user)
         :|username| (user-username user)
         :|display_name| (user-display-name user)
         :|bio| (user-bio user)
-        :|avatar_url| (user-avatar-url user)
+        :|avatar_url| (get-avatar-presigned-url (user-avatar-s3-key user))
+        :|avatar_updated_at| (when (user-avatar-updated-at user)
+                               (format nil "~A" (user-avatar-updated-at user)))
         :|twitter_url| (user-twitter-url user)
         :|github_url| (user-github-url user)
         :|website_url| (user-website-url user)
@@ -94,13 +99,14 @@
                                 :message "Internal server error"))))))
 
 (defun update-profile-handler ()
-  "PUT /api/user/profile - ログイン中ユーザーのプロフィールを更新"
+  "PUT /api/user/profile - ログイン中ユーザーのプロフィールを更新
+
+   注意: v2.0以降、アバター画像は専用エンドポイント（POST /api/user/avatar）で更新します"
   (handler-case
       (let* ((user-id (require-auth))
              (params (parse (request-body-parameters *request*) :as :alist))
              (display-name (get-json-param params "display_name"))
              (bio (get-json-param params "bio"))
-             (avatar-url (get-json-param params "avatar_url"))
              (twitter-url (get-json-param params "twitter_url"))
              (github-url (get-json-param params "github_url"))
              (website-url (get-json-param params "website_url")))
@@ -108,7 +114,6 @@
         (let ((updated-user (update-user-profile user-id
                                                   :display-name display-name
                                                   :bio bio
-                                                  :avatar-url avatar-url
                                                   :twitter-url twitter-url
                                                   :github-url github-url
                                                   :website-url website-url)))
