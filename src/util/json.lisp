@@ -5,7 +5,8 @@
                 :to-json)
   (:export :json-response
            :json-success
-           :json-error))
+           :json-error
+           :json-error-with-code))
 (in-package :lisp-blog.util.json)
 
 (defun json-response (data &key (status 200))
@@ -55,4 +56,18 @@
    {\"success\": false, \"error\": \"エラーメッセージ\"}"
   (json-response (list :|success| :false
                       :|error| error-message)
+                :status status))
+
+(defun json-error-with-code (error-code error-message &key (status 400))
+  "エラーコード付きエラーレスポンスのJSON
+
+   error-code: エラーコード文字列（例: 'CSRF_TOKEN_INVALID'）
+   error-message: エラーメッセージ文字列
+   status: HTTPステータスコード（デフォルト400）
+
+   レスポンス形式:
+   {\"success\": false, \"error\": {\"code\": \"...\", \"message\": \"...\"}}"
+  (json-response (list :|success| :false
+                      :|error| (list :|code| error-code
+                                    :|message| error-message))
                 :status status))

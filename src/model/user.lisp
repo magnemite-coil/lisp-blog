@@ -9,7 +9,8 @@
            :user-google-id
            :user-display-name
            :user-bio
-           :user-avatar-url
+           :user-avatar-s3-key
+           :user-avatar-updated-at
            :user-twitter-url
            :user-github-url
            :user-website-url
@@ -47,11 +48,17 @@
         :initform nil
         :accessor user-bio
         :documentation "ユーザーの自己紹介（最大500文字）")
-   (avatar-url :col-type (or (:varchar 500) :null)
-               :initarg :avatar-url
-               :initform nil
-               :accessor user-avatar-url
-               :documentation "アバター画像のURL（MinIO/S3）")
+   (avatar-s3-key :col-type (or (:varchar 500) :null)
+                  :initarg :avatar-s3-key
+                  :initform nil
+                  :accessor user-avatar-s3-key
+                  :documentation "アバター画像のS3オブジェクトキー（パスのみ、URLではない）
+例: avatar/123/2025-01-30-a3f9e2b17c4d8e5f6a1b2c3d4e5f6a7b.jpg")
+   (avatar-updated-at :col-type (or :timestamp :null)
+                      :initarg :avatar-updated-at
+                      :initform nil
+                      :accessor user-avatar-updated-at
+                      :documentation "アバター画像の最終更新日時")
    (twitter-url :col-type (or (:varchar 500) :null)
                 :initarg :twitter-url
                 :initform nil

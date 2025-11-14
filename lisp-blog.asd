@@ -1,5 +1,5 @@
 (defsystem "lisp-blog"
-  :version "0.3.0"
+  :version "0.4.0"
   :author "Your Name"
   :license "MIT"
   :depends-on (:caveman2              ; Webフレームワーク
@@ -30,7 +30,10 @@
                    (:file "env")
                    (:file "http-client" :depends-on ("conditions"))
                    (:file "oauth" :depends-on ("env" "http-client"))
-                   (:file "rate-limiter")))
+                   (:file "rate-limiter")
+                   (:file "csrf")
+                   (:file "aws-profile")
+                   (:file "aws-s3" :depends-on ("env" "aws-profile"))))
                  (:file "config" :depends-on ("util"))
                  (:file "db" :depends-on ("config"))
                  (:module "model"
@@ -42,6 +45,8 @@
                   :components
                   ((:file "session")
                    (:file "cors")
+                   (:file "csrf" :depends-on ("session"))
+                   (:file "request-size-limit")
                    (:file "rate-limit" :depends-on ("session"))))
                  (:module "service"
                   :depends-on ("model" "util" "middleware")
@@ -59,5 +64,5 @@
                    (:file "profile")))
                  (:file "web" :depends-on ("db" "model" "middleware" "service" "handler"))
                  (:file "main" :depends-on ("config" "db" "web")))))
-  :description "A blog system with Caveman2 + Mito"
+  :description "A blog system with Caveman2 + Mito + S3 Presigned URLs"
   :in-order-to ((test-op (test-op "lisp-blog-test"))))
