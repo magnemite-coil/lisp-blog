@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Avatar v2.0 with AWS S3 presigned URLs (complete implementation)
+- Avatar v2.0 with AWS S3 presigned URLs (complete implementation with comprehensive tests)
   - Avatar upload endpoint (POST /api/user/avatar) with multipart/form-data support
   - Avatar deletion endpoint (DELETE /api/user/avatar)
   - CSRF protection middleware (Double Submit Cookie pattern)
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Database migration for avatar_url to avatar_s3_key transition
   - File type validation with magic byte verification
   - Rate limiting for avatar operations (10 uploads/hour, 5 deletions/hour)
+  - Comprehensive test suite (53 test cases covering util, service, and handler layers)
 
 ### Changed
 - User model: Replace avatar_url with avatar_s3_key and avatar_updated_at fields
@@ -26,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Database migrations: Reorganize numbering (003 duplicate resolved)
 - System version: Upgrade to 0.4.0
 
+### Fixed
+- Avatar v2.0 implementation issues discovered during test development
+  - Added missing put-s3-object function for server-side S3 uploads
+  - Fixed function name mismatches in avatar service (s3-* → correct function names)
+  - Fixed CSRF token validation to reject empty string tokens
+  - Fixed format string escaping in AWS profile loader error messages
+  - Resolved dexador package name conflicts in AWS S3 utility
+
 ### Security
 - Enhanced CSRF protection for state-changing requests
 - Multi-layer file upload validation (Content-Length header + actual data size + magic bytes)
@@ -33,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - S3 private bucket support with temporary access URLs
 - Protection against file type spoofing attacks
 - Automatic cleanup of old avatar files
+- Strengthened CSRF validation to prevent empty token bypass
 
 ### Changed (continued)
 - Test summary now displays execution timestamp and latest commit message
