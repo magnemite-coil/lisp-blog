@@ -7,7 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Avatar v2.0 with AWS S3 presigned URLs (complete implementation with comprehensive tests)
+  - Avatar upload endpoint (POST /api/user/avatar) with multipart/form-data support
+  - Avatar deletion endpoint (DELETE /api/user/avatar)
+  - CSRF protection middleware (Double Submit Cookie pattern)
+  - Request size limit middleware (5MB default, 2-layer defense)
+  - AWS profile credential loader
+  - AWS S3 presigned URL generator (GET/PUT operations with Signature Version 4)
+  - Database migration for avatar_url to avatar_s3_key transition
+  - File type validation with magic byte verification
+  - Rate limiting for avatar operations (10 uploads/hour, 5 deletions/hour)
+  - Comprehensive test suite (53 test cases covering util, service, and handler layers)
+
 ### Changed
+- User model: Replace avatar_url with avatar_s3_key and avatar_updated_at fields
+- Profile API: Avatar URLs now generated dynamically with 15-minute expiration
+- Profile update: Avatar changes now use dedicated endpoint instead of profile update
+- Database migrations: Reorganize numbering (003 duplicate resolved)
+- System version: Upgrade to 0.4.0
+
+### Fixed
+- Avatar v2.0 implementation issues discovered during test development
+  - Added missing put-s3-object function for server-side S3 uploads
+  - Fixed function name mismatches in avatar service (s3-* → correct function names)
+  - Fixed CSRF token validation to reject empty string tokens
+  - Fixed format string escaping in AWS profile loader error messages
+  - Resolved dexador package name conflicts in AWS S3 utility
+
+### Security
+- Enhanced CSRF protection for state-changing requests
+- Multi-layer file upload validation (Content-Length header + actual data size + magic bytes)
+- Presigned URLs with time-based expiration (15 minutes)
+- S3 private bucket support with temporary access URLs
+- Protection against file type spoofing attacks
+- Automatic cleanup of old avatar files
+- Strengthened CSRF validation to prevent empty token bypass
+
+### Changed (continued)
 - Test summary now displays execution timestamp and latest commit message
 - Migrated test framework from FiveAm to Rove (util/ tests: 9/9 files, model/ tests: 2/2 files, service/ tests: 4/4 files, handler/ tests: 5/6 files completed)
   - **Phase 1 - util/ directory (9 files, ~232 test cases):**

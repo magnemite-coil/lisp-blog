@@ -1,5 +1,5 @@
 (defsystem "lisp-blog"
-  :version "0.3.0"
+  :version "0.4.0"
   :author "Your Name"
   :license "MIT"
   :depends-on (:caveman2              ; Webフレームワーク
@@ -30,7 +30,10 @@
                    (:file "env")
                    (:file "http-client" :depends-on ("conditions"))
                    (:file "oauth" :depends-on ("env" "http-client"))
-                   (:file "rate-limiter")))
+                   (:file "rate-limiter")
+                   (:file "csrf")
+                   (:file "aws-profile")
+                   (:file "aws-s3" :depends-on ("env" "aws-profile"))))
                  (:file "config" :depends-on ("util"))
                  (:file "db" :depends-on ("config"))
                  (:module "model"
@@ -42,6 +45,8 @@
                   :components
                   ((:file "session")
                    (:file "cors")
+                   (:file "csrf" :depends-on ("session"))
+                   (:file "request-size-limit")
                    (:file "rate-limit" :depends-on ("session"))))
                  (:module "service"
                   :depends-on ("model" "util" "middleware")
@@ -49,51 +54,17 @@
                   ((:file "auth")
                    (:file "post")
                    (:file "oauth")
-                   (:file "profile")))
+                   (:file "profile")
+                   (:file "avatar" :depends-on ("auth"))))
                  (:module "handler"
                   :depends-on ("service" "util" "model" "middleware")
                   :components
                   ((:file "auth")
                    (:file "post")
                    (:file "oauth")
-                   (:file "profile")))
+                   (:file "profile")
+                   (:file "avatar")))
                  (:file "web" :depends-on ("db" "model" "middleware" "service" "handler"))
                  (:file "main" :depends-on ("config" "db" "web")))))
-  :description "A blog system with Caveman2 + Mito"
-  :in-order-to ((test-op (test-op "lisp-blog/tests"))))
-
-(defsystem "lisp-blog/tests"
-  :author "Your Name"
-  :license "MIT"
-  :depends-on ("lisp-blog"
-               "fiveam")
-  :components ((:module "test"
-                :components
-                ((:file "setup")
-                 (:file "fixtures" :depends-on ("setup"))
-                 (:module "util"
-                  :depends-on ("setup" "fixtures")
-                  :components
-                  ((:file "crypto-test")
-                   (:file "json-test")))
-                 (:module "model"
-                  :depends-on ("setup" "fixtures")
-                  :components
-                  ((:file "user-test")
-                   (:file "post-test")))
-                 (:module "middleware"
-                  :depends-on ("setup" "fixtures")
-                  :components
-                  ((:file "session-test")))
-                 (:module "service"
-                  :depends-on ("setup" "fixtures")
-                  :components
-                  ((:file "auth-test")
-                   (:file "post-test")))
-                 (:module "handler"
-                  :depends-on ("setup" "fixtures")
-                  :components
-                  ((:file "auth-test")
-                   (:file "post-test")))
-                 )))
-  :description "Test system for lisp-blog")
+  :description "A blog system with Caveman2 + Mito + S3 Presigned URLs"
+  :in-order-to ((test-op (test-op "lisp-blog-test"))))

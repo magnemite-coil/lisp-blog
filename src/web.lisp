@@ -20,6 +20,11 @@
   (:import-from :lisp-blog.handler.profile
                 :get-profile-handler
                 :update-profile-handler)
+  (:import-from :lisp-blog.handler.avatar
+                :upload-avatar-handler
+                :delete-avatar-handler)
+  (:import-from :lisp-blog.util.aws-profile
+                :load-aws-credentials-from-profile)
   (:export :*app*))
 (in-package :lisp-blog.web)
 
@@ -30,6 +35,35 @@
 (defparameter *static-directory*
   (asdf:system-relative-pathname :lisp-blog "static/")
   "静的ファイルのルートディレクトリ")
+
+;;
+;; AWS認証情報の初期化
+;;
+
+(defun initialize-aws-credentials ()
+  "AWS認証情報をプロファイルから読み込む
+
+   処理:
+     1. AWS_PROFILE環境変数またはデフォルト（'default'）プロファイルから読み込む
+     2. ~/.aws/credentialsファイルをパース
+     3. AWS_ACCESS_KEY_IDとAWS_SECRET_ACCESS_KEYを環境変数に設定
+
+   エラー処理:
+     - ~/.aws/credentialsファイルが存在しない場合は警告を表示
+     - プロファイルが存在しない場合は警告を表示
+     - S3機能は利用できなくなるが、アプリケーション起動は継続
+
+   セキュリティ:
+     - 認証情報は環境変数にのみ保存（ログに出力しない）
+     - ~/.aws/credentialsファイルの権限は600推奨"
+  (handler-case
+      (load-aws-credentials-from-profile)
+    (error (e)
+      (format t "~&[WARNING] Failed to load AWS credentials: ~A~%" e)
+      (format t "~&[WARNING] S3 features will be unavailable.~%"))))
+
+;; アプリケーション初期化時にAWS認証情報を読み込む
+(initialize-aws-credentials)
 
 (defclass <web> (<app>) ())
 (defvar *app* (make-instance '<web>))
@@ -75,6 +109,16 @@
 (defroute ("/api/user/profile" :method :PUT) (&rest params)
   "PUT /api/user/profile - プロフィール情報更新"
   (update-profile-handler))
+
+;; アバターAPI
+
+(defroute ("/api/user/avatar" :method :POST) (&rest params)
+  "POST /api/user/avatar - アバター画像アップロード"
+  (upload-avatar-handler))
+
+(defroute ("/api/user/avatar" :method :DELETE) (&rest params)
+  "DELETE /api/user/avatar - アバター画像削除"
+  (delete-avatar-handler))
 
 ;; 投稿API
 

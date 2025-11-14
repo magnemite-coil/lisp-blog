@@ -15,7 +15,10 @@
                    (:file "env-test")
                    (:file "error-test")
                    (:file "conditions-test")
-                   (:file "validation-test")))
+                   (:file "validation-test")
+                   (:file "csrf-test")
+                   (:file "aws-profile-test")
+                   (:file "aws-s3-test")))
                  (:module "model"
                   :depends-on ("setup" "fixtures")
                   :components
@@ -24,7 +27,8 @@
                  (:module "service"
                   :depends-on ("setup" "fixtures")
                   :components
-                  ((:file "post-test")))
+                  ((:file "post-test")
+                   (:file "avatar-test")))
                  (:module "handler"
                   :depends-on ("setup" "fixtures")
                   :components
@@ -32,7 +36,8 @@
                    (:file "input-validation-test")
                    (:file "pagination-test")
                    (:file "oauth-test")
-                   (:file "error-integration-test"))))))
+                   (:file "error-integration-test")
+                   (:file "avatar-test"))))))
   :description "Test system for lisp-blog (Rove)"
 
   ;; Roveのテストはrove:runで実行する
