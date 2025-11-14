@@ -33,7 +33,10 @@
 
    セキュリティ:
    - タイミング攻撃対策として string= を使用（定数時間比較）
-   - 両方のトークンが存在しない場合はNILを返す"
+   - 両方のトークンが存在しない場合はNILを返す
+   - 空文字列トークンは無効として扱う"
   (and cookie-token
        header-token
+       (not (string= cookie-token ""))
+       (not (string= header-token ""))
        (string= cookie-token header-token)))

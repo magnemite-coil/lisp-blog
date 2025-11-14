@@ -7,9 +7,9 @@
                 :user-avatar-s3-key
                 :user-avatar-updated-at)
   (:import-from :lisp-blog.util.aws-s3
-                :s3-put-object
-                :s3-delete-object
-                :s3-generate-presigned-url)
+                :generate-presigned-get-url
+                :generate-presigned-put-url
+                :delete-s3-object)
   (:import-from :lisp-blog.util.conditions
                 :validation-error)
   (:import-from :mito
@@ -191,12 +191,12 @@
       ;; 古いアバターをS3から削除
       (when old-s3-key
         (handler-case
-            (s3-delete-object old-s3-key)
+            (delete-s3-object old-s3-key)
           (error (e)
             (format t "Warning: Failed to delete old avatar from S3: ~A~%" e))))
 
       ;; 新しいアバターをS3にアップロード
-      (s3-put-object s3-key data content-type
+      (put-s3-object s3-key data content-type
                      :metadata (list (cons "user-id" (format nil "~A" user-id))
                                    (cons "uploaded-at" (format nil "~A" (local-time:now)))))
 
@@ -206,7 +206,7 @@
       (mito:save-dao user)
 
       ;; 署名付きURL生成
-      (s3-generate-presigned-url s3-key :expires *presigned-url-expires*))))
+      (generate-presigned-get-url s3-key))))
 
 (defun delete-avatar (user-id)
   "アバター画像を削除
@@ -233,7 +233,7 @@
       (if s3-key
           (progn
             ;; S3から削除
-            (s3-delete-object s3-key)
+            (delete-s3-object s3-key)
 
             ;; DBを更新
             (setf (user-avatar-s3-key user) nil)
@@ -262,4 +262,4 @@
      - 有効期限15分で自動失効
      - URL流出時の被害を最小化"
   (when s3-key
-    (s3-generate-presigned-url s3-key :expires *presigned-url-expires*)))
+    (generate-presigned-get-url s3-key)))

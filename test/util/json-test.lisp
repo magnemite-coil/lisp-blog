@@ -147,4 +147,48 @@
     (multiple-value-bind (json status headers)
         (lisp-blog.util.json:json-error "Error")
       (ok (string= "application/json; charset=utf-8"
-                   (getf headers :content-type))))))
+                   (getf headers :content-type)))))
+
+  ;; ⭐ v2.0: エラーコード付きエラーレスポンスのテスト
+  (testing "json-error-with-code - エラーコード付きエラーレスポンス生成"
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.json:json-error-with-code "TEST_ERROR" "This is a test error")
+      (ok (= 400 status))
+      (ok (getf headers :content-type))
+      (let ((parsed (jonathan:parse json :as :plist)))
+        (ok (not (getf parsed :|success|)))
+        (ok (getf parsed :|error|))
+        (let ((error (getf parsed :|error|)))
+          (ok (string= "TEST_ERROR" (getf error :|code|)))
+          (ok (string= "This is a test error" (getf error :|message|)))))))
+
+  (testing "json-error-with-code - カスタムステータスコード"
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.json:json-error-with-code "NOT_FOUND" "Resource not found" :status 404)
+      (ok (= 404 status))
+      (let ((parsed (jonathan:parse json :as :plist)))
+        (ok (not (getf parsed :|success|)))
+        (let ((error (getf parsed :|error|)))
+          (ok (string= "NOT_FOUND" (getf error :|code|)))
+          (ok (string= "Resource not found" (getf error :|message|)))))))
+
+  (testing "json-error-with-code - CORSヘッダーを含む"
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.json:json-error-with-code "ERROR" "message")
+      (ok (getf headers :access-control-allow-origin))
+      (ok (getf headers :access-control-allow-credentials))))
+
+  (testing "json-error-with-code - 各種エラーコードのテスト"
+    ;; CSRF_TOKEN_INVALID (403)
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.json:json-error-with-code "CSRF_TOKEN_INVALID" "CSRF token is invalid" :status 403)
+      (ok (= 403 status))
+      (let ((parsed (jonathan:parse json :as :plist)))
+        (ok (string= "CSRF_TOKEN_INVALID" (getf (getf parsed :|error|) :|code|)))))
+
+    ;; PAYLOAD_TOO_LARGE (413)
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.json:json-error-with-code "PAYLOAD_TOO_LARGE" "Request body exceeds limit" :status 413)
+      (ok (= 413 status))
+      (let ((parsed (jonathan:parse json :as :plist)))
+        (ok (string= "PAYLOAD_TOO_LARGE" (getf (getf parsed :|error|) :|code|)))))))

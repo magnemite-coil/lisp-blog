@@ -15,12 +15,10 @@
   (:import-from :quri
                 :url-encode
                 :url-encode-params)
-  (:import-from :dexador
-                :put
-                :delete)
   (:export :generate-presigned-get-url
            :generate-presigned-put-url
            :delete-s3-object
+           :put-s3-object
            :*s3-region*
            :*s3-bucket*))
 (in-package :lisp-blog.util.aws-s3)
@@ -350,3 +348,46 @@
         (error (e)
           (format t "Failed to delete S3 object: ~A~%" e)
           nil)))))
+
+(defun put-s3-object (s3-key data content-type &key metadata)
+  "S3オブジェクトをアップロード
+
+   引数:
+     s3-key - S3オブジェクトキー（例: avatar/123/2025-01-14-abc...def.jpg）
+     data - ファイルデータ（バイト配列）
+     content-type - Content-Type（例: image/jpeg）
+     metadata - メタデータのalist（例: ((\"user-id\" . \"123\") (\"uploaded-at\" . \"...\"))）
+
+   戻り値:
+     T（成功） または NIL（失敗）
+
+   使用例:
+     (put-s3-object \"avatar/123/image.jpg\" #(255 216 255...) \"image/jpeg\"
+                    :metadata '((\"user-id\" . \"123\")))
+     ;=> T
+
+   実装方式:
+     - AWS Signature Version 4 署名を使用
+     - dexador:put で直接S3にアップロード
+     - サーバー側アップロード方式（ハイブリッド）"
+  (when (and s3-key (not (string= s3-key "")))
+    (let* ((access-key (uiop:getenv "AWS_ACCESS_KEY_ID"))
+           (secret-key (uiop:getenv "AWS_SECRET_ACCESS_KEY"))
+           (region *s3-region*)
+           (bucket *s3-bucket*))
+
+      (unless (and access-key secret-key)
+        (error "AWS credentials not found in environment variables. Please run (load-aws-credentials-from-profile) first."))
+
+      ;; 署名付きPUT URLを生成（内部で使用）
+      (let ((presigned-url (generate-presigned-put-url s3-key content-type)))
+        (handler-case
+            (progn
+              ;; 署名付きURLを使ってPUTリクエスト
+              (dexador:put presigned-url
+                           :content data
+                           :headers `(("Content-Type" . ,content-type)))
+              t)
+          (error (e)
+            (format t "Failed to upload S3 object: ~A~%" e)
+            nil))))))

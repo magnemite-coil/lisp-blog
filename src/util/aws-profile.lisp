@@ -86,7 +86,7 @@
 
     ;; ~/.aws/credentials ファイルの存在確認
     (unless (probe-file credentials-path)
-      (error "AWS credentials file not found: ~A~%Please run 'aws configure' or create ~/.aws/credentials manually."
+      (error "AWS credentials file not found: ~A~%Please run 'aws configure' or create ~~/.aws/credentials manually."
              credentials-path))
 
     ;; credentialsファイルのパース
