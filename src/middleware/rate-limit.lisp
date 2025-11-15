@@ -209,19 +209,20 @@
       (:rate-limit)
       app)"
   (lambda (env)
-    (let* ((path (getf env :path-info))
-           (method (getf env :request-method))
-           (ip (get-client-ip env)))
+    (block rate-limit-block
+      (let* ((path (getf env :path-info))
+             (method (getf env :request-method))
+             (ip (get-client-ip env)))
 
-      ;; ホワイトリストチェック
-      (when (ip-whitelisted-p ip)
-        (return-from rate-limit-middleware (funcall app env)))
+        ;; ホワイトリストチェック
+        (when (ip-whitelisted-p ip)
+          (return-from rate-limit-block (funcall app env)))
 
-      ;; エンドポイント設定を検索
-      (let ((config (match-endpoint method path)))
-        ;; 制限なしの場合はそのまま通す
-        (when (null config)
-          (return-from rate-limit-middleware (funcall app env)))
+        ;; エンドポイント設定を検索
+        (let ((config (match-endpoint method path)))
+          ;; 制限なしの場合はそのまま通す
+          (when (null config)
+            (return-from rate-limit-block (funcall app env)))
 
         ;; レート制限チェック
         (let* ((identifier (get-identifier env config))
@@ -250,7 +251,7 @@
                       (list 429 headers-with-limit (list body)))))
             ;; レート制限超過
             (rate-limit-exceeded (e)
-              (make-error-response e))))))))
+              (make-error-response e)))))))))
 
 (defparameter *rate-limit-middleware*
   #'rate-limit-middleware

@@ -12,6 +12,10 @@
                 :disconnect-redis)
   (:import-from :lisp-blog.middleware.cors
                 :cors-middleware)
+  (:import-from :lisp-blog.middleware.csrf
+                :csrf-protection-middleware)
+  (:import-from :lisp-blog.middleware.request-size-limit
+                :request-size-limit-middleware)
   (:import-from :lisp-blog.middleware.rate-limit
                 :rate-limit-middleware)
   (:import-from :lisp-blog.util.rate-limiter
@@ -51,8 +55,10 @@
   (setf *server* (clack:clackup
                   (lack:builder
                    :session
-                   (rate-limit-middleware)
-                   (cors-middleware)
+                   #'csrf-protection-middleware
+                   #'request-size-limit-middleware
+                   #'rate-limit-middleware
+                   #'cors-middleware
                    *app*)
                   :port port
                   :server :woo))
