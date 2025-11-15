@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Middleware activation in server startup
+  - Enabled CSRF protection middleware for state-changing requests
+  - Enabled request size limit middleware (5MB default)
+  - All security middleware now active in production environment
+
+### Fixed
+- Rate limit middleware compilation error
+  - Fixed lambda scope issue with return-from statements
+  - Added proper named block wrapper for early returns
+- CSRF middleware cookie parsing
+  - Replaced lack.request dependency with direct header parsing
+  - Improved cookie extraction from request headers
+
 ### Added
 - Avatar v2.0 with AWS S3 presigned URLs (complete implementation with comprehensive tests)
   - Avatar upload endpoint (POST /api/user/avatar) with multipart/form-data support

@@ -6,13 +6,9 @@
                 :verify-csrf-token)
   (:import-from :lisp-blog.util.json
                 :json-error-with-code)
-  (:import-from :lack.request
-                :request-cookies
-                :request-headers
-                :request-method
-                :request-path-info)
   (:import-from :cl-ppcre
-                :scan)
+                :scan
+                :split)
   (:export :csrf-protection-middleware
            :*csrf-excluded-paths*))
 (in-package :lisp-blog.middleware.csrf)
@@ -54,8 +50,14 @@
 
    戻り値:
      CSRFトークン文字列 または NIL"
-  (let ((cookies (lack.request:request-cookies env)))
-    (cdr (assoc "csrf_token" cookies :test #'string=))))
+  (let ((cookie-header (gethash "cookie" (getf env :headers))))
+    (when cookie-header
+      ;; Cookie: csrf_token=xxxx; other=yyyy 形式をパース
+      (let ((cookies (cl-ppcre:split ";\\s*" cookie-header)))
+        (loop for cookie in cookies
+              for (name value) = (cl-ppcre:split "=" cookie :limit 2)
+              when (string= name "csrf_token")
+                return value)))))
 
 (defun get-csrf-token-from-header (env)
   "envからCSRFトークンヘッダーを取得
