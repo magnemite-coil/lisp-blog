@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixed json-success function call with invalid :success keyword argument
   - Fixed require-auth function type mismatch (returned User object with user-id variable name)
   - Improved error handling in profile handlers with proper response formatting
+  - Fixed NULL values being serialized as empty arrays instead of null in JSON responses
+  - Fixed JSON parsing error in update-profile-handler (removed duplicate parse call)
 - Rate limit middleware compilation error
   - Fixed lambda scope issue with return-from statements
   - Added proper named block wrapper for early returns
