@@ -55,16 +55,16 @@
     session-cookie))
 
 (defun require-auth ()
-  "認証が必要なエンドポイントで使用。ユーザーIDを返す。"
+  "認証が必要なエンドポイントで使用。Userオブジェクトを返す。"
   (let ((session-id (get-session-id)))
     (unless session-id
       (error 'authentication-error
              :message "Not authenticated"))
-    (let ((user-id (get-user-by-session session-id)))
-      (unless user-id
+    (let ((user (get-user-by-session session-id)))
+      (unless user
         (error 'authentication-error
                :message "Invalid session"))
-      user-id)))
+      user)))
 
 (defun user-to-json (user)
   "userオブジェクトをJSON用のplistに変換（v2.0: 署名付きURL動的生成）"
@@ -86,24 +86,24 @@
 (defun get-profile-handler ()
   "GET /api/user/profile - ログイン中ユーザーのプロフィールを取得"
   (handler-case
-      (let* ((user-id (require-auth))
-             (user (get-user-profile user-id)))
+      (let ((user (require-auth)))
         (json-success (user-to-json user)))
     (lisp-blog-error (e)
       (condition-to-response e))
     (error (e)
+      (format t "Unexpected error in profile handler: ~A~%" e)
       (log-error e)
-      (list 500
-            '(:content-type "application/json")
-            (list (json-success nil :success nil
-                                :message "Internal server error"))))))
+      (multiple-value-bind (json status headers)
+          (validation-error-response "Internal server error")
+        (list status headers (list json))))))
 
 (defun update-profile-handler ()
   "PUT /api/user/profile - ログイン中ユーザーのプロフィールを更新
 
    注意: v2.0以降、アバター画像は専用エンドポイント（POST /api/user/avatar）で更新します"
   (handler-case
-      (let* ((user-id (require-auth))
+      (let* ((user (require-auth))
+             (user-id (user-id user))
              (params (parse (request-body-parameters *request*) :as :alist))
              (display-name (get-json-param params "display_name"))
              (bio (get-json-param params "bio"))
@@ -121,8 +121,8 @@
     (lisp-blog-error (e)
       (condition-to-response e))
     (error (e)
+      (format t "Unexpected error in profile handler: ~A~%" e)
       (log-error e)
-      (list 500
-            '(:content-type "application/json")
-            (list (json-success nil :success nil
-                                :message "Internal server error"))))))
+      (multiple-value-bind (json status headers)
+          (validation-error-response "Internal server error")
+        (list status headers (list json))))))

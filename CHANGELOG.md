@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - All security middleware now active in production environment
 
 ### Fixed
+- Profile API handler bugs
+  - Fixed json-success function call with invalid :success keyword argument
+  - Fixed require-auth function type mismatch (returned User object with user-id variable name)
+  - Improved error handling in profile handlers with proper response formatting
 - Rate limit middleware compilation error
   - Fixed lambda scope issue with return-from statements
   - Added proper named block wrapper for early returns
