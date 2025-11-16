@@ -228,3 +228,143 @@
             (ok nil (format nil "validation-error以外のエラー: ~A" (type-of e))))
           (:no-error ()
             (ok nil (format nil "エラーが発生しなかった: ~A" input))))))))
+
+;;; ========================================
+;;; Profile Validation Tests
+;;; ========================================
+
+(deftest url-validation-tests
+  (testing "valid-https-url-p-accepts-valid-urls"
+    (ok (lisp-blog.util.validation:valid-https-url-p "https://twitter.com/username")
+        "Twitter URL")
+    (ok (lisp-blog.util.validation:valid-https-url-p "https://github.com/user/repo")
+        "GitHub URL")
+    (ok (lisp-blog.util.validation:valid-https-url-p "https://example.com")
+        "Simple URL")
+    (ok (lisp-blog.util.validation:valid-https-url-p "https://sub.domain.co.jp/path?q=1")
+        "URL with subdomain and query")
+    (ok (lisp-blog.util.validation:valid-https-url-p "https://example.com/path/to/resource")
+        "URL with path"))
+
+  (testing "valid-https-url-p-rejects-http"
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "http://insecure.com"))
+        "HTTP URL rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "http://example.com"))
+        "HTTP example.com rejected"))
+
+  (testing "valid-https-url-p-rejects-dangerous-protocols"
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "javascript:alert('XSS')"))
+        "javascript: rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "data:text/html,<script>"))
+        "data: rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "file:///etc/passwd"))
+        "file: rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "vbscript:msgbox"))
+        "vbscript: rejected"))
+
+  (testing "valid-https-url-p-rejects-invalid-formats"
+    (ok (not (lisp-blog.util.validation:valid-https-url-p ""))
+        "Empty string rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p nil))
+        "nil rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "ftp://files.com"))
+        "FTP rejected")
+    (ok (not (lisp-blog.util.validation:valid-https-url-p "not-a-url"))
+        "Plain text rejected"))
+
+  (testing "valid-https-url-p-rejects-too-long"
+    (let ((long-url (concatenate 'string "https://example.com/" (make-string 490 :initial-element #\a))))
+      (ok (not (lisp-blog.util.validation:valid-https-url-p long-url))
+          "URL over 500 chars rejected")))
+
+  (testing "validate-https-url-throws-on-invalid"
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:validate-https-url "http://insecure.com" "Twitter URL")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
+        "HTTP URL throws validation-error")
+
+    (ok (handler-case
+            (progn
+              (lisp-blog.util.validation:validate-https-url "javascript:alert(1)" "GitHub URL")
+              nil)
+          (lisp-blog.util.conditions:validation-error () t))
+        "javascript: throws validation-error"))
+
+  (testing "validate-https-url-accepts-nil"
+    (ok (null (lisp-blog.util.validation:validate-https-url nil "Twitter URL"))
+        "nil URL is allowed (optional field)"))
+
+  (testing "validate-https-url-accepts-valid"
+    (ok (null (lisp-blog.util.validation:validate-https-url "https://example.com" "Website URL"))
+        "Valid HTTPS URL accepted")))
+
+(deftest xss-sanitization-tests
+  (testing "sanitize-text-escapes-html-tags"
+    (ok (string= "&lt;script&gt;alert(&#039;XSS&#039;)&lt;/script&gt;"
+                 (lisp-blog.util.validation:sanitize-text "<script>alert('XSS')</script>"))
+        "Script tag escaped")
+    (ok (string= "&lt;b&gt;bold&lt;/b&gt;"
+                 (lisp-blog.util.validation:sanitize-text "<b>bold</b>"))
+        "Bold tag escaped"))
+
+  (testing "sanitize-text-escapes-special-chars"
+    (ok (string= "&amp;"
+                 (lisp-blog.util.validation:sanitize-text "&"))
+        "Ampersand escaped")
+    (ok (string= "&lt;"
+                 (lisp-blog.util.validation:sanitize-text "<"))
+        "Less than escaped")
+    (ok (string= "&gt;"
+                 (lisp-blog.util.validation:sanitize-text ">"))
+        "Greater than escaped")
+    (ok (string= "&quot;"
+                 (lisp-blog.util.validation:sanitize-text "\""))
+        "Double quote escaped")
+    (ok (string= "&#039;"
+                 (lisp-blog.util.validation:sanitize-text "'"))
+        "Single quote escaped"))
+
+  (testing "sanitize-text-handles-nil"
+    (ok (null (lisp-blog.util.validation:sanitize-text nil))
+        "nil returns nil"))
+
+  (testing "sanitize-text-preserves-normal-text"
+    (ok (string= "Hello World"
+                 (lisp-blog.util.validation:sanitize-text "Hello World"))
+        "Normal text unchanged")
+    (ok (string= "日本語テキスト"
+                 (lisp-blog.util.validation:sanitize-text "日本語テキスト"))
+        "Japanese text unchanged"))
+
+  (testing "sanitize-bio-escapes-and-normalizes-newlines"
+    (ok (string= (concatenate 'string "Line1" (string #\Newline) "Line2")
+                 (lisp-blog.util.validation:sanitize-bio (concatenate 'string "Line1" (string #\Return) (string #\Newline) "Line2")))
+        "CRLF normalized to LF")
+    (ok (string= (concatenate 'string "Line1" (string #\Newline) "Line2")
+                 (lisp-blog.util.validation:sanitize-bio (concatenate 'string "Line1" (string #\Return) "Line2")))
+        "CR normalized to LF")
+    (ok (string= (concatenate 'string "Line1" (string #\Newline) "Line2")
+                 (lisp-blog.util.validation:sanitize-bio (concatenate 'string "Line1" (string #\Newline) "Line2")))
+        "LF preserved"))
+
+  (testing "sanitize-bio-escapes-html-in-multiline"
+    (ok (string= (concatenate 'string "&lt;script&gt;" (string #\Newline) "alert(1)" (string #\Newline) "&lt;/script&gt;")
+                 (lisp-blog.util.validation:sanitize-bio (concatenate 'string "<script>" (string #\Newline) "alert(1)" (string #\Newline) "</script>")))
+        "Script tag escaped while preserving newlines"))
+
+  (testing "sanitize-bio-handles-nil"
+    (ok (null (lisp-blog.util.validation:sanitize-bio nil))
+        "nil returns nil"))
+
+  (testing "sanitize-bio-prevents-xss-attacks"
+    (let ((xss-payloads '("<img src=x onerror=alert(1)>"
+                          "<svg onload=alert(1)>"
+                          "<a href=\"javascript:alert(1)\">click</a>"
+                          "<div onmouseover=alert(1)>hover</div>")))
+      (dolist (payload xss-payloads)
+        (let ((sanitized (lisp-blog.util.validation:sanitize-bio payload)))
+          (ok (not (search "<" sanitized))
+              (format nil "XSS payload sanitized: ~A" payload)))))))
+
