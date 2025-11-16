@@ -1,0 +1,129 @@
+/**
+ * ProfileSection Styles (CSS Modules)
+ *
+ * プロフィール設定セクションのスタイル。
+ * ネオンカラー（ピンク・シアン）テーマ。
+ */
+
+.section {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-neon-cyan);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+}
+
+.sectionTitle {
+  color: var(--color-neon-pink);
+  font-size: 1.5rem;
+  margin-bottom: var(--spacing-6);
+  text-shadow: 0 0 10px var(--color-neon-pink);
+}
+
+.subsectionTitle {
+  color: var(--color-neon-cyan);
+  font-size: 1.1rem;
+  margin-bottom: var(--spacing-4);
+  text-shadow: 0 0 8px var(--color-neon-cyan);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.label {
+  color: var(--color-text-primary);
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+}
+
+.input,
+.textarea {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.inputError {
+  border-color: #fe4450;
+  box-shadow: 0 0 10px rgba(254, 68, 80, 0.3);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.charCount {
+  text-align: right;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.helpText {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.errorText {
+  font-size: var(--font-size-xs);
+  color: #fe4450;
+}
+
+.snsSection {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.actions {
+  margin-top: var(--spacing-6);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.saveButton {
+  background: linear-gradient(135deg, var(--color-neon-pink), var(--color-neon-cyan));
+  color: #000;
+  font-weight: 600;
+  padding: var(--spacing-3) var(--spacing-6);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.saveButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(255, 0, 128, 0.5);
+}
+
+.saveButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

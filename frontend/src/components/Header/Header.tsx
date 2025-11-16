@@ -30,9 +30,9 @@ export function Header() {
           <div className={styles.navLinkDisabled} title="近日公開予定">
             通知
           </div>
-          <div className={styles.navLinkDisabled} title="近日公開予定">
+          <Link to="/settings" className={styles.navLink}>
             設定
-          </div>
+          </Link>
         </nav>
       </div>
 
