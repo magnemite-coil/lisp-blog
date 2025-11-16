@@ -18,9 +18,6 @@
                 :request-size-limit-middleware)
   (:import-from :lisp-blog.middleware.rate-limit
                 :rate-limit-middleware)
-  (:import-from :lisp-blog.util.rate-limiter
-                :connect-rate-limiter
-                :disconnect-rate-limiter)
   (:import-from :lisp-blog.web
                 :*app*)
   (:export :start
@@ -46,18 +43,14 @@
   (format t "Connecting to Redis...~%")
   (connect-redis)
 
-  ;; レート制限用のRedis接続（セッション用とは別）
-  (format t "Connecting rate limiter to Redis...~%")
-  (connect-rate-limiter)
-
   ;; サーバー起動（ミドルウェアチェーンを適用）
   (format t "Starting Woo server...~%")
   (setf *server* (clack:clackup
                   (lack:builder
                    :session
+                   #'rate-limit-middleware
                    #'csrf-protection-middleware
                    #'request-size-limit-middleware
-                   #'rate-limit-middleware
                    #'cors-middleware
                    *app*)
                   :port port
@@ -71,10 +64,6 @@
 (defun stop ()
   "サーバーを停止"
   (format t "~%Stopping server...~%")
-
-  ;; レート制限用Redis切断
-  (format t "Disconnecting rate limiter from Redis...~%")
-  (disconnect-rate-limiter)
 
   ;; Redis切断
   (format t "Disconnecting from Redis...~%")

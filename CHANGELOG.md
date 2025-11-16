@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Rate limit middleware completely redesigned** (v2.0)
+  - Simplified from ~400 lines to ~180 lines (55% reduction)
+  - Replaced complex token bucket algorithm with simple counter-based approach
+  - Shared Redis connection with session management (no separate connection)
+  - Removed Lua scripting dependency for better maintainability
+  - Added environment variable control for whitelist (`RATE_LIMIT_WHITELIST_DISABLED`)
+  - Improved middleware ordering (rate-limit first for resource protection)
+  - Added CORS header exposure for rate limit headers (X-RateLimit-*)
+  - Comprehensive test suite with 43 test checks across 4 test suites
+
 - Middleware activation in server startup
   - Enabled CSRF protection middleware for state-changing requests
   - Enabled request size limit middleware (5MB default)
