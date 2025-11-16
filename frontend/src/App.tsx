@@ -7,6 +7,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CreatePostPage } from './pages/CreatePostPage';
 import { EditPostPage } from './pages/EditPostPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 /**
  * メインアプリケーションコンポーネント
@@ -37,6 +38,9 @@ function App() {
 
             {/* 投稿編集 */}
             <Route path="/posts/:id/edit" element={<EditPostPage />} />
+
+            {/* 設定ページ */}
+            <Route path="/settings" element={<SettingsPage />} />
 
             {/* 404 Not Found */}
             <Route path="*" element={<Navigate to="/login" replace />} />

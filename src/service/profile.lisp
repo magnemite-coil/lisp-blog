@@ -18,6 +18,9 @@
   (:import-from :lisp-blog.util.conditions
                 :validation-error
                 :resource-not-found-error)
+  (:import-from :lisp-blog.util.validation
+                :validate-https-url
+                :sanitize-bio)
   (:export :get-user-profile
            :update-user-profile))
 (in-package :lisp-blog.service.profile)
@@ -35,28 +38,31 @@
 ;;; プロフィール更新
 
 (defun validate-profile-update (display-name bio twitter-url github-url website-url)
-  "プロフィール更新のバリデーション"
+  "プロフィール更新のバリデーション（多層防御: 入力層）"
+  ;; display_name check
   (when (and display-name (zerop (length (string-trim '(#\Space #\Tab #\Newline) display-name))))
     (error 'validation-error
            :message "Display name cannot be empty"))
+  (when (and display-name (> (length display-name) 100))
+    (error 'validation-error
+           :message "Display name must be 100 characters or less"))
+
+  ;; bio check
   (when (and bio (> (length bio) 500))
     (error 'validation-error
            :message "Bio must be 500 characters or less"))
-  (when (and twitter-url (> (length twitter-url) 500))
-    (error 'validation-error
-           :message "Twitter URL is too long"))
-  (when (and github-url (> (length github-url) 500))
-    (error 'validation-error
-           :message "GitHub URL is too long"))
-  (when (and website-url (> (length website-url) 500))
-    (error 'validation-error
-           :message "Website URL is too long")))
+
+  ;; URL validation (HTTPS only, XSS prevention)
+  (validate-https-url twitter-url "Twitter URL")
+  (validate-https-url github-url "GitHub URL")
+  (validate-https-url website-url "Website URL"))
 
 (defun update-user-profile (user-id &key display-name bio
                                          twitter-url github-url website-url)
-  "ユーザープロフィールを更新
+  "ユーザープロフィールを更新（多層防御: サービス層）
 
    注意: v2.0以降、アバター画像は専用サービス（lisp-blog.service.avatar）で更新します"
+  ;; 1. Validation (input layer)
   (validate-profile-update display-name bio twitter-url github-url website-url)
 
   (let ((user (find-dao 'user :id user-id)))
@@ -64,11 +70,16 @@
       (error 'resource-not-found-error
              :message "User not found"))
 
-    ;; 各フィールドを更新（nilでない場合のみ）
+    ;; 2. Sanitize and update (storage layer)
+    ;; display_name: trim only (no HTML escape for display name)
     (when display-name
-      (setf (user-display-name user) display-name))
+      (setf (user-display-name user) (string-trim '(#\Space #\Tab) display-name)))
+
+    ;; bio: sanitize HTML tags, preserve newlines
     (when bio
-      (setf (user-bio user) bio))
+      (setf (user-bio user) (sanitize-bio bio)))
+
+    ;; URLs: already validated (HTTPS only, javascript: rejected)
     (when twitter-url
       (setf (user-twitter-url user) twitter-url))
     (when github-url
@@ -76,6 +87,6 @@
     (when website-url
       (setf (user-website-url user) website-url))
 
-    ;; データベースに保存
+    ;; 3. Save to database
     (save-dao user)
     user))

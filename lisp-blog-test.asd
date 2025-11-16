@@ -28,7 +28,8 @@
                   :depends-on ("setup" "fixtures")
                   :components
                   ((:file "post-test")
-                   (:file "avatar-test")))
+                   (:file "avatar-test")
+                   (:file "profile-test")))
                  (:module "middleware"
                   :depends-on ("setup" "fixtures")
                   :components
