@@ -1,237 +1,185 @@
 (in-package :lisp-blog-test)
 
-;;; テストスイート定義
+;;; レート制限ミドルウェアのテストスイート
 
-(def-suite rate-limit-middleware-tests
-  :description "レート制限ミドルウェアのテスト"
-  :in lisp-blog-test:lisp-blog-test-suite)
+(deftest rate-limit-utility-tests
+  (testing "universal-to-unix - Common Lisp時間をUnix timestampに変換"
+    (let* ((cl-time (get-universal-time))
+           (unix-time (lisp-blog.middleware.rate-limit::universal-to-unix cl-time)))
+      ;; Unix時間は正の整数
+      (ok (integerp unix-time))
+      (ok (> unix-time 0))
+      ;; 2020年以降の時間（1577836800秒以上）
+      (ok (> unix-time 1577836800))))
 
-(in-suite rate-limit-middleware-tests)
+  (testing "universal-to-unix - 既知の値で変換を確認"
+    ;; Common Lisp時間 3600000000 = Unix時間 1391011200 (2014-01-29)
+    (let ((unix-time (lisp-blog.middleware.rate-limit::universal-to-unix 3600000000)))
+      (ok (= unix-time 1391011200))))
 
-;;; ヘルパー関数
+  (testing "match-endpoint - 完全一致で設定を取得"
+    (let ((config (lisp-blog.middleware.rate-limit::match-endpoint :post "/api/auth/login")))
+      (ok config)
+      (ok (= 5 (getf config :limit)))
+      (ok (= 60 (getf config :window)))))
 
-(defun make-rate-limit-test-env (&key
-                                 (path "/api/test")
-                                 (method :get)
-                                 (remote-addr "192.168.1.100")
-                                 (session nil)
-                                 (headers nil))
-  "テスト用の環境を作成"
-  `(:path-info ,path
-    :request-method ,method
-    :remote-addr ,remote-addr
-    :lack.session ,session
-    :headers ,(or headers (make-hash-table :test 'equal))))
+  (testing "match-endpoint - 登録エンドポイントの設定を取得"
+    (let ((config (lisp-blog.middleware.rate-limit::match-endpoint :post "/api/auth/register")))
+      (ok config)
+      (ok (= 3 (getf config :limit)))
+      (ok (= 300 (getf config :window)))))
 
-(defun make-test-app (&key (status 200) (body "OK"))
-  "テスト用のアプリケーション関数を作成"
-  (lambda (env)
-    (list status
-          '(("Content-Type" . "text/plain"))
-          (list body))))
+  (testing "match-endpoint - 未登録エンドポイントはNIL"
+    (let ((config (lisp-blog.middleware.rate-limit::match-endpoint :get "/api/posts")))
+      (ok (null config))))
 
-(defun extract-headers (response)
-  "レスポンスからヘッダーを抽出"
-  (second response))
+  (testing "match-endpoint - メソッドが異なる場合はNIL"
+    (let ((config (lisp-blog.middleware.rate-limit::match-endpoint :get "/api/auth/login")))
+      (ok (null config))))
 
-(defun get-header (headers name)
-  "ヘッダーから特定の値を取得"
-  (cdr (assoc name headers :test #'string=)))
+  (testing "match-endpoint - パスが部分一致でもNIL（完全一致のみ）"
+    (let ((config (lisp-blog.middleware.rate-limit::match-endpoint :post "/api/auth/login/extra")))
+      (ok (null config))))
 
-;;; エンドポイントマッチングのテスト
+  (testing "ip-whitelisted-p - デフォルトでlocalhostはホワイトリスト"
+    ;; 環境変数を設定しない状態でテスト
+    (sb-posix:unsetenv "RATE_LIMIT_WHITELIST_DISABLED")
+    (ok (lisp-blog.middleware.rate-limit::ip-whitelisted-p "127.0.0.1"))
+    (ok (lisp-blog.middleware.rate-limit::ip-whitelisted-p "::1"))
+    (ok (lisp-blog.middleware.rate-limit::ip-whitelisted-p "localhost")))
 
-(test endpoint-matching
-  "エンドポイントのパターンマッチングを確認"
-  (let ((test-cases
-         '(((:post "/api/auth/login") . (:limit 5 :window 60 :by :ip))
-           ((:get "/api/posts") . (:limit 100 :window 60 :by :any))
-           ((:post "/api/posts") . (:limit 10 :window 60 :by :user))
-           ((:put "/api/posts/123") . (:limit 20 :window 60 :by :user))
-           ((:get "/static/css/style.css") . nil))))
-    (dolist (case test-cases)
-      (destructuring-bind ((method path) . expected) case
-        (let ((result (lisp-blog.middleware.rate-limit::match-endpoint method path)))
-          (if expected
-              (progn
-                (is (= (getf expected :limit) (getf result :limit)))
-                (is (= (getf expected :window) (getf result :window)))
-                (is (eq (getf expected :by) (getf result :by))))
-              (is-false result)))))))
+  (testing "ip-whitelisted-p - 一般的なIPはホワイトリストに含まれない"
+    (sb-posix:unsetenv "RATE_LIMIT_WHITELIST_DISABLED")
+    (ok (not (lisp-blog.middleware.rate-limit::ip-whitelisted-p "192.168.1.1")))
+    (ok (not (lisp-blog.middleware.rate-limit::ip-whitelisted-p "10.0.0.1"))))
 
-;;; 識別子生成のテスト
+  (testing "whitelist-enabled-p - デフォルトで有効"
+    (sb-posix:unsetenv "RATE_LIMIT_WHITELIST_DISABLED")
+    (ok (lisp-blog.middleware.rate-limit::whitelist-enabled-p)))
 
-(test identifier-generation-by-ip
-  "IP基準の識別子生成を確認"
-  (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.1"))
-        (config '(:by :ip)))
-    (is (string= "ip:10.0.0.1"
-                (lisp-blog.middleware.rate-limit::get-identifier env config)))))
+  (testing "whitelist-enabled-p - 環境変数で無効化可能"
+    (unwind-protect
+         (progn
+           (sb-posix:setenv "RATE_LIMIT_WHITELIST_DISABLED" "true" 1)
+           (ok (not (lisp-blog.middleware.rate-limit::whitelist-enabled-p))))
+      (sb-posix:unsetenv "RATE_LIMIT_WHITELIST_DISABLED")))
 
-(test identifier-generation-by-user
-  "ユーザー基準の識別子生成を確認"
-  (let ((env (make-rate-limit-test-env :session '(:user-id 42)))
-        (config '(:by :user)))
-    (is (string= "user:42"
-                (lisp-blog.middleware.rate-limit::get-identifier env config))))
+  (testing "whitelist-enabled-p - 環境変数=1でも無効化可能"
+    (unwind-protect
+         (progn
+           (sb-posix:setenv "RATE_LIMIT_WHITELIST_DISABLED" "1" 1)
+           (ok (not (lisp-blog.middleware.rate-limit::whitelist-enabled-p))))
+      (sb-posix:unsetenv "RATE_LIMIT_WHITELIST_DISABLED"))))
 
-  ;; 未認証の場合はIPにフォールバック
-  (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.2"))
-        (config '(:by :user)))
-    (is (string= "ip:10.0.0.2"
-                (lisp-blog.middleware.rate-limit::get-identifier env config)))))
+(deftest rate-limit-response-tests
+  (testing "add-rate-limit-headers - ヘッダーを追加"
+    (let* ((original '(200 (:content-type "application/json") ("body")))
+           (result (lisp-blog.middleware.rate-limit::add-rate-limit-headers
+                    original 10 8 1234567890)))
+      ;; ステータスは変更なし
+      (ok (= 200 (first result)))
+      ;; ヘッダーにレート制限情報が追加
+      (ok (string= "10" (getf (second result) :x-ratelimit-limit)))
+      (ok (string= "8" (getf (second result) :x-ratelimit-remaining)))
+      (ok (string= "1234567890" (getf (second result) :x-ratelimit-reset)))
+      ;; 元のヘッダーも保持
+      (ok (string= "application/json" (getf (second result) :content-type)))
+      ;; ボディは変更なし
+      (ok (equal '("body") (third result)))))
 
-(test identifier-generation-combined
-  "複合識別子の生成を確認"
-  (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.3" :session '(:user-id 99)))
-        (config '(:by :combined)))
-    (is (string= "user:99:ip:10.0.0.3"
-                (lisp-blog.middleware.rate-limit::get-identifier env config)))))
+  (testing "make-429-response - 正しいステータスコード"
+    (let ((response (lisp-blog.middleware.rate-limit::make-429-response 5 1234567890 60)))
+      (ok (= 429 (first response)))))
 
-;;; IPアドレス取得のテスト
+  (testing "make-429-response - レート制限ヘッダーが含まれる"
+    (let ((response (lisp-blog.middleware.rate-limit::make-429-response 5 1234567890 60)))
+      (ok (string= "5" (getf (second response) :x-ratelimit-limit)))
+      (ok (string= "0" (getf (second response) :x-ratelimit-remaining)))
+      (ok (string= "1234567890" (getf (second response) :x-ratelimit-reset)))
+      (ok (string= "60" (getf (second response) :retry-after)))))
 
-(test get-client-ip-direct
-  "直接接続のIPアドレス取得を確認"
-  (let ((env (make-rate-limit-test-env :remote-addr "192.168.1.1")))
-    (is (string= "192.168.1.1"
-                (lisp-blog.middleware.rate-limit::get-client-ip env)))))
+  (testing "make-429-response - JSON形式のエラーボディ"
+    (let* ((response (lisp-blog.middleware.rate-limit::make-429-response 5 1234567890 60))
+           (body (first (third response)))
+           (parsed (jonathan:parse body :as :alist)))
+      ;; エラー形式を確認（alistとして解析）
+      (ok (null (cdr (assoc "success" parsed :test #'string=))))
+      (let ((error-obj (cdr (assoc "error" parsed :test #'string=))))
+        (ok (string= "RATE_LIMIT_EXCEEDED" (cdr (assoc "code" error-obj :test #'string=))))
+        (ok (string= "Too many requests. Please try again later."
+                     (cdr (assoc "message" error-obj :test #'string=))))))))
 
-(test get-client-ip-forwarded
-  "X-Forwarded-For経由のIPアドレス取得を確認"
-  (let ((headers (make-hash-table :test 'equal)))
-    (setf (gethash "x-forwarded-for" headers) "203.0.113.1, 198.51.100.2")
-    (let ((env (make-rate-limit-test-env :remote-addr "10.0.0.1" :headers headers)))
-      (is (string= "203.0.113.1"
-                  (lisp-blog.middleware.rate-limit::get-client-ip env))))))
+(deftest rate-limit-check-tests
+  (testing "check-rate-limit - Redis未接続時は許可"
+    (let ((lisp-blog.middleware.session:*redis-connection* nil))
+      (multiple-value-bind (allowed remaining reset-time)
+          (lisp-blog.middleware.rate-limit::check-rate-limit "test:identifier" 5 60)
+        (ok allowed)
+        (ok (= 5 remaining))
+        (ok (integerp reset-time)))))
 
-;;; ホワイトリストのテスト
+  (testing "check-rate-limit - Redis接続時に制限内で許可（Redis接続が必要）"
+    (when lisp-blog.middleware.session:*redis-connection*
+      ;; テスト用の一意なキーを使用
+      (let* ((test-key (format nil "test:~A" (get-universal-time)))
+             (full-key (format nil "rate-limit:~A" test-key)))
+        ;; クリーンアップ
+        (redis:red-del full-key)
+        (unwind-protect
+             (multiple-value-bind (allowed remaining reset-time)
+                 (lisp-blog.middleware.rate-limit::check-rate-limit test-key 5 60)
+               (ok allowed)
+               (ok (= 4 remaining))
+               (ok (integerp reset-time)))
+          ;; テスト後のクリーンアップ
+          (redis:red-del full-key)))))
 
-(test whitelist-localhost
-  "ローカルホストのホワイトリストを確認"
-  (is-true (lisp-blog.middleware.rate-limit::ip-whitelisted-p "127.0.0.1"))
-  (is-true (lisp-blog.middleware.rate-limit::ip-whitelisted-p "::1"))
-  (is-true (lisp-blog.middleware.rate-limit::ip-whitelisted-p "localhost")))
+  (testing "check-rate-limit - 制限超過時は拒否（Redis接続が必要）"
+    (when lisp-blog.middleware.session:*redis-connection*
+      (let* ((test-key (format nil "test:exceed:~A" (get-universal-time)))
+             (full-key (format nil "rate-limit:~A" test-key)))
+        ;; クリーンアップ
+        (redis:red-del full-key)
+        (unwind-protect
+             (progn
+               ;; 制限まで使い切る
+               (dotimes (i 5)
+                 (lisp-blog.middleware.rate-limit::check-rate-limit test-key 5 60))
+               ;; 6回目は拒否
+               (multiple-value-bind (allowed remaining reset-time)
+                   (lisp-blog.middleware.rate-limit::check-rate-limit test-key 5 60)
+                 (ok (not allowed))
+                 (ok (= 0 remaining))
+                 (ok (integerp reset-time))))
+          ;; テスト後のクリーンアップ
+          (redis:red-del full-key))))))
 
-(test whitelist-external
-  "外部IPがホワイトリストに含まれないことを確認"
-  (is-false (lisp-blog.middleware.rate-limit::ip-whitelisted-p "8.8.8.8"))
-  (is-false (lisp-blog.middleware.rate-limit::ip-whitelisted-p "192.168.1.100")))
+(deftest rate-limit-middleware-tests
+  (testing "rate-limit-middleware - 制限設定がないパスは通過"
+    (let* ((app (lambda (env)
+                  (declare (ignore env))
+                  '(200 (:content-type "application/json") ("ok"))))
+           (middleware (lisp-blog.middleware.rate-limit:rate-limit-middleware app))
+           (env (list :path-info "/api/posts"
+                      :request-method :get
+                      :remote-addr "192.168.1.1"
+                      :headers (make-hash-table :test #'equal))))
+      (let ((response (funcall middleware env)))
+        ;; レート制限ヘッダーは追加されない（設定がないため）
+        (ok (= 200 (first response)))
+        (ok (null (getf (second response) :x-ratelimit-limit))))))
 
-;;; ミドルウェア動作のテスト（簡易版）
-
-(test middleware-adds-headers
-  "レート制限ヘッダーが追加されることを確認"
-  (connect-rate-limiter)
-  (unwind-protect
-       (let* ((app (make-test-app))
-              (middleware (rate-limit-middleware app))
-              (env (make-rate-limit-test-env :path "/api/posts" :method :get)))
-         ;; リセット
-         (reset-rate-limit "ip:192.168.1.100")
-
-         ;; リクエスト実行
-         (let* ((response (funcall middleware env))
-                (headers (extract-headers response)))
-           (is (get-header headers "X-RateLimit-Limit"))
-           (is (get-header headers "X-RateLimit-Remaining"))
-           (is (get-header headers "X-RateLimit-Reset"))))
-    (disconnect-rate-limiter)))
-
-(test middleware-allows-whitelisted
-  "ホワイトリストIPは制限を受けないことを確認"
-  (connect-rate-limiter)
-  (unwind-protect
-       (let* ((app (make-test-app))
-              (middleware (rate-limit-middleware app))
-              (env (make-rate-limit-test-env :remote-addr "127.0.0.1")))
-         ;; ローカルホストからのリクエスト
-         (let ((response (funcall middleware env)))
-           (is (= 200 (first response)))
-           ;; レート制限ヘッダーがないことを確認
-           (is-false (get-header (extract-headers response) "X-RateLimit-Limit"))))
-    (disconnect-rate-limiter)))
-
-(test middleware-returns-429
-  "制限超過時に429を返すことを確認"
-  (connect-rate-limiter)
-  (unwind-protect
-       (let* ((app (make-test-app))
-              ;; カスタム制限（テスト用に1回のみ）
-              (custom-limits '(((:get "/api/test") . (:limit 1 :window 10 :by :ip))))
-              (middleware (make-rate-limit-middleware :custom-limits custom-limits))
-              (wrapped (funcall middleware app))
-              (env (make-rate-limit-test-env :path "/api/test" :method :get)))
-         ;; リセット
-         (reset-rate-limit "ip:192.168.1.100")
-
-         ;; 1回目は成功
-         (let ((response (funcall wrapped env)))
-           (is (= 200 (first response))))
-
-         ;; 2回目は429
-         (let ((response (funcall wrapped env)))
-           (is (= 429 (first response)))
-           (is (get-header (extract-headers response) "Retry-After"))))
-    (disconnect-rate-limiter)))
-
-;;; レスポンスヘッダーのテスト
-
-(test rate-limit-headers-format
-  "レート制限ヘッダーの形式を確認"
-  (let ((headers nil))
-    (setf headers (lisp-blog.middleware.rate-limit::add-rate-limit-headers
-                  headers 100 45 1699564800))
-    (is (string= "100" (get-header headers "X-RateLimit-Limit")))
-    (is (string= "45" (get-header headers "X-RateLimit-Remaining")))
-    (is (string= "1699564800" (get-header headers "X-RateLimit-Reset")))))
-
-;;; エラーレスポンスのテスト
-
-(test error-response-format
-  "429エラーレスポンスの形式を確認"
-  (let ((condition (make-condition 'lisp-blog.util.rate-limiter:rate-limit-exceeded
-                                  :limit 100
-                                  :reset-time 1699564800
-                                  :retry-after 30)))
-    (let ((response (lisp-blog.middleware.rate-limit::make-error-response condition)))
-      (is (= 429 (first response)))
-      (is (string= "30" (get-header (second response) "Retry-After")))
-      (is (search "Rate limit exceeded" (first (third response)))))))
-
-;;; カスタム制限のテスト
-
-(test custom-limits-override
-  "カスタム制限が適用されることを確認"
-  (connect-rate-limiter)
-  (unwind-protect
-       (let* ((app (make-test-app))
-              (custom-limits '(((:get "/special") . (:limit 2 :window 5 :by :ip))))
-              (middleware (make-rate-limit-middleware :custom-limits custom-limits))
-              (wrapped (funcall middleware app))
-              (env (make-rate-limit-test-env :path "/special" :method :get)))
-         ;; リセット
-         (reset-rate-limit "ip:192.168.1.100")
-
-         ;; カスタム制限が適用される
-         (let ((response (funcall wrapped env)))
-           (is (= 200 (first response)))
-           (is (string= "2" (get-header (extract-headers response) "X-RateLimit-Limit")))))
-    (disconnect-rate-limiter)))
-
-;;; クリーンアップ
-
-(defun cleanup-test-rate-limits ()
-  "テスト用のレート制限をクリーンアップ"
-  (when lisp-blog.util.rate-limiter:*rate-limiter-connection*
-    (reset-rate-limit "ip:192.168.1.100")
-    (reset-rate-limit "ip:10.0.0.1")
-    (reset-rate-limit "ip:10.0.0.2")
-    (reset-rate-limit "ip:10.0.0.3")
-    (reset-rate-limit "user:42")
-    (reset-rate-limit "user:99")))
-
-(def-fixture rate-limit-middleware-cleanup ()
-  "各テスト後のクリーンアップ"
-  (cleanup-test-rate-limits)
-  (&body))
-
-(in-suite rate-limit-middleware-tests)
+  (testing "rate-limit-middleware - ホワイトリストIPは通過"
+    (sb-posix:unsetenv "RATE_LIMIT_WHITELIST_DISABLED")
+    (let* ((app (lambda (env)
+                  (declare (ignore env))
+                  '(200 (:content-type "application/json") ("ok"))))
+           (middleware (lisp-blog.middleware.rate-limit:rate-limit-middleware app))
+           (env (list :path-info "/api/auth/login"
+                      :request-method :post
+                      :remote-addr "127.0.0.1"
+                      :headers (make-hash-table :test #'equal))))
+      (let ((response (funcall middleware env)))
+        ;; ホワイトリストなのでレート制限ヘッダーは追加されない
+        (ok (= 200 (first response)))
+        (ok (null (getf (second response) :x-ratelimit-limit)))))))

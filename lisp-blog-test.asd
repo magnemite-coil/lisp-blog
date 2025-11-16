@@ -29,6 +29,10 @@
                   :components
                   ((:file "post-test")
                    (:file "avatar-test")))
+                 (:module "middleware"
+                  :depends-on ("setup" "fixtures")
+                  :components
+                  ((:file "rate-limit-test")))
                  (:module "handler"
                   :depends-on ("setup" "fixtures")
                   :components

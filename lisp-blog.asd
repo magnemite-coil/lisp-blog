@@ -30,7 +30,6 @@
                    (:file "env")
                    (:file "http-client" :depends-on ("conditions"))
                    (:file "oauth" :depends-on ("env" "http-client"))
-                   (:file "rate-limiter")
                    (:file "csrf")
                    (:file "aws-profile")
                    (:file "aws-s3" :depends-on ("env" "aws-profile"))))
