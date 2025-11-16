@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings page frontend for profile management
+  - SettingsPage component with profile editing functionality
+  - ProfileSection component for display name, bio, and SNS links
+  - TypeScript types for UserProfile and UpdateProfileRequest
+  - API functions for profile CRUD operations (getProfile, updateProfile)
+  - Settings navigation link enabled in header
+  - Form validation with HTTPS-only URLs and character limits
+  - Toast notifications for save success/error feedback
+
+- Comprehensive validation and sanitization functions
+  - HTTPS-only URL validation (rejects HTTP, javascript:, data:, file:)
+  - HTML tag sanitization for XSS prevention
+  - Newline normalization (CRLF/CR to LF)
+  - Special character escaping (<, >, &, ", ')
+
+- Profile service security enhancements
+  - Multi-layer defense (input validation + HTML sanitization)
+  - Display name validation (100 char max, no empty strings)
+  - Bio validation (500 char max with XSS protection)
+  - URL validation (HTTPS required, dangerous protocols blocked)
+
+- Comprehensive test suite for settings page implementation
+  - URL validation tests (HTTPS acceptance, HTTP rejection, dangerous protocols)
+  - XSS sanitization tests (HTML escape, newline normalization, attack vectors)
+  - Profile service tests (CRUD operations, validation, security)
+  - 13 new test cases with 170+ assertions
+
 ### Changed
 - **Rate limit middleware completely redesigned** (v2.0)
   - Simplified from ~400 lines to ~180 lines (55% reduction)
