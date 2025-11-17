@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { UserProfile, UpdateProfileRequest } from '../../types/User';
 import styles from './ProfileSection.module.css';
 
@@ -6,7 +6,15 @@ interface ProfileSectionProps {
   profile: UserProfile;
   onSave: (data: UpdateProfileRequest) => Promise<void>;
   isSaving: boolean;
+  onAvatarUpload: (file: File) => Promise<void>;
+  onAvatarDelete: () => Promise<void>;
+  isUploadingAvatar: boolean;
 }
+
+// アバターの最大サイズ（5MB）
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
+// 許可される画像タイプ
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
 /**
  * プロフィール設定セクション
@@ -14,13 +22,25 @@ interface ProfileSectionProps {
  * 表示名、自己紹介、SNSリンクを編集できるフォーム。
  * バリデーション: 表示名100文字、自己紹介500文字、URLはHTTPSのみ。
  */
-export function ProfileSection({ profile, onSave, isSaving }: ProfileSectionProps) {
+export function ProfileSection({
+  profile,
+  onSave,
+  isSaving,
+  onAvatarUpload,
+  onAvatarDelete,
+  isUploadingAvatar,
+}: ProfileSectionProps) {
   const [displayName, setDisplayName] = useState(profile.display_name || '');
   const [bio, setBio] = useState(profile.bio || '');
   const [twitterUrl, setTwitterUrl] = useState(profile.twitter_url || '');
   const [githubUrl, setGithubUrl] = useState(profile.github_url || '');
   const [websiteUrl, setWebsiteUrl] = useState(profile.website_url || '');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // アバター関連の状態
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(profile.avatar_url);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // プロフィールが変更されたらフォームを更新
   useEffect(() => {
@@ -29,7 +49,93 @@ export function ProfileSection({ profile, onSave, isSaving }: ProfileSectionProp
     setTwitterUrl(profile.twitter_url || '');
     setGithubUrl(profile.github_url || '');
     setWebsiteUrl(profile.website_url || '');
+    setAvatarPreview(profile.avatar_url);
+    setSelectedFile(null);
   }, [profile]);
+
+  /**
+   * ファイル選択ダイアログを開く
+   */
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  /**
+   * ファイル選択時の処理
+   */
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // ファイルタイプチェック
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setErrors((prev) => ({
+        ...prev,
+        avatar: 'JPEGまたはPNG形式の画像を選択してください',
+      }));
+      return;
+    }
+
+    // ファイルサイズチェック
+    if (file.size > MAX_AVATAR_SIZE) {
+      setErrors((prev) => ({
+        ...prev,
+        avatar: '画像サイズは5MB以下にしてください',
+      }));
+      return;
+    }
+
+    // エラーをクリア
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors.avatar;
+      return newErrors;
+    });
+
+    // プレビュー表示
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setAvatarPreview(event.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    setSelectedFile(file);
+  };
+
+  /**
+   * アバターアップロード処理
+   */
+  const handleAvatarUploadClick = async () => {
+    if (!selectedFile) return;
+
+    try {
+      await onAvatarUpload(selectedFile);
+      setSelectedFile(null);
+      // エラーをクリア
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.avatar;
+        return newErrors;
+      });
+    } catch {
+      // エラーはSettingsPageで処理される
+    }
+  };
+
+  /**
+   * アバター削除処理
+   */
+  const handleAvatarDeleteClick = async () => {
+    if (!confirm('アバターを削除しますか？')) return;
+
+    try {
+      await onAvatarDelete();
+      setAvatarPreview(null);
+      setSelectedFile(null);
+    } catch {
+      // エラーはSettingsPageで処理される
+    }
+  };
 
   /**
    * HTTPSのURLかどうかを検証
@@ -105,6 +211,76 @@ export function ProfileSection({ profile, onSave, isSaving }: ProfileSectionProp
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>プロフィール設定</h2>
+
+      {/* アバター画像 */}
+      <div className={styles.avatarSection}>
+        <h3 className={styles.subsectionTitle}>アバター画像</h3>
+
+        <div className={styles.avatarContainer}>
+          <div
+            className={styles.avatarPreview}
+            onClick={handleAvatarClick}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && handleAvatarClick()}
+          >
+            {avatarPreview ? (
+              <img
+                src={avatarPreview}
+                alt="アバター"
+                className={styles.avatarImage}
+              />
+            ) : (
+              <div className={styles.avatarPlaceholder}>
+                <span className={styles.avatarPlaceholderText}>
+                  クリックして選択
+                </span>
+              </div>
+            )}
+          </div>
+
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/jpeg,image/png"
+            className={styles.fileInput}
+            disabled={isUploadingAvatar}
+          />
+
+          <div className={styles.avatarActions}>
+            {selectedFile && (
+              <button
+                type="button"
+                onClick={handleAvatarUploadClick}
+                className={styles.uploadButton}
+                disabled={isUploadingAvatar}
+              >
+                {isUploadingAvatar ? 'アップロード中...' : 'アップロード'}
+              </button>
+            )}
+
+            {profile.avatar_url && !selectedFile && (
+              <button
+                type="button"
+                onClick={handleAvatarDeleteClick}
+                className={styles.deleteButton}
+                disabled={isUploadingAvatar}
+              >
+                {isUploadingAvatar ? '削除中...' : '削除'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {errors.avatar && (
+          <p className={styles.errorText}>{errors.avatar}</p>
+        )}
+
+        <p className={styles.helpText}>
+          JPEG/PNG形式、最大5MB
+        </p>
+      </div>
 
       <form onSubmit={handleSubmit} className={styles.form}>
         {/* 表示名 */}

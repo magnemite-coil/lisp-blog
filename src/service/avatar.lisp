@@ -9,7 +9,8 @@
   (:import-from :lisp-blog.util.aws-s3
                 :generate-presigned-get-url
                 :generate-presigned-put-url
-                :delete-s3-object)
+                :delete-s3-object
+                :put-s3-object)
   (:import-from :lisp-blog.util.conditions
                 :validation-error)
   (:import-from :mito

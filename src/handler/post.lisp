@@ -227,9 +227,10 @@
                 (list status headers (list json)))))))
     (error (e)
       (let ((error-id (log-error e :handler-name "create-post-handler")))
+        (declare (ignore error-id))
         (multiple-value-bind (json status headers)
             (system-error-response :internal "Failed to create post. Please try again later.")
-          (list status headers (list json))))))
+          (list status headers (list json)))))))
 
 (defun list-posts-handler (params)
   "GET /api/posts - 投稿一覧取得（ページネーション対応）
@@ -322,9 +323,10 @@
                        (list status headers (list json))))))))))
     (error (e)
       (let ((error-id (log-error e :handler-name "list-posts-handler")))
+        (declare (ignore error-id))
         (multiple-value-bind (json status headers)
             (system-error-response :internal "Failed to retrieve posts. Please try again later.")
-          (list status headers (list json))))))))
+          (list status headers (list json)))))))
 
 (defun get-post-handler (params)
   "GET /api/posts/:id - 投稿詳細取得
@@ -369,6 +371,7 @@
           (list status headers (list json))))
     (error (e)
       (let ((error-id (log-error e :handler-name "get-post-handler")))
+        (declare (ignore error-id))
         (multiple-value-bind (json status headers)
             (system-error-response :internal "Failed to retrieve post. Please try again later.")
           (list status headers (list json)))))))
@@ -437,6 +440,7 @@
                 (list status headers (list json)))))))
     (error (e)
       (let ((error-id (log-error e :handler-name "update-post-handler")))
+        (declare (ignore error-id))
         (multiple-value-bind (json status headers)
             (system-error-response :internal "Failed to update post. Please try again later.")
           (list status headers (list json)))))))
@@ -488,6 +492,7 @@
               (list status headers (list json))))))
     (error (e)
       (let ((error-id (log-error e :handler-name "delete-post-handler")))
+        (declare (ignore error-id))
         (multiple-value-bind (json status headers)
             (system-error-response :internal "Failed to delete post. Please try again later.")
           (list status headers (list json)))))))
