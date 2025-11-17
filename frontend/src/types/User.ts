@@ -80,3 +80,26 @@ export interface UpdateProfileResponse {
   success: boolean;
   data: UserProfile;
 }
+
+/**
+ * アバターアップロードレスポンスの型
+ * POST /api/user/avatar
+ */
+export interface UploadAvatarResponse {
+  success: boolean;
+  data: {
+    avatar_url: string;
+    message: string;
+  };
+}
+
+/**
+ * アバター削除レスポンスの型
+ * DELETE /api/user/avatar
+ */
+export interface DeleteAvatarResponse {
+  success: boolean;
+  data: {
+    message: string;
+  };
+}

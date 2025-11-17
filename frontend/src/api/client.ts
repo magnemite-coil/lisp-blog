@@ -3,6 +3,18 @@ import { AppError, type ApiResponse } from '../types/Error';
 import { errorMonitor } from '../utils/errorMonitor';
 
 /**
+ * CookieからCSRFトークンを取得
+ *
+ * Double Submit Cookie方式のCSRF保護で使用。
+ * バックエンドがセットしたcsrf_token Cookieを読み取り、
+ * X-CSRF-Tokenヘッダーとして送信する。
+ */
+function getCsrfToken(): string | null {
+  const match = document.cookie.match(/csrf_token=([^;]+)/);
+  return match ? match[1] : null;
+}
+
+/**
  * Axiosインスタンスの作成
  *
  * このインスタンスを使うことで、すべてのAPIリクエストに
@@ -26,6 +38,26 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+/**
+ * リクエストインターセプター
+ *
+ * すべてのリクエストに対して、CSRFトークンをヘッダーに追加する。
+ * POST, PUT, DELETE, PATCHリクエストにX-CSRF-Tokenヘッダーを付与。
+ */
+apiClient.interceptors.request.use(
+  (config) => {
+    // 状態変更を伴うリクエストにCSRFトークンを追加
+    if (['post', 'put', 'delete', 'patch'].includes(config.method?.toLowerCase() || '')) {
+      const csrfToken = getCsrfToken();
+      if (csrfToken) {
+        config.headers['X-CSRF-Token'] = csrfToken;
+      }
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 /**
  * AxiosErrorをAppErrorに変換

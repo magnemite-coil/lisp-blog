@@ -94,6 +94,117 @@
   color: #fe4450;
 }
 
+/* アバターセクション */
+.avatarSection {
+  margin-bottom: var(--spacing-6);
+  padding-bottom: var(--spacing-6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.avatarContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.avatarPreview {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-neon-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.avatarPreview:hover {
+  border-color: var(--color-neon-pink);
+  box-shadow: 0 0 15px rgba(255, 0, 128, 0.3);
+}
+
+.avatarPreview:focus {
+  outline: none;
+  border-color: var(--color-neon-pink);
+  box-shadow: 0 0 15px rgba(255, 0, 128, 0.5);
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.avatarPlaceholderText {
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.fileInput {
+  display: none;
+}
+
+.avatarActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.uploadButton {
+  background: linear-gradient(135deg, var(--color-neon-cyan), #00ff88);
+  color: #000;
+  font-weight: 600;
+  padding: var(--spacing-2) var(--spacing-4);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.uploadButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+}
+
+.uploadButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.deleteButton {
+  background: transparent;
+  color: #fe4450;
+  font-weight: 500;
+  padding: var(--spacing-2) var(--spacing-4);
+  border: 1px solid #fe4450;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: rgba(254, 68, 80, 0.1);
+  box-shadow: 0 0 10px rgba(254, 68, 80, 0.3);
+}
+
+.deleteButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .snsSection {
   margin-top: var(--spacing-4);
   padding-top: var(--spacing-4);

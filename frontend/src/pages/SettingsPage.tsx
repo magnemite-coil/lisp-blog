@@ -22,6 +22,7 @@ export function SettingsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [error, setError] = useState<string>('');
 
   /**
@@ -78,6 +79,62 @@ export function SettingsPage() {
     }
   };
 
+  /**
+   * アバターアップロード処理
+   */
+  const handleAvatarUpload = async (file: File) => {
+    try {
+      setIsUploadingAvatar(true);
+      setError('');
+      const avatarUrl = await userApi.uploadAvatar(file);
+      // プロフィールのavatar_urlを更新
+      if (profile) {
+        setProfile({
+          ...profile,
+          avatar_url: avatarUrl,
+          avatar_updated_at: new Date().toISOString(),
+        });
+      }
+      showSuccess('アバターをアップロードしました');
+    } catch (err: any) {
+      console.error('アバターのアップロードに失敗:', err);
+      const errorMessage = err.message || 'アバターのアップロードに失敗しました';
+      setError(errorMessage);
+      showError(errorMessage);
+      throw err;
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  /**
+   * アバター削除処理
+   */
+  const handleAvatarDelete = async () => {
+    try {
+      setIsUploadingAvatar(true);
+      setError('');
+      await userApi.deleteAvatar();
+      // プロフィールのavatar_urlをクリア
+      if (profile) {
+        setProfile({
+          ...profile,
+          avatar_url: null,
+          avatar_updated_at: null,
+        });
+      }
+      showSuccess('アバターを削除しました');
+    } catch (err: any) {
+      console.error('アバターの削除に失敗:', err);
+      const errorMessage = err.message || 'アバターの削除に失敗しました';
+      setError(errorMessage);
+      showError(errorMessage);
+      throw err;
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   if (authLoading || isLoading) {
     return (
       <div className={styles.container}>
@@ -110,6 +167,9 @@ export function SettingsPage() {
               profile={profile}
               onSave={handleSave}
               isSaving={isSaving}
+              onAvatarUpload={handleAvatarUpload}
+              onAvatarDelete={handleAvatarDelete}
+              isUploadingAvatar={isUploadingAvatar}
             />
           )}
         </div>

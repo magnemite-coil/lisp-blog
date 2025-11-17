@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CSRF token automatic handling in frontend API client
+  - getCsrfToken() function reads token from cookies
+  - Request interceptor automatically adds X-CSRF-Token header for POST/PUT/DELETE/PATCH requests
+  - Supports Double Submit Cookie CSRF protection pattern
+
 - Settings page frontend for profile management
   - SettingsPage component with profile editing functionality
   - ProfileSection component for display name, bio, and SNS links
@@ -52,6 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - All security middleware now active in production environment
 
 ### Fixed
+- Critical bug in post handler function definitions
+  - Fixed parenthesis imbalance in src/handler/post.lisp causing LIST-POSTS-HANDLER and other handlers to be undefined at runtime
+  - Added declare ignore for unused error-id variables to eliminate compiler warnings
+  - All post API handlers now properly defined and functional
+
 - Profile API handler bugs
   - Fixed json-success function call with invalid :success keyword argument
   - Fixed require-auth function type mismatch (returned User object with user-id variable name)
