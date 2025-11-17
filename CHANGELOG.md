@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Test output logging with JSON summaries
+  - Automated test result logging to var/tmp/ directory
+  - Machine-readable JSON summaries for both backend and frontend tests
+  - Summary generation script (scripts/generate-test-summary.sh)
+  - Enhanced Makefile with tee-based logging and timing information
+  - Optimized workflow for AI-assisted development (bypasses 30K character limit)
+
 - CSRF token automatic handling in frontend API client
   - getCsrfToken() function reads token from cookies
   - Request interceptor automatically adds X-CSRF-Token header for POST/PUT/DELETE/PATCH requests
