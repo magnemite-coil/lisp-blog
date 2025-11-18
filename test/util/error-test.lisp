@@ -459,4 +459,167 @@
       (ok (listp details))
       ;; 空のリストであること
       (ok (null details)))))
+
+
+;;; カスタムerror_idのテスト（フェーズ2: error_id統一対応）
+
+  (testing "validation-error-response-with-custom-error-id - カスタムerror_id付きバリデーションエラー"
+  (multiple-value-bind (json status headers)
+      (lisp-blog.util.error:validation-error-response
+       "Invalid input"
+       :field "username"
+       :error-id "err_custom001")
+    (ok (= 400 status))
+    (let* ((parsed (jonathan:parse json :as :plist))
+           (error-obj (getf parsed :|error|)))
+      (ok (string= "err_custom001" (getf error-obj :|error_id|)))
+      (ok (string= "VALIDATION-ERROR" (getf error-obj :|code|)))
+      (ok (string= "Invalid input" (getf error-obj :|message|))))))
+
+  (testing "auth-error-response-with-custom-error-id - カスタムerror_id付き認証エラー"
+  (multiple-value-bind (json status headers)
+      (lisp-blog.util.error:auth-error-response
+       :required
+       :message "Please login"
+       :error-id "err_custom002")
+    (ok (= 401 status))
+    (let* ((parsed (jonathan:parse json :as :plist))
+           (error-obj (getf parsed :|error|)))
+      (ok (string= "err_custom002" (getf error-obj :|error_id|)))
+      (ok (string= "AUTH-REQUIRED" (getf error-obj :|code|))))))
+
+  (testing "resource-error-response-with-custom-error-id - カスタムerror_id付きリソースエラー"
+  (multiple-value-bind (json status headers)
+      (lisp-blog.util.error:resource-error-response
+       :not-found
+       :resource-type "post"
+       :resource-id 123
+       :error-id "err_custom003")
+    (ok (= 404 status))
+    (let* ((parsed (jonathan:parse json :as :plist))
+           (error-obj (getf parsed :|error|)))
+      (ok (string= "err_custom003" (getf error-obj :|error_id|)))
+      (ok (string= "RESOURCE-NOT-FOUND" (getf error-obj :|code|))))))
+
+  (testing "business-error-response-with-custom-error-id - カスタムerror_id付きビジネスエラー"
+  (multiple-value-bind (json status headers)
+      (lisp-blog.util.error:business-error-response
+       :already-published
+       "Post is already published"
+       :error-id "err_custom004")
+    (ok (= 400 status))
+    (let* ((parsed (jonathan:parse json :as :plist))
+           (error-obj (getf parsed :|error|)))
+      (ok (string= "err_custom004" (getf error-obj :|error_id|)))
+      (ok (string= "ALREADY-PUBLISHED" (getf error-obj :|code|))))))
+
+  (testing "system-error-response-with-custom-error-id - カスタムerror_id付きシステムエラー"
+  (multiple-value-bind (json status headers)
+      (lisp-blog.util.error:system-error-response
+       :database
+       :message "Database connection failed"
+       :error-id "err_custom005")
+    (ok (= 500 status))
+    (let* ((parsed (jonathan:parse json :as :plist))
+           (error-obj (getf parsed :|error|)))
+      (ok (string= "err_custom005" (getf error-obj :|error_id|)))
+      (ok (string= "SYSTEM-DATABASE-ERROR" (getf error-obj :|code|))))))
+
+  (testing "condition-to-response-with-custom-error-id-validation - カスタムerror_id付きCondition変換（バリデーション）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:validation-error
+                                   :message "Test validation error"
+                                   :field "username")))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test1234")
+      (ok (= 400 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "VALIDATION-ERROR" (getf error-obj :|code|)))
+        (ok (string= "Test validation error" (getf error-obj :|message|)))
+        (ok (string= "err_test1234" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-authentication - カスタムerror_id付きCondition変換（認証）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:authentication-error
+                                   :code :auth-required
+                                   :message "Authentication required")))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test2345")
+      (ok (= 401 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "AUTH-REQUIRED" (getf error-obj :|code|)))
+        (ok (string= "err_test2345" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-authorization - カスタムerror_id付きCondition変換（認可）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:authorization-error
+                                   :message "Permission denied")))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test3456")
+      (ok (= 403 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "AUTH-PERMISSION-DENIED" (getf error-obj :|code|)))
+        (ok (string= "err_test3456" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-resource-not-found - カスタムerror_id付きCondition変換（リソース未検出）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:resource-not-found-error
+                                   :message "Post not found"
+                                   :resource-type "post"
+                                   :resource-id 999)))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test4567")
+      (ok (= 404 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "RESOURCE-NOT-FOUND" (getf error-obj :|code|)))
+        (ok (string= "err_test4567" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-resource-conflict - カスタムerror_id付きCondition変換（リソース競合）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:resource-conflict-error
+                                   :message "Username already exists"
+                                   :resource-type "user")))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test5678")
+      (ok (= 409 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "RESOURCE-CONFLICT" (getf error-obj :|code|)))
+        (ok (string= "err_test5678" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-business-logic - カスタムerror_id付きCondition変換（ビジネスロジック）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:business-logic-error
+                                   :code :already-published
+                                   :message "Post is already published"
+                                   :details (list :|post_id| 42))))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test6789")
+      (ok (= 400 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "ALREADY-PUBLISHED" (getf error-obj :|code|)))
+        (ok (string= "err_test6789" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-system - カスタムerror_id付きCondition変換（システムエラー）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:system-error
+                                   :message "Database connection failed")))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test7890")
+      (ok (= 500 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "SYSTEM-INTERNAL-ERROR" (getf error-obj :|code|)))
+        (ok (string= "err_test7890" (getf error-obj :|error_id|)))))))
+
+  (testing "condition-to-response-with-custom-error-id-generic - カスタムerror_id付きCondition変換（汎用エラー）"
+  (let ((condition (make-condition 'lisp-blog.util.conditions:lisp-blog-error
+                                   :code :custom-error
+                                   :message "Custom error message"
+                                   :details (list :|info| "test"))))
+    (multiple-value-bind (json status headers)
+        (lisp-blog.util.error:condition-to-response condition :error-id "err_test8901")
+      (ok (= 500 status))
+      (let* ((parsed (jonathan:parse json :as :plist))
+             (error-obj (getf parsed :|error|)))
+        (ok (string= "CUSTOM-ERROR" (getf error-obj :|code|)))
+        (ok (string= "err_test8901" (getf error-obj :|error_id|)))))))
 )
