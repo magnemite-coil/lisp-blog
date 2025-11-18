@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Improved error handling function signatures for consistency
+  - Changed auth-error-response and system-error-response from &optional to &key parameters
+  - Added :error-id parameter to all error response functions
+  - Enhanced error traceability by supporting custom error IDs
+
 ### Added
 - Test output logging with JSON summaries
   - Automated test result logging to var/tmp/ directory

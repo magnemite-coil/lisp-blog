@@ -177,7 +177,7 @@
 
   (testing "auth-error-response-with-custom-message - カスタムメッセージ付き認証エラー"
   (multiple-value-bind (json status headers)
-      (lisp-blog.util.error:auth-error-response :required "Please login to continue")
+      (lisp-blog.util.error:auth-error-response :required :message "Please login to continue")
     (let* ((parsed (jonathan:parse json :as :plist))
            (error-obj (getf parsed :|error|)))
       (ok (string= "Please login to continue" (getf error-obj :|message|))))))
@@ -309,7 +309,7 @@
 
   (testing "system-error-response-with-custom-message - カスタムメッセージ付きシステムエラー"
   (multiple-value-bind (json status headers)
-      (lisp-blog.util.error:system-error-response :database "Connection pool exhausted")
+      (lisp-blog.util.error:system-error-response :database :message "Connection pool exhausted")
     (let* ((parsed (jonathan:parse json :as :plist))
            (error-obj (getf parsed :|error|)))
       (ok (string= "Connection pool exhausted" (getf error-obj :|message|))))))

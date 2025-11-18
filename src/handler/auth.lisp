@@ -198,7 +198,7 @@
         (unless session-id
           (return-from logout-handler
             (multiple-value-bind (json status headers)
-                (auth-error-response :required "Not authenticated")
+                (auth-error-response :required :message "Not authenticated")
               (list status headers (list json)))))
 
         (delete-session session-id)
@@ -224,7 +224,7 @@
     (error (e)
       (format t "Unexpected error in logout-handler: ~A~%" e)
       (multiple-value-bind (json status headers)
-          (auth-error-response :required "Logout failed")
+          (auth-error-response :required :message "Logout failed")
         (list status headers (list json))))))
 
 (defun me-handler (params)
@@ -243,7 +243,7 @@
         (unless session-id
           (return-from me-handler
             (multiple-value-bind (json status headers)
-                (auth-error-response :required "Not authenticated")
+                (auth-error-response :required :message "Not authenticated")
               (list status headers (list json)))))
 
         (let ((user (get-user-by-session session-id)))
@@ -252,7 +252,7 @@
                   (json-success (user-to-json user))
                 (list status headers (list json)))
               (multiple-value-bind (json status headers)
-                  (auth-error-response :session-expired "Session expired or invalid")
+                  (auth-error-response :session-expired :message "Session expired or invalid")
                 (list status headers (list json))))))
 
     ;; 構造化されたConditionのハンドリング
@@ -272,5 +272,5 @@
     (error (e)
       (format t "Unexpected error in me-handler: ~A~%" e)
       (multiple-value-bind (json status headers)
-          (auth-error-response :required "Failed to get user info")
+          (auth-error-response :required :message "Failed to get user info")
         (list status headers (list json))))))
