@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Changed auth-error-response and system-error-response from &optional to &key parameters
   - Added :error-id parameter to all error response functions
   - Enhanced error traceability by supporting custom error IDs
+- Unified error_id between logs and API responses in auth handlers
+  - Updated all authentication handlers to pass error_id from log-error to response
+  - Improved error tracking for customer support (same error_id in logs and client responses)
 
 ### Added
 - Comprehensive test coverage for error_id handling

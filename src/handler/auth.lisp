@@ -107,19 +107,19 @@
     (validation-error (e)
       (let ((error-id (log-error e :handler-name "register-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     (resource-conflict-error (e)
       (let ((error-id (log-error e :handler-name "register-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     (lisp-blog-error (e)
       (let ((error-id (log-error e :handler-name "register-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     ;; 予期しないエラー
@@ -166,13 +166,13 @@
     (authentication-error (e)
       (let ((error-id (log-error e :handler-name "login-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     (lisp-blog-error (e)
       (let ((error-id (log-error e :handler-name "login-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     ;; 予期しないエラー
@@ -211,13 +211,13 @@
     (authentication-error (e)
       (let ((error-id (log-error e :handler-name "logout-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     (lisp-blog-error (e)
       (let ((error-id (log-error e :handler-name "logout-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     ;; 予期しないエラー
@@ -259,13 +259,13 @@
     (authentication-error (e)
       (let ((error-id (log-error e :handler-name "me-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     (lisp-blog-error (e)
       (let ((error-id (log-error e :handler-name "me-handler")))
         (multiple-value-bind (json status headers)
-            (condition-to-response e)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     ;; 予期しないエラー
