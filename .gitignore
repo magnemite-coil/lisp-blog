@@ -29,6 +29,7 @@ quicklisp/
 Thumbs.db
 
 # Development - Claude Code documentation
+.claude/
 CLAUDE.md
 PROGRESS.md
 
