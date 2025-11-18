@@ -89,20 +89,22 @@
 
 ;;; 専用エラー生成関数
 
-(defun validation-error-response (message &key field details)
+(defun validation-error-response (message &key field details (error-id nil))
   "バリデーションエラーレスポンスを生成
 
    message: エラーメッセージ
    field: エラーが発生したフィールド名（省略可）
    details: 追加の詳細情報（省略可）
+   error-id: エラーID（省略可、省略時は自動生成）
 
    戻り値: (values json-string status headers)"
   (make-error-response :validation-error message
                       :status 400
                       :field field
-                      :details details))
+                      :details details
+                      :error-id error-id))
 
-(defun auth-error-response (type &optional (message nil))
+(defun auth-error-response (type &key (message nil) (error-id nil))
   "認証/認可エラーレスポンスを生成
 
    type: エラータイプ（キーワード）
@@ -111,31 +113,37 @@
          :session-expired - セッション期限切れ
          :permission-denied - 権限不足
    message: カスタムメッセージ（省略可）
+   error-id: エラーID（省略可、省略時は自動生成）
 
    戻り値: (values json-string status headers)"
   (case type
     (:required
      (make-error-response :auth-required
                          (or message "Authentication required")
-                         :status 401))
+                         :status 401
+                         :error-id error-id))
     (:invalid-credentials
      (make-error-response :auth-invalid-credentials
                          (or message "Invalid credentials")
-                         :status 401))
+                         :status 401
+                         :error-id error-id))
     (:session-expired
      (make-error-response :auth-session-expired
                          (or message "Session expired")
-                         :status 401))
+                         :status 401
+                         :error-id error-id))
     (:permission-denied
      (make-error-response :auth-permission-denied
                          (or message "Permission denied")
-                         :status 403))
+                         :status 403
+                         :error-id error-id))
     (t
      (make-error-response :auth-error
                          (or message "Authentication error")
-                         :status 401))))
+                         :status 401
+                         :error-id error-id))))
 
-(defun resource-error-response (type &key (message nil) (resource-type "resource") (resource-id nil))
+(defun resource-error-response (type &key (message nil) (resource-type "resource") (resource-id nil) (error-id nil))
   "リソース関連エラーレスポンスを生成
 
    type: エラータイプ（キーワード）
@@ -145,6 +153,7 @@
    message: カスタムメッセージ（省略可）
    resource-type: リソースの種類（例: 'user', 'post'）
    resource-id: リソースのID（省略可）
+   error-id: エラーID（省略可、省略時は自動生成）
 
    戻り値: (values json-string status headers)"
   (let ((details (when resource-id
@@ -155,36 +164,42 @@
        (make-error-response :resource-not-found
                            (or message (format nil "~A not found" resource-type))
                            :status 404
-                           :details details))
+                           :details details
+                           :error-id error-id))
       (:already-exists
        (make-error-response :resource-already-exists
                            (or message (format nil "~A already exists" resource-type))
                            :status 409
-                           :details details))
+                           :details details
+                           :error-id error-id))
       (:conflict
        (make-error-response :resource-conflict
                            (or message (format nil "~A conflict" resource-type))
                            :status 409
-                           :details details))
+                           :details details
+                           :error-id error-id))
       (t
        (make-error-response :resource-error
                            (or message "Resource error")
                            :status 400
-                           :details details)))))
+                           :details details
+                           :error-id error-id)))))
 
-(defun business-error-response (code message &key details)
+(defun business-error-response (code message &key details (error-id nil))
   "ビジネスロジックエラーレスポンスを生成
 
    code: エラーコード（キーワード）
    message: エラーメッセージ
    details: 追加の詳細情報（省略可）
+   error-id: エラーID（省略可、省略時は自動生成）
 
    戻り値: (values json-string status headers)"
   (make-error-response code message
                       :status 400
-                      :details details))
+                      :details details
+                      :error-id error-id))
 
-(defun system-error-response (type &optional (message nil))
+(defun system-error-response (type &key (message nil) (error-id nil))
   "システムエラーレスポンスを生成
 
    type: エラータイプ（キーワード）
@@ -193,80 +208,91 @@
          :unavailable - サービス利用不可
          :internal - 内部エラー
    message: カスタムメッセージ（省略可）
+   error-id: エラーID（省略可、省略時は自動生成）
 
    戻り値: (values json-string status headers)"
   (case type
     (:database
      (make-error-response :system-database-error
                          (or message "Database error occurred")
-                         :status 500))
+                         :status 500
+                         :error-id error-id))
     (:timeout
      (make-error-response :system-timeout
                          (or message "Request timeout")
-                         :status 504))
+                         :status 504
+                         :error-id error-id))
     (:unavailable
      (make-error-response :system-service-unavailable
                          (or message "Service temporarily unavailable")
-                         :status 503))
+                         :status 503
+                         :error-id error-id))
     (t
      (make-error-response :system-internal-error
                          (or message "Internal server error")
-                         :status 500))))
+                         :status 500
+                         :error-id error-id))))
 
 ;;; Conditionからレスポンスへの変換
 
-(defun condition-to-response (condition)
+(defun condition-to-response (condition &key (error-id nil))
   "Conditionオブジェクトから適切なエラーレスポンスを生成
 
    condition: lisp-blog-error またはそのサブクラスのインスタンス
+   error-id: エラーID（省略時は自動生成）
 
    戻り値: (values json-string status headers)"
   (etypecase condition
     (validation-error
      (validation-error-response (error-message condition)
                                :field (error-field condition)
-                               :details (error-details condition)))
+                               :details (error-details condition)
+                               :error-id error-id))
 
     (authentication-error
      (let ((code (error-code condition)))
        (cond
          ((eq code :auth-required)
-          (auth-error-response :required (error-message condition)))
+          (auth-error-response :required :message (error-message condition) :error-id error-id))
          ((eq code :auth-invalid-credentials)
-          (auth-error-response :invalid-credentials (error-message condition)))
+          (auth-error-response :invalid-credentials :message (error-message condition) :error-id error-id))
          ((eq code :auth-session-expired)
-          (auth-error-response :session-expired (error-message condition)))
+          (auth-error-response :session-expired :message (error-message condition) :error-id error-id))
          (t
-          (auth-error-response :required (error-message condition))))))
+          (auth-error-response :required :message (error-message condition) :error-id error-id)))))
 
     (authorization-error
-     (auth-error-response :permission-denied (error-message condition)))
+     (auth-error-response :permission-denied :message (error-message condition) :error-id error-id))
 
     (resource-not-found-error
      (resource-error-response :not-found
                              :message (error-message condition)
                              :resource-type (resource-type condition)
-                             :resource-id (resource-id condition)))
+                             :resource-id (resource-id condition)
+                             :error-id error-id))
 
     (resource-conflict-error
      (resource-error-response :conflict
                              :message (error-message condition)
-                             :resource-type (resource-type condition)))
+                             :resource-type (resource-type condition)
+                             :error-id error-id))
 
     (business-logic-error
      (business-error-response (error-code condition)
                              (error-message condition)
-                             :details (error-details condition)))
+                             :details (error-details condition)
+                             :error-id error-id))
 
     (system-error
-     (system-error-response :internal (error-message condition)))
+     (system-error-response :internal :message (error-message condition) :error-id error-id))
 
     (lisp-blog-error
      ;; 汎用的なエラー処理
      (make-error-response (error-code condition)
                          (error-message condition)
                          :status 500
-                         :details (error-details condition)))))
+                         :details (error-details condition)
+                         :error-id error-id))))
 
 ;;; ログ出力関数
 
