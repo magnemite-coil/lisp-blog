@@ -7,11 +7,14 @@
   (:import-from :lisp-blog.middleware.session
                 :get-session-user-id)
   (:import-from :lisp-blog.util.json
-                :json-success
-                :json-error
-                :json-error-with-code)
+                :json-success)
   (:import-from :lisp-blog.util.error
-                :log-error)
+                :log-error
+                :condition-to-response
+                :auth-error-response
+                :validation-error-response
+                :resource-error-response
+                :system-error-response)
   (:import-from :lisp-blog.util.conditions
                 :validation-error)
   (:import-from :lack.request
@@ -95,7 +98,7 @@
           (unless user-id
             (return-from upload-avatar-handler
               (multiple-value-bind (json status headers)
-                  (json-error-with-code "UNAUTHORIZED" "Login required" :status 401)
+                  (auth-error-response :required :message "Login required")
                 (list status headers (list json)))))
 
           ;; リクエストボディパラメータ取得（multipart/form-data）
@@ -106,7 +109,7 @@
               (unless (and content-type size data)
                 (return-from upload-avatar-handler
                   (multiple-value-bind (json status headers)
-                      (json-error-with-code "MISSING_FILE" "Avatar file is required" :status 400)
+                      (validation-error-response "Avatar file is required")
                     (list status headers (list json)))))
 
               ;; アバターアップロード（サービス層呼び出し）
@@ -122,10 +125,7 @@
     (validation-error (e)
       (let ((error-id (log-error e :handler-name "upload-avatar-handler")))
         (multiple-value-bind (json status headers)
-            (json-error-with-code "VALIDATION_ERROR"
-                                 (format nil "~A" e)
-                                 :status 400
-                                 :error-id error-id)
+            (condition-to-response e :error-id error-id)
           (list status headers (list json)))))
 
     ;; その他のエラー（S3アップロード失敗等）
@@ -133,10 +133,9 @@
       (format t "Error uploading avatar: ~A~%" e)
       (let ((error-id (log-error e :handler-name "upload-avatar-handler")))
         (multiple-value-bind (json status headers)
-            (json-error-with-code "UPLOAD_FAILED"
-                                 "Failed to upload avatar. Please try again."
-                                 :status 500
-                                 :error-id error-id)
+            (system-error-response :internal
+                                  :message "Failed to upload avatar. Please try again."
+                                  :error-id error-id)
           (list status headers (list json)))))))
 
 (defun delete-avatar-handler ()
@@ -187,7 +186,7 @@
           (unless user-id
             (return-from delete-avatar-handler
               (multiple-value-bind (json status headers)
-                  (json-error-with-code "UNAUTHORIZED" "Login required" :status 401)
+                  (auth-error-response :required :message "Login required")
                 (list status headers (list json)))))
 
           ;; アバター削除（サービス層呼び出し）
@@ -200,9 +199,9 @@
                   (list status headers (list json)))
                 ;; アバター未設定
                 (multiple-value-bind (json status headers)
-                    (json-error-with-code "NO_AVATAR"
-                                         "No avatar to delete"
-                                         :status 404)
+                    (resource-error-response :not-found
+                                            :message "No avatar to delete"
+                                            :resource-type "avatar")
                   (list status headers (list json)))))))
 
     ;; その他のエラー（S3削除失敗等）
@@ -210,8 +209,7 @@
       (format t "Error deleting avatar: ~A~%" e)
       (let ((error-id (log-error e :handler-name "delete-avatar-handler")))
         (multiple-value-bind (json status headers)
-            (json-error-with-code "DELETE_FAILED"
-                                 "Failed to delete avatar. Please try again."
-                                 :status 500
-                                 :error-id error-id)
+            (system-error-response :internal
+                                  :message "Failed to delete avatar. Please try again."
+                                  :error-id error-id)
           (list status headers (list json)))))))
