@@ -6,6 +6,8 @@
                 :make-google-auth-url)
   (:import-from :lisp-blog.service.oauth
                 :process-google-callback)
+  (:import-from :lisp-blog.util.error
+                :log-error)
   (:import-from :lisp-blog.model.user
                 :user-id
                 :user-username)
@@ -180,8 +182,9 @@
 
       ;; エラーハンドリング
       (error (e)
-        (format t "~&[OAuth] 認証処理エラー: ~A~%" e)
-        (setf (response-status *response*) 302)
-        (setf (getf (response-headers *response*) :location)
-              "/login?error=auth_error")
-        nil))))
+        (let ((error-id (log-error e :handler-name "google-auth-callback")))
+          (format t "~&[OAuth] 認証処理エラー: ~A (error_id: ~A)~%" e error-id)
+          (setf (response-status *response*) 302)
+          (setf (getf (response-headers *response*) :location)
+                (format nil "/login?error=auth_error&error_id=~A" error-id))
+          nil)))))

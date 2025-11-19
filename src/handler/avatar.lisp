@@ -10,6 +10,8 @@
                 :json-success
                 :json-error
                 :json-error-with-code)
+  (:import-from :lisp-blog.util.error
+                :log-error)
   (:import-from :lisp-blog.util.conditions
                 :validation-error)
   (:import-from :lack.request
@@ -118,20 +120,24 @@
 
     ;; バリデーションエラー
     (validation-error (e)
-      (multiple-value-bind (json status headers)
-          (json-error-with-code "VALIDATION_ERROR"
-                               (format nil "~A" e)
-                               :status 400)
-        (list status headers (list json))))
+      (let ((error-id (log-error e :handler-name "upload-avatar-handler")))
+        (multiple-value-bind (json status headers)
+            (json-error-with-code "VALIDATION_ERROR"
+                                 (format nil "~A" e)
+                                 :status 400
+                                 :error-id error-id)
+          (list status headers (list json)))))
 
     ;; その他のエラー（S3アップロード失敗等）
     (error (e)
       (format t "Error uploading avatar: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error-with-code "UPLOAD_FAILED"
-                               "Failed to upload avatar. Please try again."
-                               :status 500)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "upload-avatar-handler")))
+        (multiple-value-bind (json status headers)
+            (json-error-with-code "UPLOAD_FAILED"
+                                 "Failed to upload avatar. Please try again."
+                                 :status 500
+                                 :error-id error-id)
+          (list status headers (list json)))))))
 
 (defun delete-avatar-handler ()
   "DELETE /api/user/avatar - アバター画像削除
@@ -202,8 +208,10 @@
     ;; その他のエラー（S3削除失敗等）
     (error (e)
       (format t "Error deleting avatar: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (json-error-with-code "DELETE_FAILED"
-                               "Failed to delete avatar. Please try again."
-                               :status 500)
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "delete-avatar-handler")))
+        (multiple-value-bind (json status headers)
+            (json-error-with-code "DELETE_FAILED"
+                                 "Failed to delete avatar. Please try again."
+                                 :status 500
+                                 :error-id error-id)
+          (list status headers (list json)))))))
