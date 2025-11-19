@@ -87,10 +87,14 @@
 
         ;; 必須パラメータのチェック
         (unless (and username password)
-          (return-from register-handler
-            (multiple-value-bind (json status headers)
-                (validation-error-response "Username and password are required")
-              (list status headers (list json)))))
+          (let ((error-id (log-error
+                           (make-condition 'validation-error
+                                          :message "Username and password are required")
+                           :handler-name "register-handler")))
+            (return-from register-handler
+              (multiple-value-bind (json status headers)
+                  (validation-error-response "Username and password are required" :error-id error-id)
+                (list status headers (list json))))))
 
         ;; ユーザー登録処理（Conditionベース）
         (let* ((result (register-user username password))
@@ -125,9 +129,10 @@
     ;; 予期しないエラー
     (error (e)
       (format t "Unexpected error in register-handler: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (validation-error-response "Invalid request")
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "register-handler")))
+        (multiple-value-bind (json status headers)
+            (validation-error-response "Invalid request" :error-id error-id)
+          (list status headers (list json)))))))
 
 (defun login-handler (params)
   "POST /api/auth/login - ログイン
@@ -146,10 +151,14 @@
 
         ;; 必須パラメータのチェック
         (unless (and username password)
-          (return-from login-handler
-            (multiple-value-bind (json status headers)
-                (validation-error-response "Username and password are required")
-              (list status headers (list json)))))
+          (let ((error-id (log-error
+                           (make-condition 'validation-error
+                                          :message "Username and password are required")
+                           :handler-name "login-handler")))
+            (return-from login-handler
+              (multiple-value-bind (json status headers)
+                  (validation-error-response "Username and password are required" :error-id error-id)
+                (list status headers (list json))))))
 
         ;; 認証処理（Conditionベース）
         (let* ((result (authenticate-user username password))
@@ -178,9 +187,10 @@
     ;; 予期しないエラー
     (error (e)
       (format t "Unexpected error in login-handler: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (validation-error-response "Invalid request")
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "login-handler")))
+        (multiple-value-bind (json status headers)
+            (validation-error-response "Invalid request" :error-id error-id)
+          (list status headers (list json)))))))
 
 (defun logout-handler (params)
   "POST /api/auth/logout - ログアウト
@@ -196,10 +206,15 @@
              (session-id (get-session-id-from-cookies cookies)))
 
         (unless session-id
-          (return-from logout-handler
-            (multiple-value-bind (json status headers)
-                (auth-error-response :required :message "Not authenticated")
-              (list status headers (list json)))))
+          (let ((error-id (log-error
+                           (make-condition 'authentication-error
+                                          :message "Not authenticated"
+                                          :code :auth-required)
+                           :handler-name "logout-handler")))
+            (return-from logout-handler
+              (multiple-value-bind (json status headers)
+                  (auth-error-response :required :message "Not authenticated" :error-id error-id)
+                (list status headers (list json))))))
 
         (delete-session session-id)
 
@@ -223,9 +238,10 @@
     ;; 予期しないエラー
     (error (e)
       (format t "Unexpected error in logout-handler: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (auth-error-response :required :message "Logout failed")
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "logout-handler")))
+        (multiple-value-bind (json status headers)
+            (auth-error-response :required :message "Logout failed" :error-id error-id)
+          (list status headers (list json)))))))
 
 (defun me-handler (params)
   "GET /api/auth/me - 現在のユーザー情報を取得
@@ -241,19 +257,29 @@
              (session-id (get-session-id-from-cookies cookies)))
 
         (unless session-id
-          (return-from me-handler
-            (multiple-value-bind (json status headers)
-                (auth-error-response :required :message "Not authenticated")
-              (list status headers (list json)))))
+          (let ((error-id (log-error
+                           (make-condition 'authentication-error
+                                          :message "Not authenticated"
+                                          :code :auth-required)
+                           :handler-name "me-handler")))
+            (return-from me-handler
+              (multiple-value-bind (json status headers)
+                  (auth-error-response :required :message "Not authenticated" :error-id error-id)
+                (list status headers (list json))))))
 
         (let ((user (get-user-by-session session-id)))
           (if user
               (multiple-value-bind (json status headers)
                   (json-success (user-to-json user))
                 (list status headers (list json)))
-              (multiple-value-bind (json status headers)
-                  (auth-error-response :session-expired :message "Session expired or invalid")
-                (list status headers (list json))))))
+              (let ((error-id (log-error
+                               (make-condition 'authentication-error
+                                              :message "Session expired or invalid"
+                                              :code :auth-session-expired)
+                               :handler-name "me-handler")))
+                (multiple-value-bind (json status headers)
+                    (auth-error-response :session-expired :message "Session expired or invalid" :error-id error-id)
+                  (list status headers (list json)))))))
 
     ;; 構造化されたConditionのハンドリング
     (authentication-error (e)
@@ -271,6 +297,7 @@
     ;; 予期しないエラー
     (error (e)
       (format t "Unexpected error in me-handler: ~A~%" e)
-      (multiple-value-bind (json status headers)
-          (auth-error-response :required :message "Failed to get user info")
-        (list status headers (list json))))))
+      (let ((error-id (log-error e :handler-name "me-handler")))
+        (multiple-value-bind (json status headers)
+            (auth-error-response :required :message "Failed to get user info" :error-id error-id)
+          (list status headers (list json)))))))

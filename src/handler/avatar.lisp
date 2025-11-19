@@ -96,10 +96,15 @@
         ;; セッション検証（認証）
         (let ((user-id (get-session-user-id)))
           (unless user-id
-            (return-from upload-avatar-handler
-              (multiple-value-bind (json status headers)
-                  (auth-error-response :required :message "Login required")
-                (list status headers (list json)))))
+            (let ((error-id (log-error
+                             (make-condition 'lisp-blog.util.conditions:authentication-error
+                                            :message "Login required"
+                                            :code :auth-required)
+                             :handler-name "upload-avatar-handler")))
+              (return-from upload-avatar-handler
+                (multiple-value-bind (json status headers)
+                    (auth-error-response :required :message "Login required" :error-id error-id)
+                  (list status headers (list json))))))
 
           ;; リクエストボディパラメータ取得（multipart/form-data）
           (let ((params (lack.request:request-body-parameters *request*)))
@@ -107,10 +112,14 @@
             (multiple-value-bind (content-type size data)
                 (get-uploaded-file params)
               (unless (and content-type size data)
-                (return-from upload-avatar-handler
-                  (multiple-value-bind (json status headers)
-                      (validation-error-response "Avatar file is required")
-                    (list status headers (list json)))))
+                (let ((error-id (log-error
+                                 (make-condition 'lisp-blog.util.conditions:validation-error
+                                                :message "Avatar file is required")
+                                 :handler-name "upload-avatar-handler")))
+                  (return-from upload-avatar-handler
+                    (multiple-value-bind (json status headers)
+                        (validation-error-response "Avatar file is required" :error-id error-id)
+                      (list status headers (list json))))))
 
               ;; アバターアップロード（サービス層呼び出し）
               (let ((avatar-url (upload-avatar user-id content-type size data)))
@@ -184,10 +193,15 @@
         ;; セッション検証（認証）
         (let ((user-id (get-session-user-id)))
           (unless user-id
-            (return-from delete-avatar-handler
-              (multiple-value-bind (json status headers)
-                  (auth-error-response :required :message "Login required")
-                (list status headers (list json)))))
+            (let ((error-id (log-error
+                             (make-condition 'lisp-blog.util.conditions:authentication-error
+                                            :message "Login required"
+                                            :code :auth-required)
+                             :handler-name "delete-avatar-handler")))
+              (return-from delete-avatar-handler
+                (multiple-value-bind (json status headers)
+                    (auth-error-response :required :message "Login required" :error-id error-id)
+                  (list status headers (list json))))))
 
           ;; アバター削除（サービス層呼び出し）
           (let ((deleted (delete-avatar user-id)))
@@ -198,11 +212,17 @@
                                  :status 200)
                   (list status headers (list json)))
                 ;; アバター未設定
-                (multiple-value-bind (json status headers)
-                    (resource-error-response :not-found
-                                            :message "No avatar to delete"
-                                            :resource-type "avatar")
-                  (list status headers (list json)))))))
+                (let ((error-id (log-error
+                                 (make-condition 'lisp-blog.util.conditions:resource-not-found-error
+                                                :message "No avatar to delete"
+                                                :resource-type "avatar")
+                                 :handler-name "delete-avatar-handler")))
+                  (multiple-value-bind (json status headers)
+                      (resource-error-response :not-found
+                                              :message "No avatar to delete"
+                                              :resource-type "avatar"
+                                              :error-id error-id)
+                    (list status headers (list json))))))))
 
     ;; その他のエラー（S3削除失敗等）
     (error (e)

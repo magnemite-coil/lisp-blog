@@ -12,17 +12,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Changed auth-error-response and system-error-response from &optional to &key parameters
   - Added :error-id parameter to all error response functions
   - Enhanced error traceability by supporting custom error IDs
-- Unified error_id between logs and API responses across all handlers
-  - Updated authentication handlers to pass error_id from log-error to response
+- Unified error_id between logs and API responses across all handlers (Complete)
+  - Updated authentication handlers to pass error_id from log-error to response (all direct calls included)
   - Updated post handlers to pass error_id from log-error to response
   - Updated profile handlers to pass error_id from log-error to response
-  - Migrated avatar handlers from deprecated json-error-with-code to standard error response functions
+  - Migrated avatar handlers from deprecated json-error-with-code to standard error response functions (all direct calls included)
   - Updated OAuth callback handler with error_id logging and URL parameter
   - Improved error tracking for customer support (same error_id in logs and client responses)
+  - **Complete coverage**: All error responses now include error_id, including validation checks, authentication checks, and resource checks
 - Migrated avatar.lisp from deprecated error pattern to standard error response pattern
   - Replaced json-error-with-code with appropriate error response functions
   - Fixed compilation warnings related to unsupported :error-id parameter
   - Improved code consistency and maintainability
+
+### Fixed
+- Incomplete error_id implementation in authentication and avatar handlers
+  - Fixed 10 missing error_id assignments in auth.lisp (register, login, logout, me handlers)
+  - Fixed 4 missing error_id assignments in avatar.lisp (upload, delete handlers)
+  - All error responses now properly log errors and include error_id for complete traceability
 
 ### Added
 - Comprehensive test coverage for error_id handling
